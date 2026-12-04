@@ -17,4 +17,5 @@
 /diagrid/pricing/option-a/   /diagrid/pricing/option-a/index.html   200
 /diagrid/pricing/option-b    /diagrid/pricing/option-b/    301
 /diagrid/pricing/option-b/   /diagrid/pricing/option-b/index.html   200
+/diagrid/pricing/*   /diagrid/pricing/index.html   200
 /*    /index.html   200
