@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diagrid · Pricing · Option B</title>
+  <meta name="description" content="Option B: five plan cards with size pickers. Priced by capacity, never by step.">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://hella.rich/diagrid/pricing/option-b/">
+  <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Diagrid">
+  <meta property="og:title" content="Diagrid · Pricing · Option B">
+  <meta property="og:description" content="Option B: five plan cards with size pickers. Priced by capacity, never by step.">
+  <meta property="og:url" content="https://hella.rich/diagrid/pricing/option-b/">
+  <meta property="og:image" content="https://hella.rich/diagrid/pricing/shared/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Diagrid pricing page client review: Option A, the ruler, and Option B, plan cards.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Diagrid · Pricing · Option B">
+  <meta name="twitter:description" content="Option B: five plan cards with size pickers. Priced by capacity, never by step.">
+  <meta name="twitter:image" content="https://hella.rich/diagrid/pricing/shared/og.jpg">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="../shared/pricing.css">
+  <link rel="stylesheet" href="hero.css">
+  <link rel="stylesheet" href="../nav/nav.css">
+</head>
+<body>
+  <a class="skip" href="#plans">Skip to plans</a>
+
+  <main>
+    <!-- ───────────── Hero + plans ───────────── -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero__top">
+          <div class="hero__copy">
+            <h1 id="hero-title" class="h1">Priced by capacity. Never&nbsp;by&nbsp;step.</h1>
+            <p class="lead">Every plan is sized by concurrent workflows or vCPUs.<br class="br-desk"> Retries, timers and steps are never billed.</p>
+          </div>
+
+          <!-- Mobile only: model switch -->
+          <div class="seg seg--model only-m" role="radiogroup" aria-label="Where it runs" data-model-switch>
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" class="seg__btn" role="radio" data-model="cloud" aria-checked="true">Diagrid Cloud</button>
+            <button type="button" class="seg__btn" role="radio" data-model="env" aria-checked="false">Your environment</button>
+          </div>
+
+          <div class="seg seg--billing" role="radiogroup" aria-label="Billing period" data-billing-switch>
+            <span class="seg__thumb" aria-hidden="true"></span>
+            <button type="button" class="seg__btn" role="radio" data-billing="monthly" aria-checked="false">Monthly</button>
+            <button type="button" class="seg__btn" role="radio" data-billing="yearly" aria-checked="true">Yearly <span class="save">-20%</span></button>
+          </div>
+        </div>
+
+        <div id="plans" class="plans" tabindex="-1">
+          <div class="groups only-d" aria-hidden="true">
+            <div class="group" style="flex:3"><span class="group__k">ON DIAGRID CLOUD</span><span>priced by workflows at once</span></div>
+            <div class="group" style="flex:2"><span class="group__k">IN YOUR ENVIRONMENT</span><span>priced by vCPU</span></div>
+          </div>
+          <div class="pcards" data-pcards data-model="cloud" data-watch="plans"></div>
+          <div class="switch-links only-m" data-switch-links></div>
+          <p class="foot">
+            <span class="foot__note">* Workflow counts are estimates.</span>
+            <a class="link only-d" href="#">More than 2,000 at once or 40 vCPUs? Talk to an engineer<svg class="i-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Compare ───────────── -->
+    <section class="sec" aria-labelledby="cmp-title">
+      <div class="wrap">
+        <div class="sec__head">
+          <div>
+            <h2 id="cmp-title" class="h2">Compare plans</h2>
+            <p class="sub only-d" data-cmp-sub>Yearly prices · Monthly / Yearly switch above</p>
+            <p class="sub only-m">Pick any two plans to see them side by side.</p>
+          </div>
+          <div class="switches only-d">
+            <button type="button" class="sw" role="switch" aria-checked="true" data-group-toggle="cloud"><span>Diagrid Cloud</span><i aria-hidden="true"></i></button>
+            <button type="button" class="sw" role="switch" aria-checked="true" data-group-toggle="env"><span>Your environment</span><i aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="only-d" data-cmp-desk></div>
+        <div class="only-m" data-cmp-mob></div>
+      </div>
+    </section>
+
+    <!-- ───────────── Sales band ───────────── -->
+    <section class="sec sec--tight" aria-labelledby="band-title">
+      <div class="wrap">
+        <div class="band">
+          <div>
+            <h2 id="band-title" class="h3">More than 2,000 at once, air-gapped, or a custom contract?</h2>
+            <p>An engineer will size it with you and send a quote.</p>
+          </div>
+          <a class="btn btn--primary" href="#">Talk to an engineer</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Support ───────────── -->
+    <section class="sec" aria-labelledby="sup-title">
+      <div class="wrap">
+        <div class="sec__head">
+          <div>
+            <h2 id="sup-title" class="h2">Support levels</h2>
+            <p class="sub only-d">Every paid plan beyond Cloud Plus includes a support level. Pick the response time you need.</p>
+            <p class="sub only-m">Included with Cloud Dedicated, BYOC and Enterprise Server.</p>
+          </div>
+        </div>
+        <div class="only-d" data-sup-desk></div>
+        <div class="only-m" data-sup-mob></div>
+      </div>
+    </section>
+
+    <!-- ───────────── FAQ ───────────── -->
+    <section class="sec" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title" class="h2">Questions</h2>
+        <div class="faq" data-faq></div>
+      </div>
+    </section>
+
+    <!-- ───────────── Final CTA ───────────── -->
+    <section class="final" aria-labelledby="final-title" data-final>
+      <div class="wrap">
+        <h2 id="final-title" class="h-final">Start free. Scale when you’re ready.</h2>
+        <p class="lead">Cloud Free needs no credit card. Cloud Dedicated and BYOC include a 14-day trial.</p>
+        <div class="final__ctas">
+          <a class="btn btn--primary" href="#">Start free</a>
+          <a class="btn btn--ghost" href="#">Talk to sales</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile sticky bar -->
+  <div class="sticky only-m" data-sticky aria-hidden="true">
+    <div class="sticky__txt">
+      <strong data-sticky-name>Cloud Free · $0</strong>
+      <span data-sticky-note>No credit card</span>
+    </div>
+    <a class="btn btn--primary btn--sm" href="#" data-sticky-cta tabindex="-1">Start free</a>
+  </div>
+
+  <div class="sr-only" aria-live="polite" data-live-region></div>
+  <script src="hero.js" defer></script>
+  <script src="../shared/pricing.js" defer></script>
+  <script src="../nav/nav.js" data-root="../" data-view="b" defer></script>
+</body>
+</html>
