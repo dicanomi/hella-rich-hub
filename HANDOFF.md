@@ -11,6 +11,22 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-04 14:40 — Claude — Diagrid pricing review published
+
+**Did:**
+- Added the Diagrid client review as static files under `client/public/diagrid/pricing/` (presentation, Option A, Option B), with directory rewrites in `_redirects` placed before the SPA fallback and a scoped `/diagrid/pricing/*` block in `_headers` (noindex, CSP, SAMEORIGIN framing, long-cache fonts).
+- Source of truth is the separate `dicanomi/diagrid` repo; this folder is a published copy.
+
+**Current state:**
+- Live and verified: `https://hella.rich/diagrid/pricing/`, `/option-a/`, `/option-b/` return 200 with the Diagrid titles, headers and working previews. Not linked from the hub, not in the sitemap.
+
+**Watch out for:**
+- Unknown `/diagrid/pricing/*` paths fall through to the hub SPA (a self-referencing splat rewrite is ignored by Pages).
+- Cloudflare Web Analytics injects a beacon that the Diagrid CSP blocks on purpose.
+- Bump the `?v=` query on asset links when republishing.
+
+---
+
 ## 2026-08-24 09:40 — Codex — Local QA asset repair checkpoint ready for release
 
 **Did:**
