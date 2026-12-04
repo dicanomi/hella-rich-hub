@@ -78,12 +78,9 @@ table { border-collapse: collapse; width: 100%; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* layout switch: one breakpoint where the five-card row stops fitting */
-.only-d { display: none !important; }
-@media (min-width: 1080px) {
-  .only-d { display: revert !important; }
-  .only-m { display: none !important; }
-  .br-desk { display: inline; }
-}
+/* hide-only switch: elements keep their own display (flex, grid…) where shown */
+@media (max-width: 1079.98px) { .only-d { display: none !important; } }
+@media (min-width: 1080px) { .only-m { display: none !important; } }
 .br-desk { display: none; }
 @media (min-width: 1080px) { .br-desk { display: inline; } }
 
@@ -116,7 +113,7 @@ table { border-collapse: collapse; width: 100%; }
   .btn--ghost:hover { border-color: var(--text); background: rgba(248, 251, 250, .04); }
 }
 
-.link { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-weight: 600; font-size: var(--fs-sm); transition: color var(--t-fast) var(--ease); }
+.link { display: inline-flex; align-items: center; gap: 6px; line-height: 1.3; vertical-align: middle; color: var(--green); font-weight: 600; font-size: var(--fs-sm); transition: color var(--t-fast) var(--ease); }
 .i-arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t) var(--ease); flex: none; }
 @media (hover: hover) and (pointer: fine) {
   .link:hover { color: var(--green-hi); }
