@@ -12,6 +12,14 @@ import { HeaderTicker } from '../components/HeaderTicker';
 import { ContactModal } from '../components/ContactModal';
 import { CreditsModal } from '../components/CreditsModal';
 
+// Match the standalone VOX h1, including its platform font fallback.
+const VOX_TITLE_STYLE = {
+  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif',
+  fontWeight: 800,
+  letterSpacing: '-0.075em',
+  lineHeight: 0.86,
+};
+
 const ProductLineSculpture = lazy(() =>
   import('../components/ProductLineSculpture').then((module) => ({ default: module.ProductLineSculpture })),
 );
@@ -402,6 +410,7 @@ function AboutModal({ onClose, onOpenCredits }: { onClose: () => void; onOpenCre
                   color: 'rgba(255,255,255,0.75)',
                   textTransform: 'uppercase',
                   whiteSpace: 'nowrap',
+                  ...(p.href === '/vox' ? VOX_TITLE_STYLE : {}),
                 }}>{p.title}</span>
                 <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(12px,1.2vw,14px)', color: 'rgba(255,255,255,0.35)', fontWeight: 300 }}>{p.tagline}</span>
               </Link>
@@ -945,6 +954,7 @@ function ProjectCard({ slug, title, tagline, image, index, live = true, cta, fea
           lineHeight: 1,
           margin: '0 0 clamp(6px,1vw,12px)',
           textTransform: 'uppercase',
+          ...(slug === 'vox' ? VOX_TITLE_STYLE : {}),
         }}>
           {title}
         </h2>
@@ -1075,6 +1085,7 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
           textTransform: 'uppercase',
           color: hovered ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.85)',
           transition: 'color 0.2s ease',
+          ...(slug === 'vox' ? VOX_TITLE_STYLE : {}),
         }}>{title}</span>
         <span style={{
           fontFamily: "'Space Grotesk', sans-serif",
@@ -1133,7 +1144,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 
       />}
       <div className="hr-grid-hero__shade" aria-hidden="true" />
       <div className="hr-grid-hero__copy">
-        <span className="hr-grid-hero__title">{title}</span>
+        <span className="hr-grid-hero__title" style={slug === 'vox' ? VOX_TITLE_STYLE : undefined}>{title}</span>
         <span className="hr-grid-hero__desc">{desc}</span>
         <span className="hr-grid-hero__cta">
           {cta}
@@ -1234,6 +1245,7 @@ function ArchiveRow({ slug, n, title, desc, img, mediaMode = 'image' }: { slug: 
           textTransform: 'uppercase',
           color: hovered ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.82)',
           transition: 'color 0.18s ease',
+          ...(slug === 'vox' ? VOX_TITLE_STYLE : {}),
         }}>{title}</span>
         <span style={{
           fontFamily: "'Space Grotesk', sans-serif",

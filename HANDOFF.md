@@ -11,6 +11,14 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — VOX homepage typography consistency
+
+- User requested homepage VOX typography match the product screenshot.
+- Added a scoped shared title style matching the standalone h1 font stack, weight 800, tracking -0.075em and line-height 0.86. Applied to the VOX hero, catalog titles and About product listing; other product typography preserved.
+- Type check and production build passed. Visual hero review and computed styles in Grid/Stacked/List confirmed the match. No new font dependency or font download.
+
+---
+
 ## 2026-12-17 — Codex — Independent VOX motion and random fusion
 
 - User requested separate movement, random connections and higher hover speed, selecting brief fusion into one silhouette.
