@@ -11,6 +11,15 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Independent VOX motion and random fusion
+
+- User requested separate movement, random connections and higher hover speed, selecting brief fusion into one silhouette.
+- Removed rigid group spin for VOX; five forms have distinct positions, phase-offset drift and alternating individual rotation. Random neighboring pairs converge over two seconds, share identical contours/transforms during a two-second hold, and separate over two seconds in a 12-second cycle. The duplicate silhouette is hidden during the fused hold; other three forms stay independent.
+- Independent spin is 0.008 idle / 0.068 hover radians per frame, compared with Deck's 0.042 hover spin. Existing hover smoothing, anaglyph materials and GPU buffer reuse retained.
+- Type check/build passed; rendered separated and fused states plus hover inspected, with no console errors. No instrument/audio changes.
+
+---
+
 ## 2026-12-17 — Codex — VOX size and motion consistency
 
 - User identified undersized forms and weak hover. Chose FM/Synth's faster visibly reactive behavior and roughly the original SVG footprint.

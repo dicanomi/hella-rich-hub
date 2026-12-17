@@ -253,12 +253,12 @@ export function ProductLineSculpture({ slug, active, hovered = false, featured =
     scene.add(group);
     const isVox = slug === 'vox';
     const voxGroups = isVox ? [
-      [-0.51, -0.12, 0.19], [-0.24, 0.18, 0.16], [0.05, -0.02, 0.23],
-      [0.33, -0.2, 0.17], [0.53, 0.22, 0.13],
+      [-0.57, 0.29, 0.23], [0, 0.36, 0.19], [0.57, 0.24, 0.27],
+      [-0.3, -0.35, 0.22], [0.32, -0.32, 0.18],
     ].map(([baseX, baseY, baseRadius], organism) => {
-      const x = baseX * (featured ? 0.8 : 1);
-      const y = baseY * (featured ? 0.8 : 1);
-      const radius = baseRadius * (featured ? 1.5 : 1);
+      const x = baseX;
+      const y = baseY;
+      const radius = baseRadius;
       const body = new THREE.Group();
       body.position.set(x, y, 0);
       const geometries: THREE.BufferGeometry[] = [];
@@ -386,6 +386,11 @@ export function ProductLineSculpture({ slug, active, hovered = false, featured =
     let morph = 0;
     let targetIndex = 1;
     let hoverValue = 0;
+    let connectionCycle = -1;
+    let connectionPair = [0, 1];
+    const neighborPairs = [[0, 1], [1, 2], [0, 3], [1, 3], [1, 4], [2, 4], [3, 4]];
+    const smooth = (value: number) => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
+    const spinAngles = voxGroups.map((_, index) => index * 0.7);
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -409,25 +414,60 @@ export function ProductLineSculpture({ slug, active, hovered = false, featured =
       morph = clamp(morph + 0.006 + hoverValue * 0.018, 0, 1);
       if (isVox) {
         const eased = morph * morph * (3 - 2 * morph);
+        const cycle = Math.floor(frame / 12);
+        if (cycle !== connectionCycle) {
+          connectionCycle = cycle;
+          const alternatives = neighborPairs.filter(pair => pair[0] !== connectionPair[0] || pair[1] !== connectionPair[1]);
+          connectionPair = alternatives[Math.floor(Math.random() * alternatives.length)];
+        }
+        const time = frame % 12;
+        const joining = smooth((time - 3) / 2);
+        const separating = smooth((time - 7) / 2);
+        const connection = joining * (1 - separating);
+        const [first, second] = connectionPair;
+        const leader = voxGroups[first];
+        const partner = voxGroups[second];
+        const meetingX = (leader.x + partner.x) / 2;
+        const meetingY = (leader.y + partner.y) / 2;
         voxGroups.forEach(({ body, geometries, contours, x, y }, index) => {
-          // Use the same morph clock and easing as FM/Synth. Reuse GPU buffers.
+          const paired = index === first || index === second;
+          const merge = paired ? connection : 0;
+          const silhouette = smooth((merge - 0.35) / 0.65);
+          // Both partners interpolate to identical contours and transforms at fusion.
+          // Hide the duplicate at the hold, leaving one silhouette rather than a tangle.
+          body.visible = !(index === second && connection > 0.999);
           geometries.forEach((geometry, ringIndex) => {
             const shapes = contours[ringIndex];
             const from = shapes[(targetIndex + shapes.length - 1) % shapes.length];
             const to = shapes[targetIndex];
+            const common = leader.contours[ringIndex];
+            const commonFrom = common[(targetIndex + common.length - 1) % common.length];
+            const commonTo = common[targetIndex];
             const position = geometry.getAttribute('position') as THREE.BufferAttribute;
             for (let i = 0; i < from.length; i++) {
-              position.setXYZ(i,
-                from[i][0] + (to[i][0] - from[i][0]) * eased,
-                from[i][1] + (to[i][1] - from[i][1]) * eased,
-                Math.sin(i * 0.18 + frame + index) * (0.012 + hoverValue * 0.04));
+              const px = from[i][0] + (to[i][0] - from[i][0]) * eased;
+              const py = from[i][1] + (to[i][1] - from[i][1]) * eased;
+              const cx = commonFrom[i][0] + (commonTo[i][0] - commonFrom[i][0]) * eased;
+              const cy = commonFrom[i][1] + (commonTo[i][1] - commonFrom[i][1]) * eased;
+              const phase = frame + index * (1 - silhouette) + first * silhouette;
+              position.setXYZ(i, px + (cx - px) * silhouette, py + (cy - py) * silhouette,
+                Math.sin(i * 0.18 + phase) * (0.012 + hoverValue * 0.04));
             }
             position.needsUpdate = true;
           });
-          body.position.x = x + Math.sin(frame * 0.75 + index) * (0.012 + hoverValue * 0.025);
-          body.position.y = y + Math.cos(frame * 0.68 + index) * (0.012 + hoverValue * 0.025);
-          body.rotation.x = Math.sin(frame * 0.52 + index) * (0.12 + hoverValue * 0.08);
-          body.rotation.y = Math.cos(frame * 0.47 + index) * (0.16 + hoverValue * 0.1);
+          const driftX = Math.sin(frame * 0.75 + index * 2.1) * 0.05;
+          const driftY = Math.cos(frame * 0.68 + index * 1.7) * 0.05;
+          body.position.x = (x + driftX) * (1 - merge) + meetingX * merge;
+          body.position.y = (y + driftY) * (1 - merge) + meetingY * merge;
+          const spin = index % 2 === 0 ? 1 : -1;
+          spinAngles[index] += spin * (0.008 + hoverValue * 0.06);
+          const angle = spinAngles[index];
+          const commonAngle = spinAngles[first];
+          // Blend angles by shortest arc so fusion remains smooth after many rotations.
+          const delta = Math.atan2(Math.sin(commonAngle - angle), Math.cos(commonAngle - angle));
+          body.rotation.z = angle + delta * silhouette;
+          body.rotation.x = Math.sin(frame * 0.52 + index * (1 - silhouette) + first * silhouette) * (0.12 + hoverValue * 0.08);
+          body.rotation.y = Math.cos(frame * 0.47 + index * (1 - silhouette) + first * silhouette) * (0.16 + hoverValue * 0.1);
         });
       } else if (slug === 'deck') {
         reelGroups.forEach(({ reel, lines: reelLines, spin }, reelIndex) => {
@@ -498,7 +538,7 @@ export function ProductLineSculpture({ slug, active, hovered = false, featured =
       }
       group.rotation.x = Math.sin(frame * 0.7) * 0.16 + hoverValue * 0.08;
       group.rotation.y = Math.sin(frame * 0.55) * 0.22 + hoverValue * 0.22;
-      group.rotation.z += slug === 'space-drone' || slug === 'deck' || slug === 'orb' ? 0.0008 : 0.002 + hoverValue * 0.004;
+      if (!isVox) group.rotation.z += slug === 'space-drone' || slug === 'deck' || slug === 'orb' ? 0.0008 : 0.002 + hoverValue * 0.004;
       renderer.render(scene, camera);
       if (slug !== 'space-drone' && slug !== 'deck' && slug !== 'orb' && morph >= 1) {
         current = next;
