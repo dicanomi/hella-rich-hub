@@ -82,6 +82,7 @@ h1{margin:0;font-family:var(--sans);font-size:clamp(36px,6.5vw,94px);letter-spac
 .hints .keys{color:#8f9788;white-space:nowrap}
 .console{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(2,minmax(110px,1fr)) minmax(175px,1.4fr) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
 .module{min-width:0;padding:clamp(9px,1.15vw,17px) clamp(10px,1.5vw,22px);display:flex;flex-direction:column;justify-content:center;gap:8px;border-right:1px solid var(--line)}
+.space-label{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .stutter-label{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
 .stutter-switch{padding:2px 5px;min-width:32px;font-size:inherit;line-height:1.1;color:var(--accent)}
 .stutter-switch[aria-pressed="false"]{color:var(--muted)}
@@ -218,7 +219,7 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 <section class="console" aria-label="Sound controls">
 <div class="module"><div class="labelrow"><span>OUTPUT</span><output id="level" class="readout">−∞ dB</output></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas></div></div>
 <div class="module"><div class="labelrow"><label for="volume">VOLUME</label><output id="volumeValue" class="readout">40%</output></div><input id="volume" type="range" min="0" max="100" value="40"></div>
-<div class="module"><div class="labelrow"><label for="space">SPACE</label><output id="spaceValue" class="readout">35%</output></div><input id="space" type="range" min="0" max="100" value="35" aria-label="Reverb space"></div>
+<div class="module"><div class="labelrow"><span class="space-label"><label for="space">SPACE</label><button class="stutter-switch" id="spaceMode" aria-label="Space effect: Reverb" title="Cycle Space effect: Reverb, Echo, Delay">REVERB</button></span><output id="spaceValue" class="readout">35%</output></div><input id="space" type="range" min="0" max="100" value="35" aria-label="Space amount"></div>
 <div class="module"><div class="labelrow"><span class="stutter-label"><label for="tempo">STUTTER</label> <button class="stutter-switch" id="stutterToggle" aria-label="Stutter modulation" aria-pressed="true">ON</button><button class="stutter-switch" id="randomToggle" aria-label="Random voice timing" aria-pressed="false" title="Stagger active voices on the shared rhythm">RANDOM OFF</button></span><output id="tempoValue" class="readout">120 BPM</output></div><input id="tempo" type="range" min="20" max="320" step="1" value="120" aria-label="Stutter tempo"></div>
 <div class="action"><button id="scramble"><span aria-hidden="true">⤨</span> SCRAMBLE</button></div>
 <div class="action"><button class="hush" id="hush" disabled><span aria-hidden="true">◼</span> HUSH <small id="hushCount">(0)</small></button></div>
@@ -228,6 +229,7 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 <dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">About HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div></dialog>
 <script type="module">
 import { createStutter } from './stutter.js';
+import { createSpaceEffect, SPACE_MODES } from './space.js';
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -249,8 +251,8 @@ const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor
 const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
-let ctx,master,dry,wet,reverb,analyser,compressor,wave,stutter,toastTimer,resizeQueued=false;
-let tempo=120,stutterEnabled=true,randomEnabled=false,tempoTimer;
+let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,wave,stutter,toastTimer,resizeQueued=false;
+let tempo=120,stutterEnabled=true,randomEnabled=false,tempoTimer,spaceMode='reverb';
 const audioCtor=window.AudioContext||window.webkitAudioContext;
 function param(p,value,t=.045){if(!ctx)return;const now=ctx.currentTime;p.cancelScheduledValues(now);p.setTargetAtTime(value,now,t)}
 function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
@@ -270,7 +272,8 @@ function initAudio(){
     const seconds=1.9,length=Math.floor(ctx.sampleRate*seconds),ir=ctx.createBuffer(2,length,ctx.sampleRate);
     for(let c=0;c<2;c++){const data=ir.getChannelData(c);for(let i=0;i<length;i++){const t=i/length;data[i]=(Math.random()*2-1)*Math.pow(1-t,3.1)*.5}}
     reverb.buffer=ir;
-    dry.connect(master);wet.connect(reverb);reverb.connect(master);
+    spaceEffect=createSpaceEffect(ctx,reverb,spaceMode,+$('space').value/100,tempo);
+    dry.connect(master);wet.connect(spaceEffect.input);spaceEffect.output.connect(master);
     compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.008;compressor.release.value=.22;
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.72;
     master.connect(compressor);compressor.connect(analyser);analyser.connect(ctx.destination);
@@ -326,10 +329,16 @@ function applyControls(){
   $('volumeValue').textContent=Math.round(vol*100)+'%';$('spaceValue').textContent=Math.round(space*100)+'%';
   $('volume').style.background='linear-gradient(to right,#efcf7b '+vol*100+'%,#353b32 '+vol*100+'%)';
   $('space').style.background='linear-gradient(to right,#efcf7b '+space*100+'%,#353b32 '+space*100+'%)';
-  if(ctx&&master){param(master.gain,vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78)}
+  if(ctx&&master){param(master.gain,vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78);spaceEffect.update(spaceMode,space,tempo)}
 }
 $('volume').addEventListener('input',applyControls);$('space').addEventListener('input',applyControls);
-function commitTempo(){clearTimeout(tempoTimer);if(stutter)stutter.setTempo(tempo)}
+$('spaceMode').addEventListener('click',()=>{
+  spaceMode=SPACE_MODES[(SPACE_MODES.indexOf(spaceMode)+1)%SPACE_MODES.length];
+  $('spaceMode').textContent=spaceMode.toUpperCase();
+  $('spaceMode').setAttribute('aria-label','Space effect: '+spaceMode[0].toUpperCase()+spaceMode.slice(1));
+  if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo);
+});
+function commitTempo(){clearTimeout(tempoTimer);if(stutter)stutter.setTempo(tempo);if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo)}
 $('tempo').addEventListener('input',()=>{
   tempo=+$('tempo').value;$('tempoValue').textContent=tempo+' BPM';
   $('tempo').setAttribute('aria-valuetext',tempo+' beats per minute');
@@ -407,7 +416,7 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('pagehide',()=>{hush();if(ctx)ctx.suspend().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Five small organisms, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All five voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Use the Stutter switch to turn modulation on or off, and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The blobs pulse with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Use Space for room ambience, Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–5 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Five small organisms, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All five voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Use the Stutter switch to turn modulation on or off, and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The blobs pulse with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Space has one amount slider and a mode button: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. Use Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–5 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
 };
 let dialogReturn;

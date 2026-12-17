@@ -11,6 +11,15 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Compact Space effects
+
+- Space keeps its existing amount slider and adds one small button cycling REVERB → ECHO → DELAY. No new panel or timing/feedback controls.
+- Reverb preserves the existing room impulse. Echo uses centered quarter-note repeats; Delay uses dotted-eighth stereo ping-pong. Both follow the shared 20–320 BPM tempo even with Stutter bypassed. Amount controls wet level and repeat decay; zero is dry.
+- Native Web Audio only, no new dependency. Feedback is filtered and bounded below 0.7; mode/parameter changes fade over 50 ms.
+- Thirteen audio tests passed, plus type check and production build. Browser checked mode cycling, 0/100% amount, 20/320 BPM, active audio, Random interaction, desktop/mobile layout and no console errors.
+
+---
+
 ## 2026-12-17 — Codex — Audio-clock blob pulses and compact Random toggle
 
 - User requested blob pulses matching stutter, and an unobtrusive randomness switch. Chose continuous sequencer-like staggering and a small RANDOM toggle next to Stutter.
