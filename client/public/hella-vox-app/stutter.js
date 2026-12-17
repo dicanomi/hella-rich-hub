@@ -38,52 +38,114 @@ export function buildStutterPattern(bpm, sampleRate = 8000) {
   return samples;
 }
 
-export function createStutter(context, initialBpm = 120) {
-  const input = context.createGain();
-  const output = context.createGain();
-  const gate = context.createGain();
-  const effectMix = context.createGain();
-  const bypassMix = context.createGain();
-  gate.gain.value = 0;
-  bypassMix.gain.value = 0;
-  input.connect(gate); gate.connect(effectMix); effectMix.connect(output);
-  input.connect(bypassMix); bypassMix.connect(output);
-  let current;
-  let bpm = initialBpm;
-  function setTempo(nextBpm) {
-    const now = context.currentTime;
-    const when = now + .005;
-    const beat = current ? current.beat + (when - current.start) * bpm / 60 : 0;
-    const source = context.createBufferSource();
-    const data = buildStutterPattern(nextBpm);
-    const buffer = context.createBuffer(1, data.length, 8000);
-    buffer.copyToChannel(data, 0);
-    source.buffer = buffer;
-    source.loop = true;
-    const mix = context.createGain();
-    mix.gain.setValueAtTime(current ? 0 : 1, when);
-    if (current) mix.gain.linearRampToValueAtTime(1, when + .03);
-    source.connect(mix);
-    mix.connect(gate.gain);
-    // Preserve musical phase across tempo changes; crossfade modulation signals.
-    source.start(when, (beat % 16) * 60 / nextBpm);
-    if (current) {
-      const previous = current;
-      previous.mix.gain.cancelAndHoldAtTime(when);
-      previous.mix.gain.linearRampToValueAtTime(0, when + .03);
-      previous.source.onended = () => { previous.source.disconnect(); previous.mix.disconnect(); };
-      previous.source.stop(when + .04);
+export function buildSequencedPatterns(bpm, activeVoices, seed = 1956) {
+  const base = buildStutterPattern(bpm);
+  const result = Array.from({ length: 5 }, () => new Float32Array(base.length).fill(.035));
+  const active = [...new Set(activeVoices)].filter(index => Number.isInteger(index) && index >= 0 && index < 5);
+  if (!active.length) return result;
+  let state = seed >>> 0;
+  const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+  let bag = [], previous = -1, step = 0;
+  const sixteenth = 60 / bpm / 4;
+  for (const bar of PATTERNS) {
+    for (const length of bar) {
+      if (!bag.length) {
+        bag = [...active];
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+        if (bag.length > 1 && bag[bag.length - 1] === previous) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+      }
+      const voice = bag.pop();
+      const start = Math.round(step * sixteenth * 8000);
+      const end = Math.min(base.length, Math.round((step + length) * sixteenth * 8000));
+      result[voice].set(base.subarray(start, end), start);
+      previous = voice;
+      step += length;
     }
-    bpm = nextBpm;
-    current = { source, mix, start: when, beat };
   }
-  setTempo(initialBpm);
+  return result;
+}
+
+export function createStutter(context, initialBpm = 120) {
+  const inputs = Array.from({ length: 5 }, () => context.createGain());
+  const gates = inputs.map(() => context.createGain());
+  const output = context.createGain(), effectMix = context.createGain(), bypassMix = context.createGain();
+  bypassMix.gain.value = 0;
+  inputs.forEach((input, index) => {
+    gates[index].gain.value = 0;
+    input.connect(gates[index]); gates[index].connect(effectMix); input.connect(bypassMix);
+  });
+  effectMix.connect(output); bypassMix.connect(output);
+  let current, bpm = initialBpm, randomMode = false, activeVoices = [], seed = 1956, queued = false;
+  function setTempo(nextBpm) {
+    const when = context.currentTime + .005;
+    const beat = current ? current.beat + (when - current.start) * bpm / 60 : 0;
+    const patterns = randomMode ? buildSequencedPatterns(nextBpm, activeVoices, seed) : Array(5).fill(buildStutterPattern(nextBpm));
+    const buffers = new Map();
+    const channels = patterns.map((data, index) => {
+      if (!buffers.has(data)) {
+        const buffer = context.createBuffer(1, data.length, 8000);
+        buffer.copyToChannel(data, 0); buffers.set(data, buffer);
+      }
+      const source = context.createBufferSource(), mix = context.createGain();
+      source.buffer = buffers.get(data); source.loop = true;
+      mix.gain.setValueAtTime(current ? 0 : 1, when);
+      if (current) mix.gain.linearRampToValueAtTime(1, when + .03);
+      source.connect(mix); mix.connect(gates[index].gain);
+      source.start(when, (((beat % 16) + 16) % 16) * 60 / nextBpm);
+      return { source, mix, data: source.buffer.getChannelData(0) };
+    });
+    const previous = current;
+    current = { channels, start: when, beat, bpm: nextBpm, previous };
+    if (previous) previous.channels.forEach(channel => {
+      channel.mix.gain.cancelAndHoldAtTime(when);
+      channel.mix.gain.linearRampToValueAtTime(0, when + .03);
+      channel.source.onended = () => {
+        channel.source.disconnect(); channel.mix.disconnect();
+      };
+      channel.source.stop(when + .04);
+    });
+    bpm = nextBpm;
+  }
   function setEnabled(enabled) {
     const now = context.currentTime;
     for (const [mix, value] of [[effectMix, enabled ? 1 : 0], [bypassMix, enabled ? 0 : 1]]) {
-      mix.gain.cancelAndHoldAtTime(now);
-      mix.gain.linearRampToValueAtTime(value, now + .03);
+      mix.gain.cancelAndHoldAtTime(now); mix.gain.linearRampToValueAtTime(value, now + .03);
     }
   }
-  return { input, output, setTempo, setEnabled };
+  function setActiveVoices(next) {
+    const key = [...next].sort().join(',');
+    if (key === activeVoices.join(',')) return;
+    activeVoices = [...next].sort();
+    if (randomMode && !queued) {
+      queued = true;
+      queueMicrotask(() => { queued = false; setTempo(bpm); });
+    }
+  }
+  function setRandom(enabled) {
+    if (randomMode === enabled) return;
+    randomMode = enabled;
+    if (enabled) seed = Math.floor(Math.random() * 4294967296);
+    setTempo(bpm);
+  }
+  function envelope(bank, index, at) {
+    if (!bank) return 0;
+    const age = at - bank.start;
+    if (age < 0) return envelope(bank.previous, index, at);
+    const data = bank.channels[index].data;
+    const seconds = (bank.beat % 16) * 60 / bank.bpm + age;
+    const sample = ((Math.floor(seconds * 8000) % data.length) + data.length) % data.length;
+    const value = data[sample];
+    if (bank.previous && age < .03) {
+      const mix = age / .03;
+      return envelope(bank.previous, index, at) * (1 - mix) + value * mix;
+    }
+    if (bank.previous) bank.previous = undefined;
+    return value;
+  }
+  setTempo(initialBpm);
+  return { inputs, output, setTempo, setEnabled, setRandom, setActiveVoices,
+    getEnvelope: (index, at = context.currentTime) => Math.max(0, (envelope(current, index, at) - .035) / .965) };
 }

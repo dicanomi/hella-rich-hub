@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Audio-clock blob pulses and compact Random toggle
+
+- User requested blob pulses matching stutter, and an unobtrusive randomness switch. Chose continuous sequencer-like staggering and a small RANDOM toggle next to Stutter.
+- Added per-voice gates sharing one musical clock. RANDOM distributes the original pattern's hits among manually active voices using shuffled rotations; one voice gets the full rhythm, and RANDOM OFF returns all voices to the same pattern. No automatic voice activation.
+- Blob scale, ring, glow and mouth sample their own gate envelope using estimated audible output time, including tempo/mode crossfades. Free-running singing animations are suppressed in synced mode; reduced-motion disables pulse transforms/rings. No extra render loop or animation dependency.
+- Compact RANDOM ON/OFF control added within the existing Stutter panel. Responsive panel layout checked on desktop/mobile. Random-mode gain normalization keeps single-voice hits from becoming unnecessarily quiet.
+- Ten tests passed, covering pattern timing, smooth bounded envelopes, unchanged rhythm under random assignment, one hit at a time, active voice handling, seeds and visual/audio phase through tempo changes. Type check/Cloudflare build passed; local browser checked all voices, both modes, tempo changes, actual pulse style differences and no console errors.
+
+---
+
 ## 2026-12-17 — Codex — VOX beat-synced stutter modulation
 
 - User requested a modulating on-beat stutter across all VOX voices, slow-to-crazy-fast range, and an ON/OFF switch.
