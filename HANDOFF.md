@@ -11,6 +11,17 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Airy, human DARK CHOIR quality pass
+
+- User chose DARK CHOIR first, freely experimental pitch behavior, and immediate/local playback with AI-assisted sound design. After listening to level-matched comparison previews, requested more human and airy. No neural model was trained or added to runtime.
+- Added a dedicated local source/filter choir engine: three independent glottal-style singers per shape, softer harmonic tilt, restrained detune/vibrato, slow individual phrasing, vowel-shaped breath plus a quiet air layer, and a reduced dissonant shadow. Slow formant wandering and the audio-clock breath envelope keep the result alive. Removed scale snapping; root pitch glides freely.
+- DARK CHOIR uses a darker stereo cathedral impulse with pre-delay/early reflections and a 4.8-second buffer. Other characters retain the existing room. Preset room changes briefly crossfade the wet path, and character transitions use a short voice fade. Noise/room buffers cache per context. No model/sample downloads or new product controls.
+- Installed node-web-audio-api only under /tmp/vox-audio-render for offline rendering. Same Web Audio choir engine rendered seven voices through effects/compression, 15 seconds in ~1.55 seconds on this Mac. Raw representative RMS .0509 versus previous-style .0471, peak .2424, with no clipping. Matched audition RMS .085. Browser/runtime dependencies unchanged.
+- Audition WAVs in /Users/design/.codex/visualizations/2026/12/17/01a284f2-7687-75d1-9dcf-b14ef1cb30e0/: dark-choir-previous.wav, dark-choir-layered.wav (first pass), dark-choir-airy.wav (user-directed refinement). Temporary render script: /tmp/vox-audio-render/render.mjs.
+- Thirty-five tests passed, adding bounded/repeatable smooth choir breathing, full node cleanup, fractional free pitches, stereo IR pre-delay/decorrelation/decay. Type check/build passed. Local browser ran all seven choir voices with Drift, Hush retained all selections, arrows switched to DROID and back, and no console errors. Release choir-12.
+
+---
+
 ## 2026-12-17 — Codex — Hush mute toggle and sound keyboard shortcuts
 
 - User requested HUSH ON/OFF, Space doing the same, and arrow keys switching sounds. Hush now fades master output without stopping or clearing selected voices. Button remains usable with no voices, shows ON/OFF and aria-pressed; status shows HUSHED while muted. Volume changes and audio recovery preserve the mute state.

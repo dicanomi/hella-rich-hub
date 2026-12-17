@@ -1,3 +1,4 @@
+import { createChoirVoice, createRoomImpulse } from './choir.js';
 import { createDigitalVoice } from './digital-voices.js';
 import { createSculpture, SHAPE_NAMES, stepBreath } from './sculptures.js';
 import { createStutter } from './stutter.js';
@@ -30,7 +31,7 @@ const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor
 const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
-let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,waves={},stutter,toastTimer,resizeQueued=false;
+let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,waves={},rooms={},roomGeneration=0,stutter,toastTimer,resizeQueued=false;
 let tempo=120,stutterEnabled=false,hushed=false,randomEnabled=false,driftEnabled=false,driftSpeed=.25,driftTime=0,needsSeparation=false,tempoTimer,spaceMode='reverb';
 const releasing=new Set();
 const audioCtor=window.AudioContext||window.webkitAudioContext;
@@ -51,17 +52,14 @@ function initAudio(){
     stutter.setEnabled(stutterEnabled);
     stutter.setRandom(randomEnabled);
     reverb=ctx.createConvolver();
-    // A locally synthesized stereo room impulse; no sample downloads.
-    const seconds=1.9,length=Math.floor(ctx.sampleRate*seconds),ir=ctx.createBuffer(2,length,ctx.sampleRate);
-    for(let c=0;c<2;c++){const data=ir.getChannelData(c);for(let i=0;i<length;i++){const t=i/length;data[i]=(Math.random()*2-1)*Math.pow(1-t,3.1)*.5}}
-    reverb.buffer=ir;
+    rooms={};reverb.buffer=roomForCharacter();
     spaceEffect=createSpaceEffect(ctx,reverb,spaceMode,+$('space').value/100,tempo);
     dry.connect(master);wet.connect(spaceEffect.input);spaceEffect.output.connect(master);
     compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.008;compressor.release.value=.22;
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.72;
     master.connect(compressor);compressor.connect(analyser);analyser.connect(ctx.destination);
     for(const [key,p] of Object.entries(VOICE_PROFILES)){
-      if(p.engine)continue;
+      if(p.engine||p.choral)continue;
       const real=new Float32Array(65),imag=new Float32Array(65);
       for(let i=1;i<imag.length;i++)imag[i]=(i%2===0?.82:1)/Math.pow(i,p.harmonicPower);
       waves[key]=ctx.createPeriodicWave(real,imag);
@@ -69,7 +67,15 @@ function initAudio(){
     applyControls();ctx.resume().catch(()=>notify('Tap again to enable sound.'));return true;
   }catch(err){notify('Unable to start audio. Try reloading in Chrome or Safari.');console.error(err);return false}
 }
+function roomForCharacter(){
+  const key=profile().choral?'cathedral':'room';
+  return rooms[key]??=(createRoomImpulse(ctx,Boolean(profile().choral)));
+}
 function makeVoice(v){
+  if(profile().choral){
+    v.audio=createChoirVoice(ctx,v.i,{hz:hzOf(v.y),x:v.x,y:v.y,formants:vowelFreq(v.x)});
+    v.audio.panner.connect(stutter.inputs[v.i]);rebalance();return;
+  }
   if(profile().engine){
     v.audio=createDigitalVoice(ctx,profile().engine,v.i,{hz:hzOf(v.y),x:v.x,talk:talkEnabled});
     v.audio.panner.connect(stutter.inputs[v.i]);rebalance();return;
@@ -95,10 +101,11 @@ function makeVoice(v){
   v.audio={source,layer,fundamental,lfo,vib,layerGain,sum,out,panner,resonators,fg,ring,ringOsc,ringDepth};
   rebalance();updateVoice(v);
 }
-function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43/Math.sqrt(Math.max(1,randomEnabled&&stutterEnabled?1:n));voices.forEach(v=>{if(v.active&&v.audio)param(v.audio.out.gain,gain,profile().attack)})}
+function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43*(profile().level||1)/Math.sqrt(Math.max(1,randomEnabled&&stutterEnabled?1:n));voices.forEach(v=>{if(v.active&&v.audio)param(v.audio.out.gain,gain,profile().attack)})}
 function updateVoice(v){
   if(!v.audio||!v.active)return;
   const a=v.audio,p=profile(),hz=hzOf(v.y);
+  if(a.choir){a.update({hz,x:v.x,y:v.y,formants:vowelFreq(v.x)});return}
   if(a.digital){a.update({hz,x:v.x,talk:talkEnabled});return}
   const fs=vowelFreq(v.x).map(f=>f*p.formantScale);
   [a.source,a.layer,a.fundamental].forEach(o=>param(o.frequency,hz,Math.max(p.glide,driftEnabled?.35:0)));
@@ -108,11 +115,11 @@ function updateVoice(v){
   param(a.ring.gain,1-p.ringDepth,.2);param(a.ringDepth.gain,p.ringDepth,.2);param(a.ringOsc.frequency,hz*p.ringRatio,.15);
   if(a.panner.pan)param(a.panner.pan,(v.x-.5)*.74,p.glide);
 }
-function stopVoice(v, immediate=false){
+function stopVoice(v, immediate=false,release=profile().release){
   v.active=false;const a=v.audio;v.audio=null;
-  if(a&&ctx){const tail=immediate?.06:profile().release*5;param(a.out.gain,0,immediate?.007:profile().release);const at=ctx.currentTime+tail;releasing.add(a);
-    if(a.digital)a.stop(at);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(at)}catch{}});
-    setTimeout(()=>{releasing.delete(a);if(a.digital)a.disconnect();else Object.values(a).flat().forEach(n=>{try{n.disconnect()}catch{}})},(tail+.05)*1000);
+  if(a&&ctx){const tail=immediate?.06:release*5;param(a.out.gain,0,immediate?.007:release);const at=ctx.currentTime+tail;releasing.add(a);
+    if(a.stop)a.stop(at);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(at)}catch{}});
+    setTimeout(()=>{releasing.delete(a);if(a.disconnect)a.disconnect();else Object.values(a).flat().forEach(n=>{try{n.disconnect()}catch{}})},(tail+.05)*1000);
   }
   renderVoice(v);rebalance();updateStatus();
 }
@@ -133,7 +140,7 @@ $('audioPower').addEventListener('click',()=>{
   if(initAudio())resumeAudio(ctx).then(()=>{selected.forEach(startVoice);$('audioPower').textContent='SOUND ON'}).catch(()=>notify('Safari paused audio. Tap ENABLE SOUND again.'));
 });
 function toggle(v){if(v.starting){v.startToken++;v.starting=false;return}v.active?stopVoice(v):startVoice(v)}
-function stopAll(){voices.forEach(v=>{v.startToken=(v.startToken||0)+1;v.starting=false;if(v.active)stopVoice(v,true)});if(ctx)releasing.forEach(a=>{param(a.out.gain,0,.007);if(a.digital)a.stop(ctx.currentTime+.06);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch{}})});updateStatus()}
+function stopAll(){voices.forEach(v=>{v.startToken=(v.startToken||0)+1;v.starting=false;if(v.active)stopVoice(v,true)});if(ctx)releasing.forEach(a=>{param(a.out.gain,0,.007);if(a.stop)a.stop(ctx.currentTime+.06);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch{}})});updateStatus()}
 function toggleHush(){
   hushed=!hushed;applyControls();voices.forEach(renderVoice);updateStatus();
   if(!hushed&&ctx&&voices.some(v=>v.active))resumeAudio(ctx).catch(()=>notify('Tap SOUND ON to resume Safari audio.'));
@@ -160,8 +167,9 @@ document.querySelectorAll('.effect-mode').forEach(button=>button.addEventListene
 }));
 function setCharacter(next){
   if(!VOICE_PROFILES[next]||next===character)return;
-  const active=voices.filter(v=>v.active);active.forEach(v=>stopVoice(v));
+  const active=voices.filter(v=>v.active);active.forEach(v=>stopVoice(v,false,.12));
   character=next;$('voiceProfile').value=next;$('articulation').hidden=!profile().engine;
+  if(ctx&&reverb){const generation=++roomGeneration,session=ctx;param(wet.gain,0,.018);setTimeout(()=>{if(ctx!==session||generation!==roomGeneration)return;reverb.buffer=roomForCharacter();param(wet.gain,+$('space').value/100*.78,.12)},65)}
   voices.forEach(renderVoice);active.forEach(startVoice);
   document.querySelectorAll('.pitch-labels span').forEach((e,i)=>e.textContent=noteOf(i/4));
 }
@@ -256,7 +264,7 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('pagehide',()=>{stopAll();if(ctx)ctx.suspend().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, or COMPUTER for the whole instrument. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions. HUSH and the Space bar mute or unmute without clearing selected voices. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, or COMPUTER for the whole instrument. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions. HUSH and the Space bar mute or unmute without clearing selected voices. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
 };
 let dialogReturn;
@@ -292,8 +300,8 @@ function drawSculptures(time){
     voices.forEach(v=>{renderVoice(v);updateVoice(v)});
   }
   voices.forEach(v=>{
-    const expression=v.audio?.digital?v.audio.getEnvelope(at):.45+.25*Math.sin(time/650+v.i);
-    const target=v.active&&!hushed?(sync?stutter.getEnvelope(v.i,at)*(v.audio?.digital?expression:1):expression):0;
+    const expression=v.audio?.getEnvelope?v.audio.getEnvelope(at):.45+.25*Math.sin(time/650+v.i);
+    const target=v.active&&!hushed?(sync?stutter.getEnvelope(v.i,at)*(v.audio?.getEnvelope?expression:1):expression):0;
     v.breath??={value:0,velocity:0};v.pulse=stepBreath(v.breath,target,elapsed/1000);
     v.el.style.setProperty('--pulse',v.pulse.toFixed(3));
     v.sculpture.draw(time,v.pulse,v.active,v.hover||Boolean(v.drag),reducedMotion.matches);
