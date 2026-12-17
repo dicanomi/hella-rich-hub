@@ -440,20 +440,21 @@ function drawScope(time=0){
   g.strokeStyle=document.documentElement.dataset.theme==='studio'?'#4b4b4b':rms>.0001?'#e8cc80':'#737f69';g.lineWidth=Math.max(1,w/300);g.beginPath();
   for(let i=0;i<512;i++){let x=i/511*w,y=h/2-clamp(data[i]*2.3,-.95,.95)*h/2;i===0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
 }
-function initDesignTheme(){
-  const url=new URL(location.href);if(url.searchParams.get('design')!=='1')return;
+function initTheme(){
+  const url=new URL(location.href);
   const toggle=$('themeToggle');toggle.hidden=false;
   function apply(theme){
     const light=theme==='studio';document.documentElement.dataset.theme=theme;
     toggle.setAttribute('aria-checked',String(light));toggle.title=light?'Switch to dark mode':'Switch to light mode';
-    try{localStorage.setItem('vox-design-theme',theme)}catch{}
+    document.querySelector('meta[name="theme-color"]').content=light?'#dbdbdb':'#0d0e0e';
+    try{localStorage.setItem('vox-theme',theme)}catch{}
     const next=new URL(location.href);next.searchParams.set('theme',theme);history.replaceState(null,'',next);drawDust();
   }
-  let theme=url.searchParams.get('theme');if(!['dark','studio'].includes(theme)){try{theme=localStorage.getItem('vox-design-theme')}catch{}}
+  let theme=url.searchParams.get('theme');if(!['dark','studio'].includes(theme)){try{theme=localStorage.getItem('vox-theme')}catch{}}
   toggle.addEventListener('click',()=>apply(document.documentElement.dataset.theme==='studio'?'dark':'studio'));
   apply(theme==='dark'?'dark':'studio');
 }
-initDesignTheme();
+initTheme();
 applyControls();updateStatus();layout();drawScope();
 
 document.documentElement.dataset.voxReady="true";

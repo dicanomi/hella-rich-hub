@@ -11,6 +11,13 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Public light default and theme toggle
+
+- User requested light as the main VOX default and the icon theme switch for everyone. Removed design=1 gate, set initial HTML/iframe surface light, save selection under vox-theme. Explicit theme URLs still override saved choice; otherwise fresh users get light. Browser theme-color follows selection. Wrapper/script version theme-23.
+- Local QA verified ordinary URL starts light with visible toggle, switching to dark survives a fresh ordinary navigation. TypeScript/Cloudflare build/diff checks passed. Deploy through origin/main; supersedes all older preview-only/theme-hidden instructions.
+
+---
+
 ## 2026-12-17 — Codex — Approved interface deployed
 
 - User explicitly approved and requested deployment. Release f123ee0 pushed to origin/main. Cloudflare Pages and GitHub build/deploy checks all completed successfully.

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="studio">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0e0e">
+<meta name="theme-color" content="#dbdbdb">
 <title>HELLA.VOX — Geometric Choir | hella.rich</title>
 <style>
 * { box-sizing:border-box; }
@@ -377,7 +377,7 @@ main.shell { grid-template-columns:minmax(0,1fr); }
 </head>
 <body>
 <main class="shell">
-<header class="top"><div class="header-left"><a class="home-link icon-button" href="/" target="_top" aria-label="Return to HELLA.RICH" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg></a><button id="themeToggle" class="theme-toggle icon-button" role="switch" aria-label="Light theme" aria-checked="true" title="Switch to dark mode" hidden><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z"/></svg></button></div><h1>HELLA.VOX</h1><div class="top-actions"><button class="shuffle icon-button" id="scramble" aria-label="Shuffle positions" title="Shuffle positions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-4-4l4 4-4 4M3 17h3c2 0 4-2 5-4m3-3c1-2 3-3 5-3h2m-4-4l4 4-4 4"/></svg></button><button class="ghost" id="about">Help</button><button class="ghost" id="fullscreen" aria-label="Enter fullscreen">⛶ <span class="fullscreen-word">Fullscreen</span></button></div></header>
+<header class="top"><div class="header-left"><a class="home-link icon-button" href="/" target="_top" aria-label="Return to HELLA.RICH" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg></a><button id="themeToggle" class="theme-toggle icon-button" role="switch" aria-label="Light theme" aria-checked="true" title="Switch to dark mode"><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z"/></svg></button></div><h1>HELLA.VOX</h1><div class="top-actions"><button class="shuffle icon-button" id="scramble" aria-label="Shuffle positions" title="Shuffle positions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-4-4l4 4-4 4M3 17h3c2 0 4-2 5-4m3-3c1-2 3-3 5-3h2m-4-4l4 4-4 4"/></svg></button><button class="ghost" id="about">Help</button><button class="ghost" id="fullscreen" aria-label="Enter fullscreen">⛶ <span class="fullscreen-word">Fullscreen</span></button></div></header>
 <section class="instrument" aria-label="Geometric Choir instrument"><div class="stage" id="stage">
 <canvas id="dust" aria-hidden="true"></canvas>
 <div class="stage-head"><span id="instruction">Tap a shape</span><div class="status" id="status" role="status"><i class="led"></i><strong id="count">0 / 7</strong><span id="activity">Ready</span></div></div>
@@ -396,5 +396,5 @@ main.shell { grid-template-columns:minmax(0,1fr); }
 
 </main>
 <dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">Play HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div><div class="dialog-footer"><button id="audioPower" aria-label="Enable or restart sound">Enable audio</button><small>Use this if audio is silent.</small></div></dialog>
-<script defer src="./instrument.js?v=layout-22"></script>
+<script defer src="./instrument.js?v=theme-23"></script>
 </body></html>

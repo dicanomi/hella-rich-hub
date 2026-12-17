@@ -26,3 +26,7 @@ retain it as base while comparing the white reference.
 Layout uses 100% available width with a centered 1920px maximum. The logo is
 centered; subtitle and footer UI are removed. Expanded effects fill rack space
 beside the collapsed tabs. Mobile rack scroll is internal, without page overflow.
+
+Production update: light is now the default for all visitors. The header icon
+toggle is public, without design=1, and saves the choice under vox-theme.
+Explicit theme URLs still override the saved preference.
