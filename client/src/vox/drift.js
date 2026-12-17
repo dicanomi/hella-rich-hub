@@ -1,3 +1,14 @@
+// Pointer samples use normalized canvas units and a bounded release speed.
+export function releaseVelocity(samples,now,width,height){
+  const recent=samples.filter(p=>now-p.t<=110);
+  if(recent.length<2||now-recent.at(-1).t>65)return {vx:0,vy:0,motion:0};
+  const first=recent[0],last=recent.at(-1),dt=(last.t-first.t)/1000;
+  if(dt<=0)return {vx:0,vy:0,motion:0};
+  let vx=(last.x-first.x)/dt,vy=(last.y-first.y)/dt;
+  const speed=Math.hypot(vx*width,vy*height),cap=Math.min(width,height)*3;
+  if(speed>cap){vx*=cap/speed;vy*=cap/speed}
+  return {vx,vy,motion:speed>8?1:0};
+}
 // Shared flow with predictive personal space. All calculations use canvas pixels,
 // so avoidance behaves the same on wide and narrow fields.
 export function stepDrift(voices,width,height,seconds,time,rate,moving=true) {
@@ -5,9 +16,9 @@ export function stepDrift(voices,width,height,seconds,time,rate,moving=true) {
   if(!dt||width<=0||height<=0)return;
   const unit=Math.min(width,height),speed=unit*(.012+Math.pow(rate,1.5)*.075);
   const bodies=voices.map((v,i)=>{
-    const size=v.size||62,r=size*.49+5;
+    const size=v.size||62,r=size*(v.active?.55:.49)+5;
     return {v,i,r,x:v.x*width,y:v.y*height,vx:(v.vx||0)*width,vy:(v.vy||0)*height,
-      px:Math.max(r+2,size*.52+2),py:Math.max(r+2,size*.5+10)};
+      px:Math.max(r+2,size*.52+2),py:Math.max(r+2,size*.5+10),motion:v.motion||0};
   });
   const steps=Math.ceil(dt/(1/60)),h=dt/steps;
   for(let step=0;step<steps;step++){
@@ -39,8 +50,9 @@ export function stepDrift(voices,width,height,seconds,time,rate,moving=true) {
     });
     bodies.forEach((b,i)=>{
       if(b.v.drag){b.vx=b.vy=0;return}
-      if(!moving)return;
-      const mix=1-Math.exp(-h/.9);b.vx+=(targets[i].x-b.vx)*mix;b.vy+=(targets[i].y-b.vy)*mix;
+      if(!moving&&!b.motion)return;
+      const mix=1-Math.exp(-h/(b.motion?2.1:.9));b.vx+=((moving?targets[i].x:0)-b.vx)*mix;b.vy+=((moving?targets[i].y:0)-b.vy)*mix;
+      if(b.motion){b.motion=Math.max(0,b.motion-h/7);if(Math.hypot(b.vx,b.vy)<speed*.4){b.motion=0;if(!moving)b.vx=b.vy=0}}
       b.x+=b.vx*h;b.y+=b.vy*h;
     });
     // Small contact corrections are a last resort; anticipation does the steering.
@@ -53,13 +65,18 @@ export function stepDrift(voices,width,height,seconds,time,rate,moving=true) {
         const wa=a.v.drag?0:b.v.drag?1:.5,wb=1-wa;
         a.x-=nx*depth*wa;a.y-=ny*depth*wa;b.x+=nx*depth*wb;b.y+=ny*depth*wb;
         const approach=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
-        if(approach<0){a.vx+=approach*nx*wa;a.vy+=approach*ny*wa;b.vx-=approach*nx*wb;b.vy-=approach*ny*wb}
+        if(approach<0){const energetic=a.motion>0||b.motion>0,restitution=energetic?.78:0;
+          a.vx+=approach*nx*wa*(1+restitution);a.vy+=approach*ny*wa*(1+restitution);b.vx-=approach*nx*wb*(1+restitution);b.vy-=approach*ny*wb*(1+restitution);
+          if(energetic){if(!a.v.drag)a.motion=Math.max(a.motion,.8);if(!b.v.drag)b.motion=Math.max(b.motion,.8)}
+        }
       }
-      bodies.forEach(b=>{if(!b.v.drag){b.x=Math.max(b.px,Math.min(width-b.px,b.x));b.y=Math.max(b.py,Math.min(height-b.py,b.y))}});
+      bodies.forEach(b=>{if(!b.v.drag){
+        if(b.motion){if(b.x<b.px&&b.vx<0||b.x>width-b.px&&b.vx>0)b.vx*=-.8;if(b.y<b.py&&b.vy<0||b.y>height-b.py&&b.vy>0)b.vy*=-.8}
+        b.x=Math.max(b.px,Math.min(width-b.px,b.x));b.y=Math.max(b.py,Math.min(height-b.py,b.y))}});
       let residual=0;
       for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++)residual=Math.max(residual,bodies[i].r+bodies[j].r-Math.hypot(bodies[i].x-bodies[j].x,bodies[i].y-bodies[j].y));
       if(residual<.01)break;
     }
   }
-  bodies.forEach(b=>{b.v.x=b.x/width;b.v.y=b.y/height;b.v.vx=b.vx/width;b.v.vy=b.vy/height});
+  bodies.forEach(b=>{b.v.x=b.x/width;b.v.y=b.y/height;b.v.vx=b.vx/width;b.v.vy=b.vy/height;b.v.motion=b.motion});
 }

@@ -77,7 +77,7 @@ export function createSculpture(canvas,index,color) {
     const phase=index*1.39;
     const drift=reducedMotion?0:(active?2.8:1.6);
     const cx=size/2+Math.sin(t*.93+phase)*drift,cy=size/2+Math.cos(t*.77+phase)*drift;
-    const radius=size*.41*(.9+energy*.23+(reducedMotion?0:Math.sin(t*1.5+phase)*.025));
+    const radius=size*.41*(.73+(active?.18:0)+energy*.23+(reducedMotion?0:Math.sin(t*1.5+phase)*.025));
     // Each object turns continuously on independent axes, even while silent.
     const rx=.48+t*(.13+index*.009)*(index%2?-1:1)+phase*.3;
     const ry=.35+t*(.22+index*.013)+phase;

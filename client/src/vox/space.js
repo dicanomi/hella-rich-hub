@@ -1,23 +1,16 @@
 import { holdParameter } from './audio-support.js';
 export const SPACE_MODES = ['reverb', 'echo', 'delay'];
 
-export function spaceSettings(mode, amount, bpm) {
-  if (!SPACE_MODES.includes(mode)) throw new RangeError('Unknown Space mode');
-  if (!Number.isFinite(amount) || amount < 0 || amount > 1) throw new RangeError('Invalid Space amount');
+export function spaceSettings(effects, bpm) {
   if (!Number.isFinite(bpm) || bpm < 20 || bpm > 320) throw new RangeError('Invalid Space tempo');
-  const beat = 60 / bpm;
-  return {
-    echoTime: beat,
-    delayTime: beat * .75,
-    echoFeedback: .18 + amount * .46,
-    delayFeedback: .2 + amount * .42,
-    reverbLevel: mode === 'reverb' ? 1 : 0,
-    echoLevel: mode === 'echo' ? .75 : 0,
-    delayLevel: mode === 'delay' ? .75 : 0,
-  };
+  for(const mode of SPACE_MODES)if(!effects[mode]||typeof effects[mode].enabled!=='boolean'||!Number.isFinite(effects[mode].amount)||effects[mode].amount<0||effects[mode].amount>1)throw new RangeError('Invalid effect settings');
+  const level=mode=>effects[mode].enabled?effects[mode].amount:0;
+  return {echoTime:60/bpm,delayTime:60/bpm*.75,
+    echoFeedback:.18+effects.echo.amount*.46,delayFeedback:.2+effects.delay.amount*.42,
+    reverbLevel:level('reverb'),echoLevel:level('echo')*.75,delayLevel:level('delay')*.75};
 }
 
-export function createSpaceEffect(context, reverb, initialMode = 'reverb', initialAmount = .35, initialBpm = 120) {
+export function createSpaceEffect(context, reverb, initialEffects, initialBpm = 120) {
   const input = context.createGain(), output = context.createGain();
   const reverbLevel = context.createGain(), echoLevel = context.createGain(), delayLevel = context.createGain();
   const echo = context.createDelay(4), left = context.createDelay(4), right = context.createDelay(4);
@@ -45,8 +38,8 @@ export function createSpaceEffect(context, reverb, initialMode = 'reverb', initi
   left.connect(leftTone); leftTone.connect(leftFeedback); leftFeedback.connect(right);
   right.connect(rightTone); rightTone.connect(rightFeedback); rightFeedback.connect(left);
   let first = true;
-  function update(mode, amount, bpm) {
-    const settings = spaceSettings(mode, amount, bpm);
+  function update(effects, bpm) {
+    const settings = spaceSettings(effects, bpm);
     const pairs = [
       [echo.delayTime, settings.echoTime], [left.delayTime, settings.delayTime], [right.delayTime, settings.delayTime],
       [echoFeedback.gain, settings.echoFeedback], [leftFeedback.gain, settings.delayFeedback], [rightFeedback.gain, settings.delayFeedback],
@@ -59,6 +52,6 @@ export function createSpaceEffect(context, reverb, initialMode = 'reverb', initi
     }
     first = false;
   }
-  update(initialMode, initialAmount, initialBpm);
+  update(initialEffects, initialBpm);
   return { input, output, update };
 }
