@@ -1,3 +1,5 @@
+import {calmPreset,validatePreset} from './presets.js';
+import {createWavRecorder,recordingFilename} from './recording.js';
 import {createSpaceVoice} from './space-voices.js';
 import {createAmbience,AMBIENCE_THEMES} from './ambience.js';
 import { createChantVoice, loadChantSamples } from './chant.js';
@@ -34,6 +36,7 @@ const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor
 const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
+let recorder,recordingUrl;
 let ambience,ambienceEnabled=false,ambienceAmount=.2;
 let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,waves={},rooms={},roomGeneration=0,stutter,toastTimer,resizeQueued=false;
 let tempo=120,stutterEnabled=false,hushed=false,randomEnabled=false,driftEnabled=false,driftSpeed=.25,driftTime=0,needsSeparation=false,tempoTimer,experienceStarted=false;
@@ -156,7 +159,8 @@ async function startVoice(v){
   }catch(e){v.active=false;v.audio=null;renderVoice(v);updateStatus();notify('Tap ENABLE SOUND to restart audio, then tap a shape.');console.error(e)}
   finally{if(token===v.startToken)v.starting=false}
 }
-$('audioPower').addEventListener('click',()=>{
+$('audioPower').addEventListener('click',async()=>{
+  await recorder?.stop();recorder=undefined;
   const selected=voices.filter(v=>v.active);stopAll();
   ambience?.stop();ambience=undefined;const previous=ctx;ctx=undefined;previous?.close().catch(()=>{});
   if(initAudio())resumeAudio(ctx).then(()=>{selected.forEach(startVoice);$('audioPower').textContent='SOUND ON'}).catch(()=>notify('Safari paused audio. Tap ENABLE SOUND again.'));
@@ -247,6 +251,40 @@ $('randomToggle').addEventListener('click',()=>{
   if(stutter)stutter.setRandom(randomEnabled);
   rebalance();
 });
+function applyPreset(value){
+  const preset=validatePreset(value);
+  voices.forEach(v=>stopVoice(v,false,.2));experienceStarted=true;
+  setCharacter(preset.character);talkEnabled=preset.talk;
+  $('articulation').textContent=talkEnabled?'TALK':'HOLD';$('articulation').setAttribute('aria-pressed',String(talkEnabled));
+  $('volume').value=Math.round(preset.volume*100);tempo=preset.tempo;$('tempo').value=tempo;$('tempoValue').textContent=tempo+' BPM';$('tempo').setAttribute('aria-valuetext',tempo+' beats per minute');
+  stutterEnabled=preset.stutter;randomEnabled=preset.random;driftEnabled=preset.drift;driftSpeed=preset.driftSpeed;driftTime=0;
+  for(const [id,enabled,label] of [['stutterToggle',stutterEnabled,'STUTTER'],['randomToggle',randomEnabled,'RANDOM'],['driftToggle',driftEnabled,'DRIFT']]){
+    $(id).textContent=label+' '+(enabled?'ON':'OFF');$(id).setAttribute('aria-pressed',String(enabled));
+  }
+  $('randomToggle').disabled=!stutterEnabled;$('randomToggle').title=stutterEnabled?'Stagger active voices on the shared rhythm':'Enable Stutter to stagger active voices';$('driftRate').value=Math.round(driftSpeed*100);
+  for(const mode of Object.keys(effects))Object.assign(effects[mode],preset.effects[mode]);saveEffects();
+  ambienceEnabled=preset.ambience.enabled;ambienceAmount=preset.ambience.amount;
+  voices.forEach((v,i)=>{const p=preset.voices[i];v.x=p.x;v.y=p.y;v.vx=v.vy=v.motion=0;v.drag=null;v.el.classList.remove('dragging')});needsSeparation=true;
+  if(initAudio()){stutter.setEnabled(stutterEnabled);stutter.setRandom(randomEnabled);commitTempo();applyControls();layout();preset.voices.forEach((v,i)=>{if(v.active)startVoice(voices[i])})}
+  updateStatus();notify(hushed?'CALM loaded. Unhush to listen.':'CALM: DREAM · slow Drift · soft pink ambience');
+}
+$('calm').addEventListener('click',()=>applyPreset(calmPreset('dream')));
+function recordTime(seconds){const total=Math.floor(seconds);$('recordTime').textContent=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')}
+function getRecorder(){
+  return recorder??=createWavRecorder(ctx,compressor,{
+    onState(state){const active=state!=='idle';$('record').textContent=state==='starting'?'STARTING':state==='stopping'?'SAVING':active?'STOP':'RECORD';$('record').setAttribute('aria-pressed',String(active));$('record').setAttribute('aria-label',active?'Stop and save recording':'Record audio');$('record').disabled=state==='stopping'},
+    onTime:recordTime,
+    onComplete(file,name){
+      if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(file);const link=$('recordDownload');link.href=recordingUrl;link.download=name;link.hidden=false;link.textContent='DOWNLOAD WAV';link.click();link.title=name;notify('WAV ready. Use DOWNLOAD WAV to save it again.');
+    },
+    onError(error){notify(error.message||'Unable to record audio. Try again.')},
+  });
+}
+$('record').addEventListener('click',async()=>{
+  if(recorder&&recorder.state!=='idle'){await recorder.stop();return}
+  if(!initAudio())return;
+  try{await resumeAudio(ctx);recordTime(0);await getRecorder().start(recordingFilename(character,tempo))}catch{notify('Tap SOUND ON to enable audio before recording.')}
+});
 function bounds(v){const rect=grid.getBoundingClientRect(),size=v.el?.offsetWidth||50,padX=clamp((size*(v.active?.67:.52)+2)/rect.width,.02,.47),padY=clamp((size*(v.active?.65:.5)+10)/rect.height,.02,.47);return {rect,padX,padY}}
 function constrain(v){const {padX,padY}=bounds(v);v.x=clamp(v.x,padX,1-padX);v.y=clamp(v.y,padY,1-padY)}
 function renderVoice(v){
@@ -301,10 +339,10 @@ document.addEventListener('keydown',ev=>{
   else if(ev.code==='Space'){ev.preventDefault();toggleHush()}
   else if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();const keys=Object.keys(VOICE_PROFILES),index=keys.indexOf(character);setCharacter(keys[(index+(ev.key==='ArrowRight'?1:-1)+keys.length)%keys.length])}
 });
-window.addEventListener('pagehide',()=>{stopAll();if(ctx)ctx.suspend().catch(()=>{})});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll();ambience?.update(character,ambienceEnabled&&!document.hidden,ambienceAmount)});
+window.addEventListener('pagehide',()=>{recorder?.stop();stopAll();if(ctx)ctx.suspend().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){recorder?.stop();stopAll()}ambience?.update(character,ambienceEnabled&&!document.hidden,ambienceAmount)});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, COMPUTER, BINARY, CHANT, THEREMIN, DEEP SPACE, or SPACE RADIO for the whole instrument. CHANT combines CC0 human vowel recordings with synthesized ritual syllables; TALK follows the tempo, while HOLD sustains the voices. THEREMIN uses smooth continuous pitch and gentle vibrato. DEEP SPACE layers soft low oscillators; SPACE RADIO uses mellow electronic tones. Theme-matched pink, brown or filtered white ambience starts quietly with the full experience, has an independent level and bypass, and fades slowly when sounds change. The compact sample bank loads only when CHANT is first played. BINARY sends two-tone data bursts with contrasting low/high symbols. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Mix Reverb, Echo and Delay together using their individual amount sliders. Each ON/OFF button preserves its amount, including after reloading. Reverb adds room ambience, Echo gives quarter-note repeats, and Delay gives dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Throw a shape to add momentum: it bounces off walls and transfers energy to its neighbors, then settles back into Drift or comes to rest. Use Scramble for new positions. The first HUSH click or Space press starts all seven voices, rhythm, Drift and effects. Later presses mute or unmute without clearing settings. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, COMPUTER, BINARY, CHANT, THEREMIN, DEEP SPACE, or SPACE RADIO for the whole instrument. CHANT combines CC0 human vowel recordings with synthesized ritual syllables; TALK follows the tempo, while HOLD sustains the voices. THEREMIN uses smooth continuous pitch and gentle vibrato. DEEP SPACE layers soft low oscillators; SPACE RADIO uses mellow electronic tones. Theme-matched pink, brown or filtered white ambience starts quietly with the full experience, has an independent level and bypass, and fades slowly when sounds change. The compact sample bank loads only when CHANT is first played. BINARY sends two-tone data bursts with contrasting low/high symbols. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Mix Reverb, Echo and Delay together using their individual amount sliders. Each ON/OFF button preserves its amount, including after reloading. Reverb adds room ambience, Echo gives quarter-note repeats, and Delay gives dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Throw a shape to add momentum: it bounces off walls and transfers energy to its neighbors, then settles back into Drift or comes to rest. Use Scramble for new positions. The first HUSH click or Space press starts all seven voices, rhythm, Drift and effects. Later presses mute or unmute without clearing settings. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. CALM loads three sustained DREAM voices, slow Drift, Stutter off, soft Reverb and quiet pink ambience. Hush stays muted if already on. RECORD captures your instrument output, including effects and ambience, as a stereo WAV. Press STOP to download; each take has a UTC timestamp and unique ID. Recordings stop and save after five minutes or when the tab is hidden. DOWNLOAD WAV keeps the most recent take available. No microphone or account is required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. CHANT includes CC0 vocal recordings by Karoryfer Samples from the <a href="https://github.com/sfzinstruments/legato_vocal_tutorial" target="_blank" rel="noopener noreferrer">legato vocal tutorial</a>, processed for this instrument. Other sounds are generated in your browser.</p>'}
 };
 let dialogReturn;

@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — CALM and downloadable WAV performances
+
+- User clarified favorites should be recorded audio, saved to Downloads with structured unique names, rather than editable scene snapshots. Implemented CALM + RECORD/STOP, elapsed timer and latest DOWNLOAD WAV link in the existing voice module. No scene library/import UI or recording storage account added.
+- CALM loads DREAM, three sustained voices initially C4/G4/C5, 60 BPM, Stutter/Random off, Drift on at 8%, Reverb 48% on, Echo/Delay off, pink ambience 12%, volume 32%. Existing Hush mute is respected. Applying CALM marks the session started so the next Hush click mutes instead of enabling the full seven-voice defaults. Initial positions avoid large displacement of the intended pitches on loading.
+- Original AudioWorklet captures post-compressor stereo output (including effects, ambience, master level and Hush), emits bounded PCM chunks and flushes partial tails. Worklet output is silent to prevent doubling monitored audio. No microphone, server upload or encoder dependency. PCM16 stereo WAV uses native sample rate with short de-click fades. Five-minute cap and hidden-tab/recovery stop-save behavior bound capture memory. Explicit download link remains for browser download restrictions.
+- Names include starting sound, tempo, UTC timestamp with milliseconds and full random UUID, e.g. hella-vox_dream_60bpm_20261217T213052-012Z_52e5b3d3-6810-49c7-965e-58ac5d75025b.wav. New takes get fresh IDs. Browser download-folder preferences still apply.
+- Sixty-three VOX tests pass: CALM settings, validation, WAV headers/size/taper, filename uniqueness, worklet mono/stereo/clipping/partial tail/exact cap, startup cancellation, stop/restart lifecycle, plus prior tests. Type check/build/diff check pass. Embedded test browser captured audio but could not expose blob downloads; verified actual native Chrome downloads instead. Two distinct files completed in Downloads, stereo 48 kHz PCM16: 4.139s peak .225 RMS .0555 and 24.885s peak .2882 RMS .0595, no clipping. Closed native test tab; Safari untouched. Hidden mobile QA confirmed compact controls and CALM retaining Hush. Mobile shell min-height 960px preserves canvas space. Release calm-16.
+
+---
+
 ## 2026-12-17 — Codex — Theremin, space themes and quiet ambience
 
 - User selected THEREMIN, DEEP SPACE and SPACE RADIO, background ON quietly with first HUSH start, automatic theme matching. Added three original oscillator engines with continuous pitch glide, soft spectra and restrained modulation, in the existing VOICE selector. No new sample downloads or runtime dependencies.
