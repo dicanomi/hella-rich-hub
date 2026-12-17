@@ -27,6 +27,13 @@
 
 # Browser-native VOX never needs capture permissions.
 /hella-vox-app/*
+  Cache-Control: no-cache
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# Revalidate the VOX shell across releases.
+/vox
+  Cache-Control: no-cache
+/vox/
+  Cache-Control: no-cache
