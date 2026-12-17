@@ -11,6 +11,13 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Direct product routing correction
+
+- Production verification found /deck, /synth and /happy-human canonicalizing to the homepage with 308 responses. Explicit /index.html rewrites and the deck Function triggered Pages' clean-URL redirect.
+- Target the root directory entry / for explicit hub-shell rewrites and the deck Function. Product URLs remain in the browser so React selects the product. No instrument source or unrelated client routing changed.
+
+---
+
 ## 2026-12-17 — Codex — VOX coded anaglyph correction
 
 - Production release `614e347` succeeded in Cloudflare. Live VOX audio/output, homepage artwork toggle and product order verified. Existing product routes smoke-tested; no console errors observed.
