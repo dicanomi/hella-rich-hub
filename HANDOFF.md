@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Hush mute toggle and sound keyboard shortcuts
+
+- User requested HUSH ON/OFF, Space doing the same, and arrow keys switching sounds. Hush now fades master output without stopping or clearing selected voices. Button remains usable with no voices, shows ON/OFF and aria-pressed; status shows HUSHED while muted. Volume changes and audio recovery preserve the mute state.
+- Space toggles Hush even when a shape/button is focused, avoiding a second native button activation. Left/right cycle through the five VOICE characters; up/down on a focused shape still changes pitch. Native inputs/selects retain their normal arrow behavior. Updated visible hints, About and per-voice accessible descriptions.
+- Internal voice disposal remains separate for page exit/hidden cleanup and audio context rebuilds. Muted shape pulses ease down while rotation/Drift can continue.
+- All 32 tests, type check and production build passed. Local browser verified one selected voice remains selected while HUSHED, output falls to −∞ dB, Space unmutes and mutes from both button/shape focus, Right changes ROBOT to DREAM while keeping the voice active, and no console errors. Release analog-11.
+- User next requested a deeper sound-quality pass using DDSP/neural/preset-fitting ideas as reference. Asked which character to refine first, musical behavior, and local preset design versus a runtime neural model. Awaiting answers before dependent sound redesign; keep current browser instrument as the product scope.
+
+---
+
 ## 2026-12-17 — Codex — Analog DROID / COMPUTER with TALK and HOLD
 
 - User supplied two YouTube references for R2-D2-style analog chirps and old computer bleeps, and chose both phrases and sustained tones. Added DROID and COMPUTER to the existing VOICE selector; ROBOT remains the default. A small TALK / HOLD switch appears only for those two characters.

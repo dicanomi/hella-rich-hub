@@ -31,7 +31,7 @@ const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
 let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,waves={},stutter,toastTimer,resizeQueued=false;
-let tempo=120,stutterEnabled=false,randomEnabled=false,driftEnabled=false,driftSpeed=.25,driftTime=0,needsSeparation=false,tempoTimer,spaceMode='reverb';
+let tempo=120,stutterEnabled=false,hushed=false,randomEnabled=false,driftEnabled=false,driftSpeed=.25,driftTime=0,needsSeparation=false,tempoTimer,spaceMode='reverb';
 const releasing=new Set();
 const audioCtor=window.AudioContext||window.webkitAudioContext;
 function param(p,value,t=.045){if(!ctx)return;const now=ctx.currentTime;holdParameter(p,now);p.setTargetAtTime(value,now,t)}
@@ -44,7 +44,7 @@ function initAudio(){
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
     ctx=new audioCtor({latencyHint:'interactive'});
     ctx.addEventListener('statechange',()=>{$('audioPower').textContent=ctx?.state==='running'?'SOUND ON':'ENABLE SOUND'});
-    master=ctx.createGain();master.gain.value=0.40;
+    master=ctx.createGain();master.gain.value=hushed?0:.40;
     dry=ctx.createGain();dry.gain.value=.82;wet=ctx.createGain();wet.gain.value=.21;
     stutter=createStutter(ctx,tempo,voices.length);
     stutter.output.connect(dry);stutter.output.connect(wet);
@@ -128,19 +128,29 @@ async function startVoice(v){
   finally{if(token===v.startToken)v.starting=false}
 }
 $('audioPower').addEventListener('click',()=>{
-  const selected=voices.filter(v=>v.active);hush();
+  const selected=voices.filter(v=>v.active);stopAll();
   const previous=ctx;ctx=undefined;previous?.close().catch(()=>{});
   if(initAudio())resumeAudio(ctx).then(()=>{selected.forEach(startVoice);$('audioPower').textContent='SOUND ON'}).catch(()=>notify('Safari paused audio. Tap ENABLE SOUND again.'));
 });
 function toggle(v){if(v.starting){v.startToken++;v.starting=false;return}v.active?stopVoice(v):startVoice(v)}
-function hush(){voices.forEach(v=>{v.startToken=(v.startToken||0)+1;v.starting=false;if(v.active)stopVoice(v,true)});if(ctx)releasing.forEach(a=>{param(a.out.gain,0,.007);if(a.digital)a.stop(ctx.currentTime+.06);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch{}})});updateStatus()}
-function updateStatus(){const active=voices.filter(v=>v.active);if(stutter)stutter.setActiveVoices(active.map(v=>v.i));const n=active.length;$('count').textContent=n+' / '+voices.length;$('hushCount').textContent='('+n+')';$('hush').disabled=n===0;$('status').classList.toggle('singing',n>0);if(n===0)$('instruction').textContent='TAP A SHAPE TO BEGIN'}
+function stopAll(){voices.forEach(v=>{v.startToken=(v.startToken||0)+1;v.starting=false;if(v.active)stopVoice(v,true)});if(ctx)releasing.forEach(a=>{param(a.out.gain,0,.007);if(a.digital)a.stop(ctx.currentTime+.06);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch{}})});updateStatus()}
+function toggleHush(){
+  hushed=!hushed;applyControls();voices.forEach(renderVoice);updateStatus();
+  if(!hushed&&ctx&&voices.some(v=>v.active))resumeAudio(ctx).catch(()=>notify('Tap SOUND ON to resume Safari audio.'));
+}
+function updateStatus(){
+  const active=voices.filter(v=>v.active);if(stutter)stutter.setActiveVoices(active.map(v=>v.i));
+  const n=active.length;$('count').textContent=n+' / '+voices.length;$('activity').textContent=hushed?'HUSHED':'SINGING';
+  $('hushCount').textContent=hushed?'ON':'OFF';$('hush').setAttribute('aria-pressed',String(hushed));
+  $('status').classList.toggle('singing',n>0&&!hushed);
+  if(n===0)$('instruction').textContent='TAP A SHAPE TO BEGIN';
+}
 function applyControls(){
   const vol=+$('volume').value/100,space=+$('space').value/100;
   $('volumeValue').textContent=Math.round(vol*100)+'%';$('spaceValue').textContent=Math.round(space*100)+'%';
   $('volume').style.background='linear-gradient(to right,#efcf7b '+vol*100+'%,#353b32 '+vol*100+'%)';
   $('space').style.background='linear-gradient(to right,#efcf7b '+space*100+'%,#353b32 '+space*100+'%)';
-  if(ctx&&master){param(master.gain,vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78);spaceEffect.update(spaceMode,space,tempo)}
+  if(ctx&&master){param(master.gain,hushed?0:vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78);spaceEffect.update(spaceMode,space,tempo)}
 }
 $('volume').addEventListener('input',applyControls);$('space').addEventListener('input',applyControls);
 document.querySelectorAll('.effect-mode').forEach(button=>button.addEventListener('click',()=>{
@@ -148,12 +158,14 @@ document.querySelectorAll('.effect-mode').forEach(button=>button.addEventListene
   document.querySelectorAll('.effect-mode').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo);
 }));
-$('voiceProfile').addEventListener('change',()=>{
+function setCharacter(next){
+  if(!VOICE_PROFILES[next]||next===character)return;
   const active=voices.filter(v=>v.active);active.forEach(v=>stopVoice(v));
-  character=$('voiceProfile').value;$('articulation').hidden=!profile().engine;
+  character=next;$('voiceProfile').value=next;$('articulation').hidden=!profile().engine;
   voices.forEach(renderVoice);active.forEach(startVoice);
   document.querySelectorAll('.pitch-labels span').forEach((e,i)=>e.textContent=noteOf(i/4));
-});
+}
+$('voiceProfile').addEventListener('change',()=>setCharacter($('voiceProfile').value));
 $('articulation').addEventListener('click',()=>{
   talkEnabled=!talkEnabled;$('articulation').textContent=talkEnabled?'TALK':'HOLD';
   $('articulation').setAttribute('aria-pressed',String(talkEnabled));voices.forEach(updateVoice);
@@ -192,7 +204,7 @@ function constrain(v){const {padX,padY}=bounds(v);v.x=clamp(v.x,padX,1-padX);v.y
 function renderVoice(v){
   const e=v.el;e.style.left=(v.x*100)+'%';e.style.top=(v.y*100)+'%';
   e.classList.toggle('singing',v.active);e.setAttribute('aria-pressed',String(v.active));
-  e.setAttribute('aria-label',names[v.i]+' '+SHAPE_NAMES[v.i]+' voice '+(v.i+1)+', '+noteOf(v.y)+', '+vowelAt(v.x)+', '+(v.active?'singing':'silent')+'. Press to toggle; arrow keys change pitch and vowel.');
+  e.setAttribute('aria-label',names[v.i]+' '+SHAPE_NAMES[v.i]+' voice '+(v.i+1)+', '+noteOf(v.y)+', '+vowelAt(v.x)+', '+(v.active?(hushed?'selected, muted':'singing'):'silent')+'. Press to toggle; up/down change pitch; left/right change sound.');
   e.querySelector('.note').textContent=noteOf(v.y);e.querySelector('.vowel').textContent=vowelAt(v.x);
 }
 function setPosition(v,x,y){needsSeparation=true;v.x=x;v.y=y;constrain(v);renderVoice(v);updateVoice(v)}
@@ -212,7 +224,7 @@ function createVoice(v){
   e.addEventListener('pointerup',ev=>finish(ev));e.addEventListener('pointercancel',ev=>finish(ev,true));e.addEventListener('lostpointercapture',ev=>finish(ev,true));
   // Keyboard and assistive-technology activation produce click detail 0.
   e.addEventListener('click',ev=>{if(ev.detail===0)toggle(v)});
-  e.addEventListener('keydown',ev=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();startVoice(v);setPosition(v,v.x+(ev.key==='ArrowRight'?.035:ev.key==='ArrowLeft'?-.035:0),v.y+(ev.key==='ArrowDown'?.028:ev.key==='ArrowUp'?-.028:0))} });
+  e.addEventListener('keydown',ev=>{if(['ArrowUp','ArrowDown'].includes(ev.key)){ev.preventDefault();startVoice(v);setPosition(v,v.x,v.y+(ev.key==='ArrowDown'?.028:-.028))} });
   field.appendChild(e);v.el=e;renderVoice(v);
 }
 voices.forEach(createVoice);
@@ -234,16 +246,17 @@ function scramble(){
     setPosition(voices[idx],x+(Math.random()-.5)*.07,y+(Math.random()-.5)*.06);
   });
 }
-$('scramble').addEventListener('click',scramble);$('hush').addEventListener('click',hush);
+$('scramble').addEventListener('click',scramble);$('hush').addEventListener('click',toggleHush);
 document.addEventListener('keydown',ev=>{
   if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.matches('input,textarea,select')||$('dialog').open)return;
   if(/^[1-7]$/.test(ev.key)){ev.preventDefault();toggle(voices[Number(ev.key)-1])}
-  else if(ev.code==='Space'&&!ev.target.closest('button,a')){ev.preventDefault();hush()}
+  else if(ev.code==='Space'){ev.preventDefault();toggleHush()}
+  else if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();const keys=Object.keys(VOICE_PROFILES),index=keys.indexOf(character);setCharacter(keys[(index+(ev.key==='ArrowRight'?1:-1)+keys.length)%keys.length])}
 });
-window.addEventListener('pagehide',()=>{hush();if(ctx)ctx.suspend().catch(()=>{})});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+window.addEventListener('pagehide',()=>{stopAll();if(ctx)ctx.suspend().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, or COMPUTER for the whole instrument. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–7 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, or COMPUTER for the whole instrument. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions. HUSH and the Space bar mute or unmute without clearing selected voices. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
 };
 let dialogReturn;
@@ -280,7 +293,7 @@ function drawSculptures(time){
   }
   voices.forEach(v=>{
     const expression=v.audio?.digital?v.audio.getEnvelope(at):.45+.25*Math.sin(time/650+v.i);
-    const target=v.active?(sync?stutter.getEnvelope(v.i,at)*(v.audio?.digital?expression:1):expression):0;
+    const target=v.active&&!hushed?(sync?stutter.getEnvelope(v.i,at)*(v.audio?.digital?expression:1):expression):0;
     v.breath??={value:0,velocity:0};v.pulse=stepBreath(v.breath,target,elapsed/1000);
     v.el.style.setProperty('--pulse',v.pulse.toFixed(3));
     v.sculpture.draw(time,v.pulse,v.active,v.hover||Boolean(v.drag),reducedMotion.matches);
