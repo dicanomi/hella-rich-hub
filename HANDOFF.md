@@ -11,6 +11,17 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Breathing rotation, Drift and voice characters
+
+- User requested continuous 3D rotation, smooth expanding/contracting, effect names replacing SPACE, and Drift moving shapes through actual sound coordinates. Chose all seven shapes moving with only enabled voices audible, one global VOICE selector, and ROBOT as default.
+- Shapes now turn continuously through 3D angles while silent or singing, with critically damped easing on expansion/contraction and slow free breathing. Reduced-motion keeps geometry static. Existing frame loop retained.
+- Added DRIFT ON/OFF and independent speed below Rhythm. All shapes travel through bounded pitch/vowel coordinates, updating active audio and panning with glide. Gentle inward flow near edges, manual drag takeover and velocity reset on release avoid jumps. No automatic voice activation.
+- VOICE selector: ROBOT uses stronger harmonics, resonant vowels and ring modulation; DREAM uses softer harmonics, wider resonances and longer envelopes; DARK CHOIR uses a higher register, layered detuning and D-minor pitch selection. Synthesized characters, no voice samples. Wave changes briefly fade down/up. Stutter defaults OFF for sustained sound; Random is disabled while bypassed. Hush also cuts releasing voices.
+- Replaced SPACE label/cycling button with directly selectable REVERB / ECHO / DELAY and shared amount. RHYTHM groups Stutter/Random/tempo, Drift sits below. Responsive layout tightened to retain canvas space. Native select ignores instrument number-key shortcuts.
+- Twenty-one tests passed including smooth bounded breathing, long-running seven-path Drift at speed extremes, drag resume continuity, and profile pitch/scale bounds; existing audio/geometry tests retained. Type check/production build passed. Browser checked live movement of all seven with one voice, Robot/Dream/Choir changes, all effect selections, 320 BPM Stutter/Random, actual drag during Drift, mobile/desktop layout and no console errors. Versioned instrument/changed modules as breath-8.
+
+---
+
 ## 2026-12-17 — Codex — Seven geometric VOX voices
 
 - User chose all seven Figma shapes, two additional playable voices, individual voice colors, and expansion/movement/contraction. Figma reference: https://www.figma.com/design/1aY18R1PWzRmFxKUTnakXt/Untitled?node-id=1-20 . Inspected parent screenshot and full context/screenshots for all seven children.

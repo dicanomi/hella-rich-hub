@@ -53,6 +53,16 @@ export function projectPoint([x,y,z],rx,ry,rz) {
   const perspective=4/(4-z);
   return [x*perspective,y*perspective,z];
 }
+// Critically damped easing preserves position and velocity through each new hit.
+export function stepBreath(state,target,seconds) {
+  const dt=Math.min(.08,Math.max(0,seconds)),omega=target>state.value?15:7;
+  const offset=state.value-target,c=state.velocity+omega*offset,decay=Math.exp(-omega*dt);
+  const value=target+(offset+c*dt)*decay;
+  state.velocity=(state.velocity-omega*c*dt)*decay;
+  state.value=Math.min(1,Math.max(0,value));
+  if(state.value!==value)state.velocity=0;
+  return state.value;
+}
 export function createSculpture(canvas,index,color) {
   const context=canvas.getContext('2d'),layers=buildSculpture(index);
   let size=0,ratio=1;
@@ -68,10 +78,10 @@ export function createSculpture(canvas,index,color) {
     const drift=reducedMotion?0:(active?2.8:1.6);
     const cx=size/2+Math.sin(t*.93+phase)*drift,cy=size/2+Math.cos(t*.77+phase)*drift;
     const radius=size*.41*(.9+energy*.23+(reducedMotion?0:Math.sin(t*1.5+phase)*.025));
-    // Rotation is continuous across hover changes. Hover adds a small spatial tilt.
-    const rx=.48+Math.sin(t*.32+phase)*.24+(hover?.13:0);
-    const ry=.35+Math.sin(t*.25+phase)*.5;
-    const rz=-.25+Math.sin(t*.2+phase)*.17;
+    // Each object turns continuously on independent axes, even while silent.
+    const rx=.48+t*(.13+index*.009)*(index%2?-1:1)+phase*.3;
+    const ry=.35+t*(.22+index*.013)+phase;
+    const rz=-.25+Math.sin(t*.19+phase)*.22;
     g.strokeStyle=color;g.lineWidth=hover?1.25:1;
     for(const layer of layers) {
       const spread=reducedMotion?1:1+energy*layer.layer*.055;

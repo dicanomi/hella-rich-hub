@@ -61,10 +61,21 @@ h1{margin:0;font-family:var(--sans);font-size:clamp(36px,6.5vw,94px);letter-spac
 .hints{display:flex;gap:clamp(8px,2vw,25px);justify-content:space-between;align-items:center;color:#a1a89a;font-size:clamp(10px,1.02vw,13px)}
 .hints strong{font-weight:500;color:#e1e4d7}
 .hints .keys{color:#8f9788;white-space:nowrap}
-.console{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(2,minmax(110px,1fr)) minmax(175px,1.4fr) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
+.console{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(95px,.8fr) minmax(145px,1.2fr) minmax(210px,1.6fr) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
 .module{min-width:0;padding:clamp(9px,1.15vw,17px) clamp(10px,1.5vw,22px);display:flex;flex-direction:column;justify-content:center;gap:8px;border-right:1px solid var(--line)}
-.space-label{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.stutter-label{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.effect-choices{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.effect-choices button{font-size:clamp(8px,.75vw,10px);padding:4px 1px;letter-spacing:0;min-width:0;line-height:1.1;color:var(--muted)}
+.effect-choices button[aria-pressed="true"]{color:var(--accent);border-color:#8e8058;background:#29291e}
+.voice-label{font-size:clamp(10px,.9vw,12px);display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.voice-select{font:inherit;font-size:9px;max-width:100%;background:#1c201b;border:1px solid #4a5044;border-radius:2px;color:var(--accent);padding:3px;cursor:pointer}
+.scope .readout{position:absolute;right:4px;top:3px;font-size:9px;background:#090d09c9;padding:1px 3px}
+.drift-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:7px}
+.drift-row button{white-space:nowrap;font-size:10px}
+.drift-row input{margin:6px 0;flex:1}
+.module:nth-child(4){gap:5px}
+.module:nth-child(4)>input{margin:7px 0}
+.rhythm-heading{font-size:10px;letter-spacing:.06em;color:var(--muted)}
+.stutter-label{font-size:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
 .stutter-switch{padding:2px 5px;min-width:32px;font-size:inherit;line-height:1.1;color:var(--accent)}
 .stutter-switch[aria-pressed="false"]{color:var(--muted)}
 .labelrow{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:clamp(10px,.9vw,12px);letter-spacing:.06em}
@@ -114,7 +125,7 @@ h1{font-size:clamp(38px,10vw,65px)}
 .stage-foot{bottom:9px}
 .hints{font-size:10px;gap:8px;line-height:1.35}
 .hints .keys{display:none}
-.console{grid-template-columns:1fr 1fr 1fr}
+.console{grid-template-columns:1.1fr .8fr 1.2fr}
 .module{padding:10px;gap:7px}
 .module:nth-child(3){border-right:0}
 .action{grid-row:3;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
@@ -198,10 +209,10 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 <div class="hints"><span><strong>Tap</strong> to sing or hush. <strong>Drag</strong> vertically for pitch, horizontally for vowel.</span><span class="keys">KEYS 1–7 · SPACE TO HUSH</span></div>
 </section>
 <section class="console" aria-label="Sound controls">
-<div class="module"><div class="labelrow"><span>OUTPUT</span><output id="level" class="readout">−∞ dB</output></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas></div></div>
+<div class="module"><div class="voice-label"><label for="voiceProfile">VOICE</label><select id="voiceProfile" class="voice-select" aria-label="Voice character"><option value="robot">ROBOT</option><option value="dream">DREAM</option><option value="choir">DARK CHOIR</option></select></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas><output id="level" class="readout">−∞ dB</output></div></div>
 <div class="module"><div class="labelrow"><label for="volume">VOLUME</label><output id="volumeValue" class="readout">40%</output></div><input id="volume" type="range" min="0" max="100" value="40"></div>
-<div class="module"><div class="labelrow"><span class="space-label"><label for="space">SPACE</label><button class="stutter-switch" id="spaceMode" aria-label="Space effect: Reverb" title="Cycle Space effect: Reverb, Echo, Delay">REVERB</button></span><output id="spaceValue" class="readout">35%</output></div><input id="space" type="range" min="0" max="100" value="35" aria-label="Space amount"></div>
-<div class="module"><div class="labelrow"><span class="stutter-label"><label for="tempo">STUTTER</label> <button class="stutter-switch" id="stutterToggle" aria-label="Stutter modulation" aria-pressed="true">ON</button><button class="stutter-switch" id="randomToggle" aria-label="Random voice timing" aria-pressed="false" title="Stagger active voices on the shared rhythm">RANDOM OFF</button></span><output id="tempoValue" class="readout">120 BPM</output></div><input id="tempo" type="range" min="20" max="320" step="1" value="120" aria-label="Stutter tempo"></div>
+<div class="module"><div class="effect-choices" role="group" aria-label="Effect"><button class="effect-mode" data-mode="reverb" aria-pressed="true">REVERB</button><button class="effect-mode" data-mode="echo" aria-pressed="false">ECHO</button><button class="effect-mode" data-mode="delay" aria-pressed="false">DELAY</button><output id="spaceValue" class="readout">35%</output></div><input id="space" type="range" min="0" max="100" value="35" aria-label="Effect amount"></div>
+<div class="module"><div class="labelrow"><span class="rhythm-heading">RHYTHM</span><output id="tempoValue" class="readout">120 BPM</output></div><div class="stutter-label"><button class="stutter-switch" id="stutterToggle" aria-label="Stutter modulation" aria-pressed="false">STUTTER OFF</button><button class="stutter-switch" id="randomToggle" aria-label="Random voice timing" aria-pressed="false" disabled title="Enable Stutter to stagger active voices">RANDOM OFF</button></div><input id="tempo" type="range" min="20" max="320" step="1" value="120" aria-label="Rhythm tempo"><div class="drift-row"><button class="stutter-switch" id="driftToggle" aria-label="Drift movement" aria-pressed="false" title="Move all shapes through pitch and vowel space">DRIFT OFF</button><input id="driftRate" type="range" min="0" max="100" value="25" aria-label="Drift speed" title="Drift speed: slow to fast"></div></div>
 <div class="action"><button id="scramble"><span aria-hidden="true">⤨</span> SCRAMBLE</button></div>
 <div class="action"><button class="hush" id="hush" disabled><span aria-hidden="true">◼</span> HUSH <small id="hushCount">(0)</small></button></div>
 </section>
@@ -209,9 +220,10 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 </main>
 <dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">About HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div></dialog>
 <script type="module">
-import { createSculpture, SHAPE_NAMES } from './sculptures.js?v=7';
-import { createStutter } from './stutter.js?v=7';
-import { createSpaceEffect, SPACE_MODES } from './space.js';
+import { createSculpture, SHAPE_NAMES, stepBreath } from './sculptures.js?v=breath-8';
+import { createStutter } from './stutter.js?v=breath-8';
+import { createSpaceEffect } from './space.js';
+import { VOICE_PROFILES, profilePitch, advanceDrift } from './voice-profiles.js?v=breath-8';
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -229,14 +241,17 @@ const formants=[
 ];
 const voiceGains=[1,.69,.3,.12], bandwidths=[110,160,230,320];
 const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-const pitchOf=y=>84-clamp(y,0,1)*36; // C6 to C3
+let character='robot';
+const profile=()=>VOICE_PROFILES[character];
+const pitchOf=y=>profilePitch(y,profile());
 const hzOf=y=>440*2**((pitchOf(y)-69)/12);
 const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor(n/12)-1)};
 const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
-let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,wave,stutter,toastTimer,resizeQueued=false;
-let tempo=120,stutterEnabled=true,randomEnabled=false,tempoTimer,spaceMode='reverb';
+let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,waves={},stutter,toastTimer,resizeQueued=false;
+let tempo=120,stutterEnabled=false,randomEnabled=false,driftEnabled=false,driftSpeed=.25,driftTime=0,tempoTimer,spaceMode='reverb';
+const releasing=new Set();
 const audioCtor=window.AudioContext||window.webkitAudioContext;
 function param(p,value,t=.045){if(!ctx)return;const now=ctx.currentTime;p.cancelScheduledValues(now);p.setTargetAtTime(value,now,t)}
 function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
@@ -261,14 +276,17 @@ function initAudio(){
     compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.008;compressor.release.value=.22;
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.72;
     master.connect(compressor);compressor.connect(analyser);analyser.connect(ctx.destination);
-    const real=new Float32Array(65),imag=new Float32Array(65);for(let i=1;i<imag.length;i++)imag[i]=(i%2===0?.82:1)/Math.pow(i,1.13);
-    wave=ctx.createPeriodicWave(real,imag);
+    for(const [key,p] of Object.entries(VOICE_PROFILES)){
+      const real=new Float32Array(65),imag=new Float32Array(65);
+      for(let i=1;i<imag.length;i++)imag[i]=(i%2===0?.82:1)/Math.pow(i,p.harmonicPower);
+      waves[key]=ctx.createPeriodicWave(real,imag);
+    }
     applyControls();ctx.resume().catch(()=>notify('Tap again to enable sound.'));return true;
   }catch(err){notify('Unable to start audio. Try reloading in Chrome or Safari.');console.error(err);return false}
 }
 function makeVoice(v){
   const source=ctx.createOscillator(),layer=ctx.createOscillator(),layerGain=ctx.createGain(),sum=ctx.createGain(),out=ctx.createGain(),panner=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
-  source.setPeriodicWave(wave);layer.setPeriodicWave(wave);
+  source.setPeriodicWave(waves[character]);layer.setPeriodicWave(waves[character]);
   source.frequency.value=layer.frequency.value=hzOf(v.y);source.detune.value=-3;layer.detune.value=4;
   layerGain.gain.value=.38;source.connect(sum);layer.connect(layerGain);layerGain.connect(sum);
   const resonators=voiceGains.map((g,i)=>{
@@ -279,25 +297,31 @@ function makeVoice(v){
   // Fundamental adds body at the high end of the field.
   const fundamental=ctx.createOscillator(),fg=ctx.createGain();fundamental.type='sine';fundamental.frequency.value=hzOf(v.y);fg.gain.value=.18;fundamental.connect(fg);fg.connect(out);
   const lfo=ctx.createOscillator(),vib=ctx.createGain();lfo.frequency.value=4.6+v.i*.34;vib.gain.value=8+v.i*1.4;lfo.connect(vib);vib.connect(source.detune);vib.connect(layer.detune);vib.connect(fundamental.detune);
-  out.gain.value=0;out.connect(panner);panner.connect(stutter.inputs[v.i]);
+  const ring=ctx.createGain(),ringOsc=ctx.createOscillator(),ringDepth=ctx.createGain();
+  ring.gain.value=1-profile().ringDepth;ringDepth.gain.value=profile().ringDepth;
+  ringOsc.connect(ringDepth);ringDepth.connect(ring.gain);ringOsc.start();
+  out.gain.value=0;out.connect(ring);ring.connect(panner);panner.connect(stutter.inputs[v.i]);
   if(panner.pan)panner.pan.value=(v.x-.5)*.74;
   source.start();layer.start();fundamental.start();lfo.start();
-  v.audio={source,layer,fundamental,lfo,vib,layerGain,sum,out,panner,resonators,fg};
+  v.audio={source,layer,fundamental,lfo,vib,layerGain,sum,out,panner,resonators,fg,ring,ringOsc,ringDepth};
   rebalance();updateVoice(v);
 }
-function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43/Math.sqrt(Math.max(1,randomEnabled&&stutterEnabled?1:n));voices.forEach(v=>{if(v.active&&v.audio)param(v.audio.out.gain,gain,.055)})}
+function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43/Math.sqrt(Math.max(1,randomEnabled&&stutterEnabled?1:n));voices.forEach(v=>{if(v.active&&v.audio)param(v.audio.out.gain,gain,profile().attack)})}
 function updateVoice(v){
   if(!v.audio||!v.active)return;
-  const a=v.audio;const hz=hzOf(v.y),fs=vowelFreq(v.x);
-  [a.source,a.layer,a.fundamental].forEach(o=>param(o.frequency,hz,.035));
-  a.resonators.forEach((f,i)=>{param(f.frequency,fs[i]);param(f.Q,fs[i]/bandwidths[i])});
-  if(a.panner.pan)param(a.panner.pan,(v.x-.5)*.74);
+  const a=v.audio,p=profile(),hz=hzOf(v.y),fs=vowelFreq(v.x).map(f=>f*p.formantScale);
+  [a.source,a.layer,a.fundamental].forEach(o=>param(o.frequency,hz,p.glide));
+  param(a.source.detune,-p.detune,.2);param(a.layer.detune,p.detune,.2);param(a.layerGain.gain,p.layer,.2);
+  a.resonators.forEach((f,i)=>{param(f.frequency,fs[i],p.glide);param(f.Q,fs[i]/(bandwidths[i]*p.bandwidth),p.glide)});
+  param(a.lfo.frequency,p.vibratoRate+v.i*.07,.3);param(a.vib.gain,p.vibratoDepth,.3);
+  param(a.ring.gain,1-p.ringDepth,.2);param(a.ringDepth.gain,p.ringDepth,.2);param(a.ringOsc.frequency,hz*p.ringRatio,.15);
+  if(a.panner.pan)param(a.panner.pan,(v.x-.5)*.74,p.glide);
 }
 function stopVoice(v, immediate=false){
   v.active=false;const a=v.audio;v.audio=null;
-  if(a&&ctx){param(a.out.gain,0,immediate?.007:.065);const at=ctx.currentTime+(immediate?.06:.35);
-    [a.source,a.layer,a.fundamental,a.lfo].forEach(o=>{try{o.stop(at)}catch{}});
-    setTimeout(()=>{Object.values(a).flat().forEach(n=>{try{n.disconnect()}catch{}})},400);
+  if(a&&ctx){const tail=immediate?.06:profile().release*5;param(a.out.gain,0,immediate?.007:profile().release);const at=ctx.currentTime+tail;releasing.add(a);
+    [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(at)}catch{}});
+    setTimeout(()=>{releasing.delete(a);Object.values(a).flat().forEach(n=>{try{n.disconnect()}catch{}})},(tail+.05)*1000);
   }
   renderVoice(v);rebalance();updateStatus();
 }
@@ -306,7 +330,7 @@ function startVoice(v){if(v.active)return;if(!initAudio())return;
   catch(e){v.active=false;v.audio=null;renderVoice(v);updateStatus();notify('Audio could not start. Reload and try again.');console.error(e)}
 }
 function toggle(v){v.active?stopVoice(v):startVoice(v)}
-function hush(){voices.forEach(v=>{if(v.active)stopVoice(v,true)});updateStatus()}
+function hush(){voices.forEach(v=>{if(v.active)stopVoice(v,true)});if(ctx)releasing.forEach(a=>{param(a.out.gain,0,.007);[a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch{}})});updateStatus()}
 function updateStatus(){const active=voices.filter(v=>v.active);if(stutter)stutter.setActiveVoices(active.map(v=>v.i));const n=active.length;$('count').textContent=n+' / '+voices.length;$('hushCount').textContent='('+n+')';$('hush').disabled=n===0;$('status').classList.toggle('singing',n>0);if(n===0)$('instruction').textContent='TAP A SHAPE TO BEGIN'}
 function applyControls(){
   const vol=+$('volume').value/100,space=+$('space').value/100;
@@ -316,12 +340,23 @@ function applyControls(){
   if(ctx&&master){param(master.gain,vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78);spaceEffect.update(spaceMode,space,tempo)}
 }
 $('volume').addEventListener('input',applyControls);$('space').addEventListener('input',applyControls);
-$('spaceMode').addEventListener('click',()=>{
-  spaceMode=SPACE_MODES[(SPACE_MODES.indexOf(spaceMode)+1)%SPACE_MODES.length];
-  $('spaceMode').textContent=spaceMode.toUpperCase();
-  $('spaceMode').setAttribute('aria-label','Space effect: '+spaceMode[0].toUpperCase()+spaceMode.slice(1));
+document.querySelectorAll('.effect-mode').forEach(button=>button.addEventListener('click',()=>{
+  spaceMode=button.dataset.mode;
+  document.querySelectorAll('.effect-mode').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo);
+}));
+$('voiceProfile').addEventListener('change',()=>{
+  character=$('voiceProfile').value;
+  voices.forEach(v=>{const a=v.audio;if(a){param(a.sum.gain,0,.012);setTimeout(()=>{if(v.audio!==a)return;a.source.setPeriodicWave(waves[character]);a.layer.setPeriodicWave(waves[character]);param(a.sum.gain,1,.1)},60)}renderVoice(v);updateVoice(v)});
+  document.querySelectorAll('.pitch-labels span').forEach((e,i)=>e.textContent=noteOf(i/4));
+  rebalance();
 });
+$('driftToggle').addEventListener('click',()=>{
+  driftEnabled=!driftEnabled;$('driftToggle').textContent='DRIFT '+(driftEnabled?'ON':'OFF');
+  $('driftToggle').setAttribute('aria-pressed',String(driftEnabled));
+  voices.forEach(v=>{v.vx=0;v.vy=0});
+});
+$('driftRate').addEventListener('input',()=>driftSpeed=+$('driftRate').value/100);
 function commitTempo(){clearTimeout(tempoTimer);if(stutter)stutter.setTempo(tempo);if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo)}
 $('tempo').addEventListener('input',()=>{
   tempo=+$('tempo').value;$('tempoValue').textContent=tempo+' BPM';
@@ -331,9 +366,11 @@ $('tempo').addEventListener('input',()=>{
 $('tempo').addEventListener('change',commitTempo);
 $('stutterToggle').addEventListener('click',()=>{
   stutterEnabled=!stutterEnabled;
-  $('stutterToggle').textContent=stutterEnabled?'ON':'OFF';
+  $('stutterToggle').textContent='STUTTER '+(stutterEnabled?'ON':'OFF');
   $('stutterToggle').setAttribute('aria-pressed',String(stutterEnabled));
   if(stutter)stutter.setEnabled(stutterEnabled);
+  $('randomToggle').disabled=!stutterEnabled;
+  $('randomToggle').title=stutterEnabled?'Stagger active voices on the shared rhythm':'Enable Stutter to stagger active voices';
   rebalance();
 });
 $('randomToggle').addEventListener('click',()=>{
@@ -358,13 +395,13 @@ function createVoice(v){
   e.innerHTML='<canvas class="sculpture" aria-hidden="true"></canvas><span class="voice-tag" aria-hidden="true"><i class="dot"></i><span>'+String(v.i+1).padStart(2,'0')+'</span><span>·</span><span class="note"></span><span class="vowel"></span></span>';
   v.sculpture=createSculpture(e.querySelector('canvas'),v.i,colors[v.i]);
   e.addEventListener('pointerenter',()=>v.hover=true);e.addEventListener('pointerleave',()=>v.hover=false);
-  e.addEventListener('pointerdown',ev=>{if(ev.button!==0||v.drag)return;ev.preventDefault();initAudio();v.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,ox:v.x,oy:v.y,moved:false};e.setPointerCapture(ev.pointerId)});
+  e.addEventListener('pointerdown',ev=>{if(ev.button!==0||v.drag)return;ev.preventDefault();initAudio();v.vx=0;v.vy=0;v.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,ox:v.x,oy:v.y,moved:false};e.setPointerCapture(ev.pointerId)});
   e.addEventListener('pointermove',ev=>{
     const d=v.drag;if(!d||d.id!==ev.pointerId)return;
     if(!d.moved&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>4){d.moved=true;e.classList.add('dragging');startVoice(v)}
     if(d.moved){const r=grid.getBoundingClientRect();setPosition(v,d.ox+(ev.clientX-d.x)/r.width,d.oy+(ev.clientY-d.y)/r.height)}
   });
-  const finish=(ev,cancel=false)=>{const d=v.drag;if(!d||d.id!==ev.pointerId)return;v.drag=null;e.classList.remove('dragging');if(!cancel&&!d.moved)toggle(v)};
+  const finish=(ev,cancel=false)=>{const d=v.drag;if(!d||d.id!==ev.pointerId)return;v.drag=null;v.vx=0;v.vy=0;e.classList.remove('dragging');if(!cancel&&!d.moved)toggle(v)};
   e.addEventListener('pointerup',ev=>finish(ev));e.addEventListener('pointercancel',ev=>finish(ev,true));e.addEventListener('lostpointercapture',ev=>finish(ev,true));
   // Keyboard and assistive-technology activation produce click detail 0.
   e.addEventListener('click',ev=>{if(ev.detail===0)toggle(v)});
@@ -375,7 +412,7 @@ voices.forEach(createVoice);
 function layout(){
   const r=grid.getBoundingClientRect();
   const base=clamp(Math.min(r.width*.28,r.height*.45),62,155);
-  voices.forEach(v=>{v.el.style.setProperty('--size',clamp(base*sizes[v.i],62,155)+'px');v.sculpture.resize(v.el.offsetWidth);constrain(v);renderVoice(v);updateVoice(v)});
+  voices.forEach(v=>{v.el.style.setProperty('--size',clamp(base*sizes[v.i],62,155)+'px');v.size=v.el.offsetWidth;v.sculpture.resize(v.size);constrain(v);renderVoice(v);updateVoice(v)});
   drawDust();resizeScope();
 }
 new ResizeObserver(()=>{if(!resizeQueued){resizeQueued=true;requestAnimationFrame(()=>{resizeQueued=false;layout()})}}).observe(stage);
@@ -390,14 +427,14 @@ function scramble(){
 }
 $('scramble').addEventListener('click',scramble);$('hush').addEventListener('click',hush);
 document.addEventListener('keydown',ev=>{
-  if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.matches('input,textarea')||$('dialog').open)return;
+  if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.matches('input,textarea,select')||$('dialog').open)return;
   if(/^[1-7]$/.test(ev.key)){ev.preventDefault();toggle(voices[Number(ev.key)-1])}
   else if(ev.code==='Space'&&!ev.target.closest('button,a')){ev.preventDefault();hush()}
 });
 window.addEventListener('pagehide',()=>{hush();if(ctx)ctx.suspend().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Use the Stutter switch to turn modulation on or off, and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Space has one amount slider and a mode button: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. Use Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–7 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, or DARK CHOIR for the whole instrument. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through pitch and vowel space at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–7 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
 };
 let dialogReturn;
@@ -427,9 +464,17 @@ function drawSculptures(time){
   const sync=stutterEnabled&&ctx?.state==='running',at=audibleTime();
   stutter?.getEnvelope(0,at);
   const elapsed=Math.min(80,Math.max(1,time-lastShapeFrame));lastShapeFrame=time;
+  if(driftEnabled){
+    driftTime+=elapsed/1000;const rect=grid.getBoundingClientRect();
+    voices.forEach(v=>{
+      if(v.drag)return;
+      const size=v.size||62,padX=clamp((size*.52+2)/rect.width,.02,.47),padY=clamp((size*.5+10)/rect.height,.02,.47);
+      advanceDrift(v,elapsed/1000,driftTime,v.i,driftSpeed,padX,padY);renderVoice(v);updateVoice(v);
+    });
+  }
   voices.forEach(v=>{
-    const target=v.active?(sync?stutter.getEnvelope(v.i,at):.45+.25*Math.sin(time/260+v.i)):0;
-    v.pulse=(v.pulse||0)+(target-(v.pulse||0))*(1-Math.exp(-elapsed/18));
+    const target=v.active?(sync?stutter.getEnvelope(v.i,at):.45+.25*Math.sin(time/650+v.i)):0;
+    v.breath??={value:0,velocity:0};v.pulse=stepBreath(v.breath,target,elapsed/1000);
     v.el.style.setProperty('--pulse',v.pulse.toFixed(3));
     v.sculpture.draw(time,v.pulse,v.active,v.hover||Boolean(v.drag),reducedMotion.matches);
   });
