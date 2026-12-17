@@ -1,6 +1,6 @@
 // Shared flow with predictive personal space. All calculations use canvas pixels,
 // so avoidance behaves the same on wide and narrow fields.
-export function stepDrift(voices,width,height,seconds,time,rate) {
+export function stepDrift(voices,width,height,seconds,time,rate,moving=true) {
   const dt=Math.min(.08,Math.max(0,seconds));
   if(!dt||width<=0||height<=0)return;
   const unit=Math.min(width,height),speed=unit*(.012+Math.pow(rate,1.5)*.075);
@@ -39,6 +39,7 @@ export function stepDrift(voices,width,height,seconds,time,rate) {
     });
     bodies.forEach((b,i)=>{
       if(b.v.drag){b.vx=b.vy=0;return}
+      if(!moving)return;
       const mix=1-Math.exp(-h/.9);b.vx+=(targets[i].x-b.vx)*mix;b.vy+=(targets[i].y-b.vy)*mix;
       b.x+=b.vx*h;b.y+=b.vy*h;
     });

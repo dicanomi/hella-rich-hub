@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SPACE_MODES, spaceSettings } from '../client/public/hella-vox-app/space.js';
+import { SPACE_MODES, spaceSettings } from '../client/src/vox/space.js';
 
 test('Space modes select one effect at a time with stable feedback', () => {
   for (const mode of SPACE_MODES) for (const amount of [0, .35, 1]) {

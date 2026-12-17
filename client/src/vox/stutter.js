@@ -1,4 +1,4 @@
-import { holdParameter } from './audio-support.js?v=flow-9';
+import { holdParameter } from './audio-support.js';
 // Shared, sample-clocked vocal gating. No timers drive the rhythm.
 const PATTERNS = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],

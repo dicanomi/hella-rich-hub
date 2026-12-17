@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStutterPattern, buildSequencedPatterns, createStutter } from '../client/public/hella-vox-app/stutter.js';
+import { buildStutterPattern, buildSequencedPatterns, createStutter } from '../client/src/vox/stutter.js';
 
 for (const bpm of [20, 100, 120, 140, 320]) {
   test(`${bpm} BPM: musical length, bounded output, smooth edges, varied bars`, () => {

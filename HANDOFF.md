@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Analog DROID / COMPUTER with TALK and HOLD
+
+- User supplied two YouTube references for R2-D2-style analog chirps and old computer bleeps, and chose both phrases and sustained tones. Added DROID and COMPUTER to the existing VOICE selector; ROBOT remains the default. A small TALK / HOLD switch appears only for those two characters.
+- New digital-voices engine uses locally generated oscillators, FM, filtered square/sine tones, sample-clocked pitch curves, short syllable envelopes and pauses. DROID slides through pitches; COMPUTER uses shorter stepped bleeps. HOLD sustains a tone controlled by the pitch/vowel field. Drift controls root pitch, FM brightness/filter and pan; phrase envelopes also drive shape breathing. Existing Stutter/Random/effects still apply. No downloaded audio or voice samples. Reference audio could not be directly analyzed through the available YouTube tooling; these are synthesized interpretations, not exact recreations.
+- Final production verification of flow-9 showed missing initialized shapes in IAB despite exact deployed JS/HTML matches and successful Cloudflare deployment. Local/native Safari worked. Consolidated VOX into one ~32 KB classic deferred script using a small shared Vite/esbuild plugin for production and dev. Moved maintained modules from public into client/src/vox; tests import that source. This removes the multi-request module graph and lets the build validate the former inline script.
+- Responsive review caught shapes crowding after resizing with Drift off. Separation now runs after layout, Scramble/manual positioning, as well as flowing movement; added a resize/collapsed-layout regression test. Mobile sizes remain adapted to available space.
+- Thirty-two tests passed including repeatable varied phrases with pauses, bounded pitches/smooth envelopes, TALK/HOLD graph continuity and cleanup, offline separation, long-running avoidance and existing audio/motion checks. Type check and production build passed. Local browser checked DROID/COMPUTER TALK/HOLD with active voices, Drift/Stutter/Random, returning to vocal modes, mobile controls, positive separation after resize and no console errors. Release entry is analog-10.
+
+---
+
 ## 2026-12-17 — Codex — Organic separated Drift and Safari recovery
 
 - User requested organic movement without overlapping shapes and reported Safari silence despite a moving waveform. Other Safari sites played sound. Inspected native Safari: VOX tab unmuted, signal present. After opening the revised local instrument, user confirmed sound working; exact prior hardware/session cause was not established.

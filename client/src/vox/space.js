@@ -1,4 +1,4 @@
-import { holdParameter } from './audio-support.js?v=flow-9';
+import { holdParameter } from './audio-support.js';
 export const SPACE_MODES = ['reverb', 'echo', 'delay'];
 
 export function spaceSettings(mode, amount, bpm) {

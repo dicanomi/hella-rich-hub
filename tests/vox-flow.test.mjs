@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepDrift } from '../client/public/hella-vox-app/drift.js';
-import { holdParameter, resumeAudio } from '../client/public/hella-vox-app/audio-support.js';
+import { stepDrift } from '../client/src/vox/drift.js';
+import { holdParameter, resumeAudio } from '../client/src/vox/audio-support.js';
 const compact=[[.32,.20],[.68,.20],[.15,.50],[.5,.50],[.85,.50],[.32,.80],[.68,.80]];
 const wide=[[.13,.23],[.38,.23],[.63,.23],[.88,.23],[.25,.72],[.5,.72],[.75,.72]];
 for(const [width,height,size,positions] of [[300,250,78,compact],[1000,210,92,wide]])for(const rate of [0,.25,1]){
@@ -33,4 +33,11 @@ test('Audio startup waits for actual running state and reports blocked/closed se
   await resumeAudio(context);assert.equal(context.state,'running');
   await assert.rejects(resumeAudio({state:'suspended',async resume(){}}),/paused/);
   await assert.rejects(resumeAudio({state:'closed'}),/closed/);
+});
+test('Resize and Scramble separation works with Drift switched off',()=>{
+  const voices=Array.from({length:7},()=>({x:.5,y:.5,size:78}));
+  stepDrift(voices,300,250,.08,0,.25,false);
+  for(let i=0;i<7;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot((voices[i].x-voices[j].x)*300,(voices[i].y-voices[j].y)*250)>86.3);
+  const snapshot=voices.map(v=>[v.x,v.y]);stepDrift(voices,300,250,.08,10,1,false);
+  voices.forEach((v,i)=>assert.ok(Math.hypot((v.x-snapshot[i][0])*300,(v.y-snapshot[i][1])*250)<.1));
 });

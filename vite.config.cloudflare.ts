@@ -1,3 +1,4 @@
+import { voxInstrument } from './config/vox-plugin.ts';
 /**
  * vite.config.cloudflare.ts
  *
@@ -15,7 +16,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [voxInstrument(), react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

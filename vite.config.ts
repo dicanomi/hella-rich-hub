@@ -1,3 +1,4 @@
+import { voxInstrument } from './config/vox-plugin.ts';
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
@@ -325,7 +326,7 @@ function vitePluginHellaFmStationRoutes(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginRadioStreamProxy(), vitePluginHellaFmStationRoutes()];
+const plugins = [voxInstrument(), react(), tailwindcss(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginRadioStreamProxy(), vitePluginHellaFmStationRoutes()];
 
 export default defineConfig({
   plugins,

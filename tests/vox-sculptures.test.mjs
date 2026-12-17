@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SHAPE_NAMES, buildSculpture, projectPoint } from '../client/public/hella-vox-app/sculptures.js';
-import { buildSequencedPatterns, buildStutterPattern, createStutter } from '../client/public/hella-vox-app/stutter.js';
+import { SHAPE_NAMES, buildSculpture, projectPoint } from '../client/src/vox/sculptures.js';
+import { buildSequencedPatterns, buildStutterPattern, createStutter } from '../client/src/vox/stutter.js';
 
 test('All seven wireframes have valid, bounded 3D geometry and connected edges',()=>{
   assert.equal(SHAPE_NAMES.length,7);

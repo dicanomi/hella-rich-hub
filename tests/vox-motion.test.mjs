@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepBreath } from '../client/public/hella-vox-app/sculptures.js';
-import { VOICE_PROFILES, profilePitch } from '../client/public/hella-vox-app/voice-profiles.js';
+import { stepBreath } from '../client/src/vox/sculptures.js';
+import { VOICE_PROFILES, profilePitch } from '../client/src/vox/voice-profiles.js';
 
 test('Breathing eases into expansion and contracts without discontinuities',()=>{
   const state={value:0,velocity:0},values=[];
