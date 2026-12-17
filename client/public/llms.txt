@@ -19,7 +19,7 @@ hella.rich is an AI-native experimental product lab by Jeffrey Willis / Dicanomi
 
 ## Products
 
-- **HELLA.VOX** — Five strange little organisms. One increasingly questionable choir. URL: https://hella.rich/vox
+- **HELLA.VOX** — Seven geometric voices. One increasingly questionable choir. URL: https://hella.rich/vox
 - **HELLA•4** — A reel recorder for field takes, cue loops, and tape-touching trouble. URL: https://hella.rich/deck
 - **HAPPY HUMAN** — A labor archive for jobs that were already politely deleted. URL: https://hella.rich/happy-human
 - **HELLA.FM** — Preprogrammed local frequencies for the end of normal radio. URL: https://hella.rich/hella.fm/

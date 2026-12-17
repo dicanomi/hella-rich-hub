@@ -1,0 +1,96 @@
+// Small mathematical wireframes, projected in 3D without a rendering dependency.
+// Shape families and nested shells follow the seven supplied Figma references.
+export const SHAPE_NAMES = ['Cube', 'Dodecahedron', 'Cube / octahedron', 'Merkaba', 'Icosidodecahedron', 'Toroidal lattice', 'Stellated octahedron'];
+const distance = (a,b) => Math.hypot(...a.map((x,i)=>x-b[i]));
+function nearestEdges(vertices) {
+  let shortest=Infinity;
+  for(let a=0;a<vertices.length;a++)for(let b=a+1;b<vertices.length;b++)shortest=Math.min(shortest,distance(vertices[a],vertices[b]));
+  const edges=[];
+  for(let a=0;a<vertices.length;a++)for(let b=a+1;b<vertices.length;b++)if(distance(vertices[a],vertices[b])<shortest*1.01)edges.push([a,b]);
+  return edges;
+}
+const mesh = vertices => ({vertices,edges:nearestEdges(vertices)});
+function normalize(shape) {
+  const radius=Math.max(...shape.vertices.map(v=>Math.hypot(...v)));
+  return {...shape,vertices:shape.vertices.map(v=>v.map(x=>x/radius))};
+}
+const signs=[-1,1], phi=(1+Math.sqrt(5))/2;
+const cube=mesh(signs.flatMap(x=>signs.flatMap(y=>signs.map(z=>[x,y,z]))));
+const octa=mesh([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]);
+const tetra=mesh([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]);
+const dodeca=mesh([...cube.vertices,...signs.flatMap(a=>signs.flatMap(b=>[[0,a/phi,b*phi],[a/phi,b*phi,0],[b*phi,0,a/phi]]))]);
+const icosa=mesh(signs.flatMap(a=>signs.flatMap(b=>[[0,a,b*phi],[a,b*phi,0],[b*phi,0,a]])));
+const icosidodeca=mesh(icosa.edges.map(([a,b])=>icosa.vertices[a].map((x,i)=>(x+icosa.vertices[b][i])/2)));
+function torus() {
+  const vertices=[],edges=[],major=16,minor=8;
+  for(let a=0;a<major;a++)for(let b=0;b<minor;b++) {
+    const u=a/major*Math.PI*2,v=b/minor*Math.PI*2,r=.72+.27*Math.cos(v);
+    vertices.push([r*Math.cos(u),.27*Math.sin(v),r*Math.sin(u)]);
+    edges.push([a*minor+b,((a+1)%major)*minor+b],[a*minor+b,a*minor+(b+1)%minor]);
+  }
+  return {vertices,edges};
+}
+function shells(shape,scales=[1,.68,.43]) {
+  shape=normalize(shape);
+  return scales.map((scale,i)=>({...shape,scale,layer:i}));
+}
+export function buildSculpture(index) {
+  switch(index) {
+    case 0:return shells(cube);
+    case 1:return shells(dodeca);
+    case 2:return [...shells(cube,[1,.57]),...shells(octa,[.92,.37])];
+    case 3:return [...shells(tetra,[1,.56]),...shells(tetra,[-1,-.56])];
+    case 4:return shells(icosidodeca,[1,.72]);
+    case 5:return shells(torus(),[1]);
+    case 6:return [...shells(tetra,[1,.66,.34]),...shells(tetra,[-1,-.66,-.34])];
+    default:throw new RangeError('Unknown sculpture');
+  }
+}
+export function projectPoint([x,y,z],rx,ry,rz) {
+  [y,z]=[y*Math.cos(rx)-z*Math.sin(rx),y*Math.sin(rx)+z*Math.cos(rx)];
+  [x,z]=[x*Math.cos(ry)+z*Math.sin(ry),-x*Math.sin(ry)+z*Math.cos(ry)];
+  [x,y]=[x*Math.cos(rz)-y*Math.sin(rz),x*Math.sin(rz)+y*Math.cos(rz)];
+  const perspective=4/(4-z);
+  return [x*perspective,y*perspective,z];
+}
+export function createSculpture(canvas,index,color) {
+  const context=canvas.getContext('2d'),layers=buildSculpture(index);
+  let size=0,ratio=1;
+  function resize(nextSize) {
+    size=nextSize;ratio=Math.min(window.devicePixelRatio||1,1.5);
+    canvas.width=Math.round(size*ratio);canvas.height=Math.round(size*ratio);
+  }
+  function draw(time,pulse,active,hover,reducedMotion=false) {
+    if(!context||!size)return;
+    const g=context,t=reducedMotion?0:time/1000,energy=reducedMotion?0:pulse;
+    g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,size,size);
+    const phase=index*1.39;
+    const drift=reducedMotion?0:(active?2.8:1.6);
+    const cx=size/2+Math.sin(t*.93+phase)*drift,cy=size/2+Math.cos(t*.77+phase)*drift;
+    const radius=size*.41*(.9+energy*.23+(reducedMotion?0:Math.sin(t*1.5+phase)*.025));
+    // Rotation is continuous across hover changes. Hover adds a small spatial tilt.
+    const rx=.48+Math.sin(t*.32+phase)*.24+(hover?.13:0);
+    const ry=.35+Math.sin(t*.25+phase)*.5;
+    const rz=-.25+Math.sin(t*.2+phase)*.17;
+    g.strokeStyle=color;g.lineWidth=hover?1.25:1;
+    for(const layer of layers) {
+      const spread=reducedMotion?1:1+energy*layer.layer*.055;
+      const points=layer.vertices.map(v=>projectPoint(v.map(x=>x*layer.scale*spread),rx,ry+(layer.layer?Math.sin(t*.4+phase)*.12*layer.layer:0),rz));
+      // Batch segments by depth instead of issuing a stroke for every edge.
+      const bands=Array.from({length:6},()=>[]);
+      for(const [a,b] of layer.edges) {
+        const depth=(points[a][2]+points[b][2])/2;
+        const alpha=Math.max(.18,Math.min(1,.66+depth*.24+(active?.15:0)+energy*.12));
+        bands[Math.min(5,Math.floor(alpha*6))].push([points[a],points[b]]);
+      }
+      bands.forEach((segments,band)=>{
+        if(!segments.length)return;
+        g.globalAlpha=(band+.5)/6;g.beginPath();
+        for(const [p,q] of segments){g.moveTo(cx+p[0]*radius,cy+p[1]*radius);g.lineTo(cx+q[0]*radius,cy+q[1]*radius)}
+        g.stroke();
+      });
+    }
+    g.globalAlpha=1;
+  }
+  return {resize,draw};
+}

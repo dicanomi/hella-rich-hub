@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Seven geometric VOX voices
+
+- User chose all seven Figma shapes, two additional playable voices, individual voice colors, and expansion/movement/contraction. Figma reference: https://www.figma.com/design/1aY18R1PWzRmFxKUTnakXt/Untitled?node-id=1-20 . Inspected parent screenshot and full context/screenshots for all seven children.
+- Replaced face/body/ring artwork and obsolete CSS with mathematical 3D wireframes based on the reference families: nested cube, dodecahedron, cube/octahedron, merkaba, icosidodecahedron, toroidal lattice and stellated form. Reconstructed animated geometry, not pixel-exact static SVG exports. Existing five colors retained; Tide/Halo add turquoise/rose.
+- Shapes expand/contract from their own sample-clock vocal gates, with local drift, tilting and nested-shell movement. Visual movement does not alter the pitch/vowel coordinates. Reduced-motion keeps geometry static. One existing RAF, 30 fps rendering, capped DPR, depth-batched strokes, no dependency or model download.
+- Seven audio channels now work with shared Stutter, Random, Space, Hush, keyboard 1–7 and Scramble. Wider screens use four/three spacing; mobile uses three/two/two. Related voice-count copy updated.
+- Sixteen tests passed, including valid connected 3D meshes, seven-channel gates, new-voice envelope equality and Random assignment preserving the shared pattern. Type check/production build passed. Browser checked all seven voices, new keyboard keys, arrow control, different per-voice pulses in Random mode, Scramble, desktop/mobile spacing and no console errors.
+
+---
+
 ## 2026-12-17 — Codex — Compact Space effects
 
 - Space keeps its existing amount slider and adds one small button cycling REVERB → ECHO → DELAY. No new panel or timing/feedback controls.

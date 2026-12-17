@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0e0e">
-<title>HELLA.VOX — Cosmic Blob Choir | hella.rich</title>
+<title>HELLA.VOX — Geometric Choir | hella.rich</title>
 <style>
 :root{
   color-scheme:dark; --bg:#0d0e0e; --panel:#111313; --grid:#292d2a; --line:#30332f; --text:#eae8df; --muted:#a3a69c; --dim:#666c64; --accent:#efcf7b;
@@ -54,27 +54,8 @@ h1{margin:0;font-family:var(--sans);font-size:clamp(36px,6.5vw,94px);letter-spac
 .blob{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0!important;outline:none;border-radius:0;background:transparent!important;transform:translate(-50%,-50%);width:var(--size);height:var(--size);padding:0;touch-action:none;cursor:grab;z-index:2;color:var(--text)}
 .blob.dragging{cursor:grabbing;z-index:5}
 .blob:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:50%}
-.body{position:absolute;inset:0;border-radius:47% 53% 48% 52% / 50% 45% 55% 50%;background:var(--skin);box-shadow:inset 0 0 0 1px #ffffff30,inset 0 -9px 14px #0003,0 10px 26px #0006;animation:breathe 5s ease-in-out infinite alternate;animation-delay:var(--delay);transform-origin:center;transition:filter .2s;overflow:hidden}
-.body:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#12170f 0.65px,transparent .9px);background-size:4px 4px;opacity:.09;pointer-events:none}
-.body:before{content:"";position:absolute;top:10%;left:13%;width:36%;height:23%;border-radius:50%;background:#fff;opacity:.10;filter:blur(5px);transform:rotate(-20deg)}
-.blob:hover .body{filter:brightness(1.13)}
-.blob.singing .body{animation:breathe 1.25s ease-in-out infinite alternate;box-shadow:inset 0 0 0 1px #fff4,inset 0 -9px 14px #0003,0 0 26px -3px var(--skin)}
-@keyframes breathe{0%{border-radius:47% 53% 48% 52% / 50% 45% 55% 50%;transform:scale(.98,1.015)} 100%{border-radius:56% 44% 54% 46% / 48% 56% 44% 52%;transform:scale(1.02,.97)}}
-.ring{position:absolute;inset:-9%;border-radius:50%;border:1px solid var(--skin);opacity:0;pointer-events:none}
-.blob.singing .ring{animation:resonate 1.7s ease-out infinite}
-.blob.beat-synced .body{animation:none;transform:scale(var(--pulse-scale,1));box-shadow:inset 0 0 0 1px #fff4,inset 0 -9px 14px #0003,0 0 var(--pulse-glow,4px) -3px var(--skin)}
-.blob.beat-synced .ring{animation:none;opacity:var(--pulse,0);transform:scale(var(--ring-scale,1))}
-.blob.singing.beat-synced .mouth{animation:none;transform:scaleY(var(--mouth-pulse,1))}
-@keyframes resonate{0%{opacity:.72;transform:scale(.98)}100%{opacity:0;transform:scale(1.32)}}
-.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8%;transform:translateY(-3%);pointer-events:none}
-.eyes{display:flex;justify-content:center;gap:14%;width:74%}
-.eye{width:23%;aspect-ratio:1;border-radius:50%;background:#f4f2e6;display:grid;place-items:center;box-shadow:0 0 0 1px #1112;overflow:hidden;animation:blink 5.7s infinite;animation-delay:var(--delay)}
-.eye:after{content:"";width:47%;aspect-ratio:1;border-radius:50%;background:#171a17;transform:translate(var(--lookx,0px),var(--looky,0px));}
-@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
-.mouth{width:19%;height:12%;border:clamp(2px,.3vw,4px) solid #20261b;border-top:0;border-radius:0 0 50% 50%;transition:width .13s,height .13s,border-radius .13s}
-.blob.singing .mouth{width:var(--mouthw,18%);height:var(--mouthh,18%);background:#20251d;border:0;border-radius:48%;animation:sing .22s ease-in-out infinite alternate}
-@keyframes sing{to{transform:scaleY(.84)}}
-.voice-tag{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;border:1px solid #343a32;color:#b5b9a9;background:#131713e8;border-radius:2px;white-space:nowrap;font-size:clamp(9px,.82vw,11px);line-height:1;padding:5px 6px;letter-spacing:.02em;pointer-events:none}
+.sculpture{display:block;width:100%;height:100%;pointer-events:none}
+.voice-tag{position:absolute;top:calc(100% - 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;border:1px solid #343a32;color:#b5b9a9;background:#131713e8;border-radius:2px;white-space:nowrap;font-size:clamp(9px,.82vw,11px);line-height:1;padding:5px 6px;letter-spacing:.02em;pointer-events:none}
 .voice-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--skin);opacity:.6}
 .blob.singing .voice-tag{border-color:var(--skin);color:#f3f1e7}.blob.singing .dot{opacity:1}
 .hints{display:flex;gap:clamp(8px,2vw,25px);justify-content:space-between;align-items:center;color:#a1a89a;font-size:clamp(10px,1.02vw,13px)}
@@ -142,7 +123,7 @@ h1{font-size:clamp(38px,10vw,65px)}
 .action:nth-child(6){grid-column:span 2;border-right:0}
 .action button{min-height:40px;min-width:0;width:100%;flex-direction:row;gap:8px}
 .action button span{font-size:15px}
-.voice-tag{top:calc(100% + 5px);font-size:9px;padding:4px}
+.voice-tag{top:calc(100% - 10px);font-size:9px;padding:4px}
 .top-actions{gap:5px}
 .ghost{padding:7px 9px;min-height:35px}
 }
@@ -190,7 +171,7 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 .action button{min-height:34px;min-width:78px;flex-direction:row;gap:4px;font-size:10px}
 .footer button{min-height:18px;padding:0}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.blob.beat-synced .body,.blob.beat-synced .mouth{transform:none!important}.blob.beat-synced .ring{opacity:0!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -199,22 +180,22 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 <a class="brand" href="/" target="_top" aria-label="Return to HELLA.RICH"><span class="mark">↖</span> HELLA.RICH</a>
 <div class="top-actions"><button class="ghost" id="about">ABOUT</button><button class="ghost" id="fullscreen" aria-label="Enter fullscreen">⛶ <span>FULLSCREEN</span></button></div>
 </header>
-<section class="instrument" aria-label="Cosmic Blob Choir instrument">
-<div class="intro"><div class="heading"><h1>HELLA.VOX</h1><p class="subtitle">Cosmic Blob Choir</p></div><div class="status" id="status" role="status"><i class="led"></i><strong id="count">0 / 5</strong> SINGING</div></div>
+<section class="instrument" aria-label="Geometric Choir instrument">
+<div class="intro"><div class="heading"><h1>HELLA.VOX</h1><p class="subtitle">Geometric Choir</p></div><div class="status" id="status" role="status"><i class="led"></i><strong id="count">0 / 7</strong> SINGING</div></div>
 <div class="stage" id="stage">
 <canvas id="dust" aria-hidden="true"></canvas>
-<div class="stage-head"><span>XY / VOCAL FIELD</span><span id="instruction">TAP A BLOB TO BEGIN</span></div>
+<div class="stage-head"><span>XY / VOCAL FIELD</span><span id="instruction">TAP A SHAPE TO BEGIN</span></div>
 <div class="axis-y" aria-hidden="true">PITCH ↑</div>
 <div class="stage-grid" id="grid">
 <div class="gridlines"></div>
 <div class="pitch-labels" aria-hidden="true"><span>C6</span><span>D♯5</span><span>F♯4</span><span>A3</span><span>C3</span></div>
 <div class="vowel-labels" aria-hidden="true"><span>OOO</span><span>AHH</span><span>EEE</span><span>WAH</span></div>
-<div class="blob-field" id="field" role="group" aria-label="Five playable voices"></div>
+<div class="blob-field" id="field" role="group" aria-label="Seven playable voices"></div>
 </div>
 <div class="stage-foot" aria-hidden="true"><span>↑ HIGH / ↓ LOW</span><span>← VOWEL →</span></div>
 <div class="toast" id="toast" role="status" hidden></div>
 </div>
-<div class="hints"><span><strong>Tap</strong> to sing or hush. <strong>Drag</strong> vertically for pitch, horizontally for vowel.</span><span class="keys">KEYS 1–5 · SPACE TO HUSH</span></div>
+<div class="hints"><span><strong>Tap</strong> to sing or hush. <strong>Drag</strong> vertically for pitch, horizontally for vowel.</span><span class="keys">KEYS 1–7 · SPACE TO HUSH</span></div>
 </section>
 <section class="console" aria-label="Sound controls">
 <div class="module"><div class="labelrow"><span>OUTPUT</span><output id="level" class="readout">−∞ dB</output></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas></div></div>
@@ -228,16 +209,19 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 </main>
 <dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">About HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div></dialog>
 <script type="module">
+import { createSculpture, SHAPE_NAMES } from './sculptures.js';
 import { createStutter } from './stutter.js';
 import { createSpaceEffect, SPACE_MODES } from './space.js';
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const field=$('field'), stage=$('stage'), grid=$('grid');
-const names=['Cinder','Oona','Moss','Ion','Nova'];
-const colors=['#df8273','#e5bc63','#a3bd85','#83aebf','#b69bce'];
-const defaults=[[.14,.70],[.35,.47],[.54,.27],[.72,.64],[.89,.34]];
-const sizes=[1.05,.91,.79,1,.7];
+const names=['Cinder','Oona','Moss','Ion','Nova','Tide','Halo'];
+const colors=['#df8273','#e5bc63','#a3bd85','#83aebf','#b69bce','#82c7b7','#d2a0ab'];
+const compactPositions=[[.17,.20],[.5,.20],[.83,.20],[.25,.49],[.75,.49],[.32,.78],[.68,.78]];
+const widePositions=[[.13,.23],[.38,.23],[.63,.23],[.88,.23],[.25,.72],[.5,.72],[.75,.72]];
+const defaults=window.innerWidth>760?widePositions:compactPositions;
+const sizes=[1,.98,.98,.98,1,.98,1];
 const vowels=['OOO','AHH','EEE','WAH'];
 // Parallel resonant filters approximate the spectral peaks of synthetic vowels.
 const formants=[
@@ -263,7 +247,7 @@ function initAudio(){
     ctx=new audioCtor();
     master=ctx.createGain();master.gain.value=0.40;
     dry=ctx.createGain();dry.gain.value=.82;wet=ctx.createGain();wet.gain.value=.21;
-    stutter=createStutter(ctx,tempo);
+    stutter=createStutter(ctx,tempo,voices.length);
     stutter.output.connect(dry);stutter.output.connect(wet);
     stutter.setEnabled(stutterEnabled);
     stutter.setRandom(randomEnabled);
@@ -323,7 +307,7 @@ function startVoice(v){if(v.active)return;if(!initAudio())return;
 }
 function toggle(v){v.active?stopVoice(v):startVoice(v)}
 function hush(){voices.forEach(v=>{if(v.active)stopVoice(v,true)});updateStatus()}
-function updateStatus(){const active=voices.filter(v=>v.active);if(stutter)stutter.setActiveVoices(active.map(v=>v.i));const n=active.length;$('count').textContent=n+' / 5';$('hushCount').textContent='('+n+')';$('hush').disabled=n===0;$('status').classList.toggle('singing',n>0);if(n===0)$('instruction').textContent='TAP A BLOB TO BEGIN'}
+function updateStatus(){const active=voices.filter(v=>v.active);if(stutter)stutter.setActiveVoices(active.map(v=>v.i));const n=active.length;$('count').textContent=n+' / '+voices.length;$('hushCount').textContent='('+n+')';$('hush').disabled=n===0;$('status').classList.toggle('singing',n>0);if(n===0)$('instruction').textContent='TAP A SHAPE TO BEGIN'}
 function applyControls(){
   const vol=+$('volume').value/100,space=+$('space').value/100;
   $('volumeValue').textContent=Math.round(vol*100)+'%';$('spaceValue').textContent=Math.round(space*100)+'%';
@@ -363,17 +347,17 @@ function bounds(v){const rect=grid.getBoundingClientRect(),size=v.el?.offsetWidt
 function constrain(v){const {padX,padY}=bounds(v);v.x=clamp(v.x,padX,1-padX);v.y=clamp(v.y,padY,1-padY)}
 function renderVoice(v){
   const e=v.el;e.style.left=(v.x*100)+'%';e.style.top=(v.y*100)+'%';
-  e.style.setProperty('--lookx',((v.x-.5)*5)+'px');e.style.setProperty('--looky',((v.y-.5)*3)+'px');
-  e.style.setProperty('--mouthw',(13+Math.sin(v.x*Math.PI)*18)+'%');e.style.setProperty('--mouthh',(15+Math.cos(v.x*3*Math.PI)*6)+'%');
   e.classList.toggle('singing',v.active);e.setAttribute('aria-pressed',String(v.active));
-  e.setAttribute('aria-label',names[v.i]+' voice '+(v.i+1)+', '+noteOf(v.y)+', '+vowelAt(v.x)+', '+(v.active?'singing':'silent')+'. Press to toggle; arrow keys change pitch and vowel.');
+  e.setAttribute('aria-label',names[v.i]+' '+SHAPE_NAMES[v.i]+' voice '+(v.i+1)+', '+noteOf(v.y)+', '+vowelAt(v.x)+', '+(v.active?'singing':'silent')+'. Press to toggle; arrow keys change pitch and vowel.');
   e.querySelector('.note').textContent=noteOf(v.y);e.querySelector('.vowel').textContent=vowelAt(v.x);
 }
 function setPosition(v,x,y){v.x=x;v.y=y;constrain(v);renderVoice(v);updateVoice(v)}
-function createBlob(v){
+function createVoice(v){
   const e=document.createElement('button');e.type='button';e.className='blob';
-  e.style.setProperty('--skin',colors[v.i]);e.style.setProperty('--delay',(-v.i*1.13)+'s');
-  e.innerHTML='<span class="ring"></span><span class="body"></span><span class="face"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span><span class="voice-tag" aria-hidden="true"><i class="dot"></i><span>'+String(v.i+1).padStart(2,'0')+'</span><span>·</span><span class="note"></span><span class="vowel"></span></span>';
+  e.style.setProperty('--skin',colors[v.i]);
+  e.innerHTML='<canvas class="sculpture" aria-hidden="true"></canvas><span class="voice-tag" aria-hidden="true"><i class="dot"></i><span>'+String(v.i+1).padStart(2,'0')+'</span><span>·</span><span class="note"></span><span class="vowel"></span></span>';
+  v.sculpture=createSculpture(e.querySelector('canvas'),v.i,colors[v.i]);
+  e.addEventListener('pointerenter',()=>v.hover=true);e.addEventListener('pointerleave',()=>v.hover=false);
   e.addEventListener('pointerdown',ev=>{if(ev.button!==0||v.drag)return;ev.preventDefault();initAudio();v.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,ox:v.x,oy:v.y,moved:false};e.setPointerCapture(ev.pointerId)});
   e.addEventListener('pointermove',ev=>{
     const d=v.drag;if(!d||d.id!==ev.pointerId)return;
@@ -387,36 +371,33 @@ function createBlob(v){
   e.addEventListener('keydown',ev=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();startVoice(v);setPosition(v,v.x+(ev.key==='ArrowRight'?.035:ev.key==='ArrowLeft'?-.035:0),v.y+(ev.key==='ArrowDown'?.028:ev.key==='ArrowUp'?-.028:0))} });
   field.appendChild(e);v.el=e;renderVoice(v);
 }
-voices.forEach(createBlob);
+voices.forEach(createVoice);
 function layout(){
   const r=grid.getBoundingClientRect();
-  const base=clamp(Math.min(r.width*.165,r.height*.29),39,142);
-  voices.forEach(v=>{v.el.style.setProperty('--size',clamp(base*sizes[v.i],44,155)+'px');constrain(v);renderVoice(v);updateVoice(v)});
+  const base=clamp(Math.min(r.width*.28,r.height*.45),62,155);
+  voices.forEach(v=>{v.el.style.setProperty('--size',clamp(base*sizes[v.i],62,155)+'px');v.sculpture.resize(v.el.offsetWidth);constrain(v);renderVoice(v);updateVoice(v)});
   drawDust();resizeScope();
 }
 new ResizeObserver(()=>{if(!resizeQueued){resizeQueued=true;requestAnimationFrame(()=>{resizeQueued=false;layout()})}}).observe(stage);
 function scramble(){
   const r=grid.getBoundingClientRect();
-  // Stratified random x positions maintain separation even on narrow screens.
-  const order=[0,1,2,3,4];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  // Shuffle identities within spaced slots, including all seven voices.
+  const order=voices.map(v=>v.i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
   order.forEach((idx,k)=>{
-    const v=voices[idx],cols=r.width<420?3:5;
-    let x,y;
-    if(cols===3){x=[.22,.5,.78][k%3]+(Math.random()-.5)*.09;y=(k<3?.26:.70)+(Math.random()-.5)*.18}
-    else{x=(k+.5)/5+(Math.random()-.5)*.08;y=.2+Math.random()*.6}
-    setPosition(v,x,y);
+    const [x,y]=(r.width>600?widePositions:compactPositions)[k];
+    setPosition(voices[idx],x+(Math.random()-.5)*.07,y+(Math.random()-.5)*.06);
   });
 }
 $('scramble').addEventListener('click',scramble);$('hush').addEventListener('click',hush);
 document.addEventListener('keydown',ev=>{
   if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.matches('input,textarea')||$('dialog').open)return;
-  if(/^[1-5]$/.test(ev.key)){ev.preventDefault();toggle(voices[Number(ev.key)-1])}
+  if(/^[1-7]$/.test(ev.key)){ev.preventDefault();toggle(voices[Number(ev.key)-1])}
   else if(ev.code==='Space'&&!ev.target.closest('button,a')){ev.preventDefault();hush()}
 });
 window.addEventListener('pagehide',()=>{hush();if(ctx)ctx.suspend().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Five small organisms, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All five voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Use the Stutter switch to turn modulation on or off, and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The blobs pulse with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Space has one amount slider and a mode button: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. Use Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–5 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Use the Stutter switch to turn modulation on or off, and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Space has one amount slider and a mode button: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. Use Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–7 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
 };
 let dialogReturn;
@@ -440,27 +421,23 @@ function audibleTime(){
   if(stamp?.performanceTime>0)return Math.min(ctx.currentTime,stamp.contextTime+(performance.now()-stamp.performanceTime)/1000);
   return Math.max(0,ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0));
 }
-function drawBlobPulses(){
-  const sync=stutterEnabled&&ctx?.state==='running';
-  const at=audibleTime();
-  stutter?.getEnvelope(0,at); // Release old visual envelopes after output catches up.
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let lastShapeFrame=0;
+function drawSculptures(time){
+  const sync=stutterEnabled&&ctx?.state==='running',at=audibleTime();
+  stutter?.getEnvelope(0,at);
+  const elapsed=Math.min(80,Math.max(1,time-lastShapeFrame));lastShapeFrame=time;
   voices.forEach(v=>{
-    const pulsing=Boolean(sync&&v.active);
-    v.el.classList.toggle('beat-synced',pulsing);
-    if(!pulsing){v.pulse=0;return}
-    const target=stutter.getEnvelope(v.i,at);
-    v.pulse=(v.pulse||0)+(target-(v.pulse||0))*.65;
-    v.el.style.setProperty('--pulse',String(v.pulse*.7));
-    v.el.style.setProperty('--pulse-scale',String(.94+v.pulse*.13));
-    v.el.style.setProperty('--ring-scale',String(1+v.pulse*.2));
-    v.el.style.setProperty('--mouth-pulse',String(.12+v.pulse));
-    v.el.style.setProperty('--pulse-glow',(4+v.pulse*22)+'px');
+    const target=v.active?(sync?stutter.getEnvelope(v.i,at):.45+.25*Math.sin(time/260+v.i)):0;
+    v.pulse=(v.pulse||0)+(target-(v.pulse||0))*(1-Math.exp(-elapsed/18));
+    v.el.style.setProperty('--pulse',v.pulse.toFixed(3));
+    v.sculpture.draw(time,v.pulse,v.active,v.hover||Boolean(v.drag),reducedMotion.matches);
   });
 }
-let lastScopeFrame=0;
+let lastScopeFrame=0,lastSculptureFrame=0;
 function drawScope(time=0){
   requestAnimationFrame(drawScope);
-  if(!document.hidden)drawBlobPulses();
+  if(!document.hidden&&time-lastSculptureFrame>=1000/(reducedMotion.matches?10:30)){drawSculptures(time);lastSculptureFrame=time;}
   // The waveform stays live at 30fps; idle and hidden tabs avoid canvas work.
   const interval=voices.some(v=>v.active)?1000/30:250;
   if(document.hidden||time-lastScopeFrame<interval||!scopeG)return;

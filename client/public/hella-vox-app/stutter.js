@@ -38,10 +38,10 @@ export function buildStutterPattern(bpm, sampleRate = 8000) {
   return samples;
 }
 
-export function buildSequencedPatterns(bpm, activeVoices, seed = 1956) {
+export function buildSequencedPatterns(bpm, activeVoices, seed = 1956, voiceCount = 7) {
   const base = buildStutterPattern(bpm);
-  const result = Array.from({ length: 5 }, () => new Float32Array(base.length).fill(.035));
-  const active = [...new Set(activeVoices)].filter(index => Number.isInteger(index) && index >= 0 && index < 5);
+  const result = Array.from({ length: voiceCount }, () => new Float32Array(base.length).fill(.035));
+  const active = [...new Set(activeVoices)].filter(index => Number.isInteger(index) && index >= 0 && index < voiceCount);
   if (!active.length) return result;
   let state = seed >>> 0;
   const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
@@ -68,8 +68,8 @@ export function buildSequencedPatterns(bpm, activeVoices, seed = 1956) {
   return result;
 }
 
-export function createStutter(context, initialBpm = 120) {
-  const inputs = Array.from({ length: 5 }, () => context.createGain());
+export function createStutter(context, initialBpm = 120, voiceCount = 7) {
+  const inputs = Array.from({ length: voiceCount }, () => context.createGain());
   const gates = inputs.map(() => context.createGain());
   const output = context.createGain(), effectMix = context.createGain(), bypassMix = context.createGain();
   bypassMix.gain.value = 0;
@@ -82,7 +82,7 @@ export function createStutter(context, initialBpm = 120) {
   function setTempo(nextBpm) {
     const when = context.currentTime + .005;
     const beat = current ? current.beat + (when - current.start) * bpm / 60 : 0;
-    const patterns = randomMode ? buildSequencedPatterns(nextBpm, activeVoices, seed) : Array(5).fill(buildStutterPattern(nextBpm));
+    const patterns = randomMode ? buildSequencedPatterns(nextBpm, activeVoices, seed, voiceCount) : Array(voiceCount).fill(buildStutterPattern(nextBpm));
     const buffers = new Map();
     const channels = patterns.map((data, index) => {
       if (!buffers.has(data)) {

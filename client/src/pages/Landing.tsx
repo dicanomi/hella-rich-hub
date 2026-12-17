@@ -376,7 +376,7 @@ function AboutModal({ onClose, onOpenCredits }: { onClose: () => void; onOpenCre
           <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 'clamp(8px,0.85vw,10px)', letterSpacing: '0.22em', color: 'rgba(255,255,255,0.28)', textTransform: 'uppercase', marginBottom: '16px' }}>The products</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {[
-              { title: 'HELLA.VOX', tagline: 'Five strange little organisms. One increasingly questionable choir.', href: '/vox' },
+              { title: 'HELLA.VOX', tagline: 'Seven geometric voices. One increasingly questionable choir.', href: '/vox' },
               { title: 'HELLA•4', tagline: 'A reel recorder for field takes, cue loops, and tape-touching trouble.', href: '/deck' },
               { title: 'HAPPY HUMAN', tagline: 'A labor archive for jobs that were already politely deleted.', href: '/happy-human' },
               { title: 'HELLA.FM', tagline: 'Preprogrammed local frequencies for the end of normal radio.',    href: '/hella.fm' },
@@ -1557,7 +1557,7 @@ export default function Landing() {
         }}>
           {view === 'gallery' ? (
           <>
-          <ProjectCard slug="vox" title="HELLA.VOX" tagline="Five strange little organisms. One increasingly questionable choir." cta="Launch" image={CARD_VOX} index={1} mediaMode={mediaMode} />
+          <ProjectCard slug="vox" title="HELLA.VOX" tagline="Seven geometric voices. One increasingly questionable choir." cta="Launch" image={CARD_VOX} index={1} mediaMode={mediaMode} />
           <ProjectCard slug="deck" title="HELLA•4" tagline="A reel recorder for field takes, cue loops, and tape-touching trouble." cta="Record" image={CARD_HELLA_DECK} index={2} enterDelay={80} mediaMode={mediaMode} />
           <ProjectCard slug="hella.fm"   title="HELLA.FM"    tagline="Preprogrammed local frequencies for the end of normal radio." cta="Tune In" image={CARD_HELLA_FM}    index={3} enterDelay={140} mediaMode={mediaMode} />
           <ProjectCard slug="synth" title="HELLA.SYNTH" tagline="A browser-native instrument with a hand-written audio engine." cta="Play" image={CARD_HELLA_SYNTH} index={4} enterDelay={200} mediaMode={mediaMode} />
@@ -1577,7 +1577,7 @@ export default function Landing() {
             <FeaturedHeroCard
               slug="vox"
               title="HELLA.VOX"
-              desc="Five strange little organisms. One increasingly questionable choir."
+              desc="Seven geometric voices. One increasingly questionable choir."
               img={CARD_VOX}
               mediaMode={mediaMode}
               cta="Launch"
@@ -1605,7 +1605,7 @@ export default function Landing() {
           ) : (
           <div role="list" style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
             {[
-              { slug: 'vox', n: '01', title: 'HELLA.VOX', desc: 'Five strange little organisms. One increasingly questionable choir.', img: CARD_VOX },
+              { slug: 'vox', n: '01', title: 'HELLA.VOX', desc: 'Seven geometric voices. One increasingly questionable choir.', img: CARD_VOX },
               { slug: 'deck',        n: '02', title: 'HELLA•4',  desc: 'A reel recorder for field takes, cue loops, and tape-touching trouble.', img: CARD_HELLA_DECK },
               { slug: 'hella.fm',    n: '03', title: 'HELLA.FM',    desc: 'Preprogrammed local frequencies for the end of normal radio.', img: CARD_HELLA_FM },
               { slug: 'synth', n: '04', title: 'HELLA.SYNTH', desc: 'A browser-native instrument with a hand-written audio engine.', img: CARD_HELLA_SYNTH },
