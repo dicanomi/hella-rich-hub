@@ -1,3 +1,5 @@
+import {createSpaceVoice} from './space-voices.js';
+import {createAmbience,AMBIENCE_THEMES} from './ambience.js';
 import { createChantVoice, loadChantSamples } from './chant.js';
 import { createChoirVoice, createRoomImpulse } from './choir.js';
 import { createDigitalVoice } from './digital-voices.js';
@@ -32,6 +34,7 @@ const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor
 const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
+let ambience,ambienceEnabled=false,ambienceAmount=.2;
 let ctx,master,dry,wet,reverb,spaceEffect,analyser,compressor,waves={},rooms={},roomGeneration=0,stutter,toastTimer,resizeQueued=false;
 let tempo=120,stutterEnabled=false,hushed=false,randomEnabled=false,driftEnabled=false,driftSpeed=.25,driftTime=0,needsSeparation=false,tempoTimer,experienceStarted=false;
 const effects={reverb:{amount:.35,enabled:true},echo:{amount:.25,enabled:false},delay:{amount:.25,enabled:false}};
@@ -61,9 +64,10 @@ function initAudio(){
     dry.connect(master);wet.connect(spaceEffect.input);spaceEffect.output.connect(master);
     compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.008;compressor.release.value=.22;
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.72;
+    ambience=createAmbience(ctx);ambience.out.connect(master);
     master.connect(compressor);compressor.connect(analyser);analyser.connect(ctx.destination);
     for(const [key,p] of Object.entries(VOICE_PROFILES)){
-      if(p.engine||p.choral||p.sampled)continue;
+      if(p.engine||p.choral||p.sampled||p.tone)continue;
       const real=new Float32Array(65),imag=new Float32Array(65);
       for(let i=1;i<imag.length;i++)imag[i]=(i%2===0?.82:1)/Math.pow(i,p.harmonicPower);
       waves[key]=ctx.createPeriodicWave(real,imag);
@@ -76,6 +80,8 @@ function roomForCharacter(){
   return rooms[key]??=(createRoomImpulse(ctx,Boolean(profile().choral||profile().sampled)));
 }
 function makeVoice(v,bank){
+  if(profile().tone){v.audio=createSpaceVoice(ctx,profile().tone,v.i,{hz:hzOf(v.y),x:v.x});v.audio.panner.connect(stutter.inputs[v.i]);rebalance();return}
+
   if(profile().sampled){
     v.audio=bank?createChantVoice(ctx,v.i,{hz:hzOf(v.y),x:v.x,tempo,talk:talkEnabled},bank):createChoirVoice(ctx,v.i,{hz:hzOf(v.y),x:v.x,y:v.y,formants:vowelFreq(v.x)});
     v.audio.panner.connect(stutter.inputs[v.i]);rebalance();return;
@@ -113,6 +119,7 @@ function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43*(p
 function updateVoice(v){
   if(!v.audio||!v.active)return;
   const a=v.audio,p=profile(),hz=hzOf(v.y);
+  if(a.spaceVoice){a.update({hz,x:v.x});return}
   if(a.chant){a.update({hz,x:v.x,tempo,talk:talkEnabled});return}
   if(a.choir){a.update({hz,x:v.x,y:v.y,formants:vowelFreq(v.x)});return}
   if(a.digital){a.update({hz,x:v.x,talk:talkEnabled});return}
@@ -151,14 +158,14 @@ async function startVoice(v){
 }
 $('audioPower').addEventListener('click',()=>{
   const selected=voices.filter(v=>v.active);stopAll();
-  const previous=ctx;ctx=undefined;previous?.close().catch(()=>{});
+  ambience?.stop();ambience=undefined;const previous=ctx;ctx=undefined;previous?.close().catch(()=>{});
   if(initAudio())resumeAudio(ctx).then(()=>{selected.forEach(startVoice);$('audioPower').textContent='SOUND ON'}).catch(()=>notify('Safari paused audio. Tap ENABLE SOUND again.'));
 });
 function toggle(v){if(v.starting){v.startToken++;v.starting=false;return}v.active?stopVoice(v):startVoice(v)}
 function stopAll(){voices.forEach(v=>{v.startToken=(v.startToken||0)+1;v.starting=false;if(v.active)stopVoice(v,true)});if(ctx)releasing.forEach(a=>{param(a.out.gain,0,.007);if(a.stop)a.stop(ctx.currentTime+.06);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(ctx.currentTime+.06)}catch{}})});updateStatus()}
 function toggleHush(){
   if(!experienceStarted){
-    experienceStarted=true;hushed=false;
+    experienceStarted=true;hushed=false;ambienceEnabled=true;
     if(!stutterEnabled)$('stutterToggle').click();
     if(!randomEnabled)$('randomToggle').click();
     if(!driftEnabled)$('driftToggle').click();
@@ -176,6 +183,11 @@ function updateStatus(){
   if(n===0)$('instruction').textContent='TAP A SHAPE TO BEGIN';
 }
 function applyControls(){
+  $('ambienceToggle').textContent='AMBIENCE '+(ambienceEnabled?'ON':'OFF');$('ambienceToggle').setAttribute('aria-pressed',String(ambienceEnabled));
+  $('ambienceValue').textContent=Math.round(ambienceAmount*100)+'%';$('ambienceAmount').value=Math.round(ambienceAmount*100);
+  $('ambienceAmount').setAttribute('aria-valuetext',Math.round(ambienceAmount*100)+' percent, '+AMBIENCE_THEMES[character].color+' noise');
+  ambience?.update(character,ambienceEnabled,ambienceAmount);
+
   const vol=+$('volume').value/100;
   $('volumeValue').textContent=Math.round(vol*100)+'%';
   $('volume').style.background='linear-gradient(to right,#efcf7b '+vol*100+'%,#353b32 '+vol*100+'%)';
@@ -187,6 +199,8 @@ function applyControls(){
   if(ctx&&master){param(master.gain,hushed?0:vol);param(dry.gain,.85);param(wet.gain,.78);spaceEffect.update(effects,tempo)}
 }
 $('volume').addEventListener('input',applyControls);
+$('ambienceToggle').addEventListener('click',()=>{ambienceEnabled=!ambienceEnabled;initAudio();applyControls()});
+$('ambienceAmount').addEventListener('input',()=>{ambienceAmount=+$('ambienceAmount').value/100;ambienceEnabled=true;initAudio();applyControls()});
 for(const mode of Object.keys(effects)){
   $(mode+'Toggle').addEventListener('click',()=>{effects[mode].enabled=!effects[mode].enabled;saveEffects();applyControls()});
   $(mode+'Amount').addEventListener('input',()=>{effects[mode].amount=+$(mode+'Amount').value/100;effects[mode].enabled=true;saveEffects();applyControls()});
@@ -194,7 +208,7 @@ for(const mode of Object.keys(effects)){
 function setCharacter(next){
   if(!VOICE_PROFILES[next]||next===character)return;
   const active=voices.filter(v=>v.active||v.starting);active.forEach(v=>stopVoice(v,false,.12));
-  character=next;$('voiceProfile').value=next;$('articulation').hidden=!(profile().engine||profile().sampled);
+  character=next;applyControls();$('voiceProfile').value=next;$('articulation').hidden=!(profile().engine||profile().sampled);
   if(ctx&&reverb){const generation=++roomGeneration,session=ctx;param(wet.gain,0,.018);setTimeout(()=>{if(ctx!==session||generation!==roomGeneration)return;reverb.buffer=roomForCharacter();param(wet.gain,.78,.12)},65)}
   voices.forEach(renderVoice);active.forEach(startVoice);
   document.querySelectorAll('.pitch-labels span').forEach((e,i)=>e.textContent=noteOf(i/4));
@@ -233,7 +247,7 @@ $('randomToggle').addEventListener('click',()=>{
   if(stutter)stutter.setRandom(randomEnabled);
   rebalance();
 });
-function bounds(v){const rect=grid.getBoundingClientRect(),size=v.el?.offsetWidth||50,padX=clamp((size*(v.active?.57:.52)+2)/rect.width,.02,.47),padY=clamp((size*(v.active?.55:.5)+10)/rect.height,.02,.47);return {rect,padX,padY}}
+function bounds(v){const rect=grid.getBoundingClientRect(),size=v.el?.offsetWidth||50,padX=clamp((size*(v.active?.67:.52)+2)/rect.width,.02,.47),padY=clamp((size*(v.active?.65:.5)+10)/rect.height,.02,.47);return {rect,padX,padY}}
 function constrain(v){const {padX,padY}=bounds(v);v.x=clamp(v.x,padX,1-padX);v.y=clamp(v.y,padY,1-padY)}
 function renderVoice(v){
   const e=v.el;e.style.left=(v.x*100)+'%';e.style.top=(v.y*100)+'%';
@@ -264,7 +278,7 @@ function createVoice(v){
 voices.forEach(createVoice);
 function layout(){
   const r=grid.getBoundingClientRect();
-  const base=clamp(Math.min(r.width*.26,r.height*(r.width>600?.44:.28)),62,155);
+  const base=clamp(Math.min(r.width*.26,r.height*(r.width>600?.44:.25)),62,155);
   voices.forEach(v=>{v.el.style.setProperty('--size',clamp(base*sizes[v.i],62,155)+'px');v.size=v.el.offsetWidth;v.sculpture.resize(v.size);constrain(v);renderVoice(v);updateVoice(v)});
   stepDrift(voices,r.width,r.height,.08,driftTime,driftSpeed,false);
   voices.forEach(v=>{renderVoice(v);updateVoice(v)});
@@ -288,9 +302,9 @@ document.addEventListener('keydown',ev=>{
   else if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();const keys=Object.keys(VOICE_PROFILES),index=keys.indexOf(character);setCharacter(keys[(index+(ev.key==='ArrowRight'?1:-1)+keys.length)%keys.length])}
 });
 window.addEventListener('pagehide',()=>{stopAll();if(ctx)ctx.suspend().catch(()=>{})});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll();ambience?.update(character,ambienceEnabled&&!document.hidden,ambienceAmount)});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, COMPUTER, BINARY, or CHANT for the whole instrument. CHANT combines CC0 human vowel recordings with synthesized ritual syllables; TALK follows the tempo, while HOLD sustains the voices. The compact sample bank loads only when CHANT is first played. BINARY sends two-tone data bursts with contrasting low/high symbols. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Mix Reverb, Echo and Delay together using their individual amount sliders. Each ON/OFF button preserves its amount, including after reloading. Reverb adds room ambience, Echo gives quarter-note repeats, and Delay gives dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Throw a shape to add momentum: it bounces off walls and transfers energy to its neighbors, then settles back into Drift or comes to rest. Use Scramble for new positions. The first HUSH click or Space press starts all seven voices, rhythm, Drift and effects. Later presses mute or unmute without clearing settings. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, COMPUTER, BINARY, CHANT, THEREMIN, DEEP SPACE, or SPACE RADIO for the whole instrument. CHANT combines CC0 human vowel recordings with synthesized ritual syllables; TALK follows the tempo, while HOLD sustains the voices. THEREMIN uses smooth continuous pitch and gentle vibrato. DEEP SPACE layers soft low oscillators; SPACE RADIO uses mellow electronic tones. Theme-matched pink, brown or filtered white ambience starts quietly with the full experience, has an independent level and bypass, and fades slowly when sounds change. The compact sample bank loads only when CHANT is first played. BINARY sends two-tone data bursts with contrasting low/high symbols. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Mix Reverb, Echo and Delay together using their individual amount sliders. Each ON/OFF button preserves its amount, including after reloading. Reverb adds room ambience, Echo gives quarter-note repeats, and Delay gives dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Throw a shape to add momentum: it bounces off walls and transfers energy to its neighbors, then settles back into Drift or comes to rest. Use Scramble for new positions. The first HUSH click or Space press starts all seven voices, rhythm, Drift and effects. Later presses mute or unmute without clearing settings. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. CHANT includes CC0 vocal recordings by Karoryfer Samples from the <a href="https://github.com/sfzinstruments/legato_vocal_tutorial" target="_blank" rel="noopener noreferrer">legato vocal tutorial</a>, processed for this instrument. Other sounds are generated in your browser.</p>'}
 };
 let dialogReturn;

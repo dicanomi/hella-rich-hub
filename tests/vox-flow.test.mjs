@@ -64,6 +64,6 @@ test('Release sampling caps fast throws and ignores stale or cancelled-looking m
  assert.equal(releaseVelocity(samples,200,600,400).motion,0);assert.equal(releaseVelocity([samples[1]],25,600,400).motion,0);
 });
 test('All seven expanded shapes fit the compact field while drifting',()=>{
- const voices=compact.map(([x,y])=>({x,y,size:70,active:true}));
- for(let i=0;i<1200;i++){stepDrift(voices,300,250,1/30,i/30,.25,true);for(let a=0;a<7;a++)for(let b=0;b<a;b++)assert.ok(Math.hypot((voices[a].x-voices[b].x)*300,(voices[a].y-voices[b].y)*250)>86.95)}
+ const voices=compact.map(([x,y])=>({x,y,size:62,active:true}));
+ for(let i=0;i<1200;i++){stepDrift(voices,300,250,1/30,i/30,.25,true);for(let a=0;a<7;a++)for(let b=0;b<a;b++)assert.ok(Math.hypot((voices[a].x-voices[b].x)*300,(voices[a].y-voices[b].y)*250)>90.55)}
 });
