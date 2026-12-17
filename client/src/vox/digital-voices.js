@@ -1,6 +1,25 @@
 import { holdParameter } from './audio-support.js';
 const RATE=8000;
+export function binaryPhrase(index=0,seed=1956){
+  const duration=6.8+(index%3)*.37,pitch=new Float32Array(Math.round(duration*RATE)).fill(1),envelope=new Float32Array(pitch.length);
+  let state=(seed+index*7919)>>>0;const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+  let cursor=.08+(index*.19)%.7;
+  while(cursor<duration-.15){
+    const low=[.5,.75,1,1.5][Math.floor(random()*4)],bitLength=.022+random()*.016,count=16+Math.floor(random()*3)*8;
+    for(let bit=0;bit<count&&cursor<duration-.08;bit++){
+      const value=random()>.5,ratio=low*(value?2:1),length=bitLength*(bit%8===7?1.5:1);
+      for(let sample=Math.round(cursor*RATE);sample<Math.min(pitch.length,Math.round((cursor+length)*RATE));sample++){
+        const t=Math.max(0,sample/RATE-cursor),edge=Math.max(0,Math.min(1,t/.006,(length-t)/.006));
+        pitch[sample]=ratio;envelope[sample]=(value?.85:.58)*edge*edge*(3-2*edge);
+      }
+      cursor+=length+.003;
+    }
+    cursor+=.16+random()*.4;
+  }
+  return {pitch,envelope,duration:pitch.length/RATE};
+}
 export function robotPhrase(kind,index=0,seed=1956) {
+  if(kind==='binary')return binaryPhrase(index,seed);
   const duration=7.2+(index%3)*.43,pitch=new Float32Array(Math.round(duration*RATE)).fill(1),envelope=new Float32Array(pitch.length);
   let state=(seed+index*7919)>>>0;
   const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
@@ -33,12 +52,13 @@ export function createDigitalVoice(context,kind,index,initial) {
   const phrase=robotPhrase(kind,index,Math.floor(Math.random()*4294967296));
   function buffer(data){const result=context.createBuffer(1,data.length,RATE);result.copyToChannel(data,0);return result}
   pitchSource.buffer=buffer(phrase.pitch);gateSource.buffer=buffer(phrase.envelope);pitchSource.loop=gateSource.loop=true;
-  carrier.type=kind==='droid'?'sine':'square';carrier.frequency.value=0;
-  modulator.type='sine';modulator.connect(fm);fm.connect(carrier.frequency);
+  const droid=kind==='droid',binary=kind==='binary';
+  carrier.type=droid?'sine':binary?'triangle':'square';carrier.frequency.value=0;
+  modulator.type=binary?'square':'sine';modulator.connect(fm);fm.connect(carrier.frequency);
   pitchSource.connect(scale);scale.connect(carrier.frequency);
   gate.gain.value=0;gateSource.connect(gate.gain);
-  filter.type='lowpass';filter.Q.value=kind==='droid'?.7:.45;
-  level.gain.value=kind==='droid'?.32:.2;out.gain.value=0;
+  filter.type='lowpass';filter.Q.value=droid?.7:.45;
+  level.gain.value=droid?.32:binary?.25:.2;out.gain.value=0;
   carrier.connect(filter);filter.connect(level);level.connect(gate);gate.connect(talkMix);talkMix.connect(out);
   level.connect(holdMix);holdMix.connect(out);out.connect(panner);
   const nodes=[carrier,modulator,fm,filter,level,gate,talkMix,holdMix,out,panner,scale,pitchSource,gateSource];
@@ -52,9 +72,9 @@ export function createDigitalVoice(context,kind,index,initial) {
     talking=talk;
     target(scale.gain,talk?hz:0,.18);target(carrier.frequency,talk?0:hz,.18);
     target(talkMix.gain,talk?1:0,.035);target(holdMix.gain,talk?0:1,.035);
-    target(modulator.frequency,hz*(kind==='droid'?1.2+x*3.8:2),.35);
-    target(fm.gain,hz*(kind==='droid'?.04+x*.6:.012+x*.025),.35);
-    target(filter.frequency,1200+x*(kind==='droid'?6500:3800),.35);
+    target(modulator.frequency,hz*(droid?1.2+x*3.8:binary?2+x*3:2),.35);
+    target(fm.gain,hz*(droid?.04+x*.6:binary?.08+x*.22:.012+x*.025),.35);
+    target(filter.frequency,1200+x*(droid?6500:binary?5200:3800),.35);
     if(panner.pan)target(panner.pan,(x-.5)*.74,.35);
     first=false;
   }

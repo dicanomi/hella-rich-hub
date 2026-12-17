@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — BINARY and hybrid human CHANT
+
+- Added BINARY to the existing VOICE selector: two-tone digital bit bursts, byte pauses, gentle edge envelopes and FM color. TALK gives changing phrases; HOLD sustains. Default remains ROBOT. Seven total characters, no extra panel.
+- Added CHANT using four actual human A-vowel sustains from Karoryfer Samples’ CC0 legato vocal tutorial, pinned commit fac6461ee4c7f498b23246eced644616fa58d2ec. Bundled mono 32 kHz / 16-bit crossfaded loops total 624,816 bytes, fetched only on first CHANT use and cached per AudioContext. Full license and transformation/provenance are under public/hella-vox-app/samples; Credits links source. No Omen recording, score or lyrics, no Splice assets or credits used.
+- CHANT combines adjacent-root equal-power sample crossfades, two lightly detuned singers, smooth pitch/vowel motion, sample-clock original syllable/consonant envelopes and cathedral room. TALK follows the existing 20–320 BPM control; HOLD sustains. On sample network failure, a visible notice accompanies local choir synthesis fallback. Cancellable async startup prevents mode-switch/stop races.
+- Forty-three VOX tests passed, including CC0 asset format/size/loop boundary, loader caching, chant phrase timing/tempo and node cleanup, plus BINARY bounded patterns. Type check and production build passed. Hidden local browser exercised seven CHANT voices, HOLD, Drift, BINARY TALK and Hush retaining all selections; no console errors.
+- Offline three-voice 12-second WAV previews saved in the session visualization directory as binary-preview.wav and chant-preview.wav. Unnormalized raw peaks .042 / .061 respectively, no clipping; audition files level matched. Release binary-13.
+
+---
+
 ## 2026-12-17 — Codex — Airy, human DARK CHOIR quality pass
 
 - User chose DARK CHOIR first, freely experimental pitch behavior, and immediate/local playback with AI-assisted sound design. After listening to level-matched comparison previews, requested more human and airy. No neural model was trained or added to runtime.

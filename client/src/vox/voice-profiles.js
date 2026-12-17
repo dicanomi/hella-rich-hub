@@ -6,6 +6,8 @@ export const VOICE_PROFILES = {
 };
 VOICE_PROFILES.droid={...VOICE_PROFILES.robot,label:'DROID',engine:'droid',attack:.12,release:.25};
 VOICE_PROFILES.computer={...VOICE_PROFILES.robot,label:'COMPUTER',engine:'computer',attack:.09,release:.2};
+VOICE_PROFILES.binary={...VOICE_PROFILES.robot,label:'BINARY',engine:'binary',attack:.07,release:.18};
+VOICE_PROFILES.chant={label:'CHANT',sampled:true,attack:.16,release:.8,glide:.35,low:43,high:72,level:1.3};
 export function profilePitch(y,profile) {
   return profile.high-Math.min(1,Math.max(0,y))*(profile.high-profile.low);
 }

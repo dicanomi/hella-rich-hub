@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { robotPhrase, createDigitalVoice } from '../client/src/vox/digital-voices.js';
-for(const kind of ['droid','computer'])test(`${kind} phrases have smooth bounded envelopes, audible syllables and actual pauses`,()=>{
+for(const kind of ['droid','computer','binary'])test(`${kind} phrases have smooth bounded envelopes, audible syllables and actual pauses`,()=>{
   const phrase=robotPhrase(kind,2,123),again=robotPhrase(kind,2,123),other=robotPhrase(kind,3,123);
   assert.deepEqual(phrase,again);assert.notDeepEqual(phrase.pitch,other.pitch);
   assert.ok(phrase.pitch.every(v=>Number.isFinite(v)&&v>=.5&&v<=4));

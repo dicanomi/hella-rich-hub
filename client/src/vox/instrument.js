@@ -1,3 +1,4 @@
+import { createChantVoice, loadChantSamples } from './chant.js';
 import { createChoirVoice, createRoomImpulse } from './choir.js';
 import { createDigitalVoice } from './digital-voices.js';
 import { createSculpture, SHAPE_NAMES, stepBreath } from './sculptures.js';
@@ -59,7 +60,7 @@ function initAudio(){
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.72;
     master.connect(compressor);compressor.connect(analyser);analyser.connect(ctx.destination);
     for(const [key,p] of Object.entries(VOICE_PROFILES)){
-      if(p.engine||p.choral)continue;
+      if(p.engine||p.choral||p.sampled)continue;
       const real=new Float32Array(65),imag=new Float32Array(65);
       for(let i=1;i<imag.length;i++)imag[i]=(i%2===0?.82:1)/Math.pow(i,p.harmonicPower);
       waves[key]=ctx.createPeriodicWave(real,imag);
@@ -68,10 +69,14 @@ function initAudio(){
   }catch(err){notify('Unable to start audio. Try reloading in Chrome or Safari.');console.error(err);return false}
 }
 function roomForCharacter(){
-  const key=profile().choral?'cathedral':'room';
-  return rooms[key]??=(createRoomImpulse(ctx,Boolean(profile().choral)));
+  const key=(profile().choral||profile().sampled)?'cathedral':'room';
+  return rooms[key]??=(createRoomImpulse(ctx,Boolean(profile().choral||profile().sampled)));
 }
-function makeVoice(v){
+function makeVoice(v,bank){
+  if(profile().sampled){
+    v.audio=bank?createChantVoice(ctx,v.i,{hz:hzOf(v.y),x:v.x,tempo,talk:talkEnabled},bank):createChoirVoice(ctx,v.i,{hz:hzOf(v.y),x:v.x,y:v.y,formants:vowelFreq(v.x)});
+    v.audio.panner.connect(stutter.inputs[v.i]);rebalance();return;
+  }
   if(profile().choral){
     v.audio=createChoirVoice(ctx,v.i,{hz:hzOf(v.y),x:v.x,y:v.y,formants:vowelFreq(v.x)});
     v.audio.panner.connect(stutter.inputs[v.i]);rebalance();return;
@@ -105,6 +110,7 @@ function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43*(p
 function updateVoice(v){
   if(!v.audio||!v.active)return;
   const a=v.audio,p=profile(),hz=hzOf(v.y);
+  if(a.chant){a.update({hz,x:v.x,tempo,talk:talkEnabled});return}
   if(a.choir){a.update({hz,x:v.x,y:v.y,formants:vowelFreq(v.x)});return}
   if(a.digital){a.update({hz,x:v.x,talk:talkEnabled});return}
   const fs=vowelFreq(v.x).map(f=>f*p.formantScale);
@@ -116,7 +122,7 @@ function updateVoice(v){
   if(a.panner.pan)param(a.panner.pan,(v.x-.5)*.74,p.glide);
 }
 function stopVoice(v, immediate=false,release=profile().release){
-  v.active=false;const a=v.audio;v.audio=null;
+  v.startToken=(v.startToken||0)+1;v.starting=false;v.active=false;const a=v.audio;v.audio=null;
   if(a&&ctx){const tail=immediate?.06:release*5;param(a.out.gain,0,immediate?.007:release);const at=ctx.currentTime+tail;releasing.add(a);
     if(a.stop)a.stop(at);else [a.source,a.layer,a.fundamental,a.lfo,a.ringOsc].forEach(o=>{try{o.stop(at)}catch{}});
     setTimeout(()=>{releasing.delete(a);if(a.disconnect)a.disconnect();else Object.values(a).flat().forEach(n=>{try{n.disconnect()}catch{}})},(tail+.05)*1000);
@@ -129,7 +135,13 @@ async function startVoice(v){
   try{
     await resumeAudio(session);
     if(ctx!==session||token!==v.startToken||document.hidden)return;
-    v.active=true;makeVoice(v);renderVoice(v);updateStatus();$('instruction').textContent='DRAG TO MODULATE';
+    let bank;
+    if(profile().sampled){
+      $('instruction').textContent='LOADING CHANT VOICES';
+      try{bank=await loadChantSamples(session,new URL('samples/',document.baseURI))}catch{notify('CHANT recordings unavailable. Using the local choir synth.')}
+    }
+    if(ctx!==session||token!==v.startToken||document.hidden)return;
+    v.active=true;makeVoice(v,bank);renderVoice(v);updateStatus();$('instruction').textContent='DRAG TO MODULATE';
     $('audioPower').textContent='SOUND ON';
   }catch(e){v.active=false;v.audio=null;renderVoice(v);updateStatus();notify('Tap ENABLE SOUND to restart audio, then tap a shape.');console.error(e)}
   finally{if(token===v.startToken)v.starting=false}
@@ -167,8 +179,8 @@ document.querySelectorAll('.effect-mode').forEach(button=>button.addEventListene
 }));
 function setCharacter(next){
   if(!VOICE_PROFILES[next]||next===character)return;
-  const active=voices.filter(v=>v.active);active.forEach(v=>stopVoice(v,false,.12));
-  character=next;$('voiceProfile').value=next;$('articulation').hidden=!profile().engine;
+  const active=voices.filter(v=>v.active||v.starting);active.forEach(v=>stopVoice(v,false,.12));
+  character=next;$('voiceProfile').value=next;$('articulation').hidden=!(profile().engine||profile().sampled);
   if(ctx&&reverb){const generation=++roomGeneration,session=ctx;param(wet.gain,0,.018);setTimeout(()=>{if(ctx!==session||generation!==roomGeneration)return;reverb.buffer=roomForCharacter();param(wet.gain,+$('space').value/100*.78,.12)},65)}
   voices.forEach(renderVoice);active.forEach(startVoice);
   document.querySelectorAll('.pitch-labels span').forEach((e,i)=>e.textContent=noteOf(i/4));
@@ -184,7 +196,7 @@ $('driftToggle').addEventListener('click',()=>{
   voices.forEach(v=>{v.vx=0;v.vy=0});
 });
 $('driftRate').addEventListener('input',()=>driftSpeed=+$('driftRate').value/100);
-function commitTempo(){clearTimeout(tempoTimer);if(stutter)stutter.setTempo(tempo);if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo)}
+function commitTempo(){clearTimeout(tempoTimer);if(stutter)stutter.setTempo(tempo);if(spaceEffect)spaceEffect.update(spaceMode,+$('space').value/100,tempo);voices.forEach(updateVoice)}
 $('tempo').addEventListener('input',()=>{
   tempo=+$('tempo').value;$('tempoValue').textContent=tempo+' BPM';
   $('tempo').setAttribute('aria-valuetext',tempo+' beats per minute');
@@ -264,8 +276,8 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('pagehide',()=>{stopAll();if(ctx)ctx.suspend().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, or COMPUTER for the whole instrument. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions. HUSH and the Space bar mute or unmute without clearing selected voices. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
-  credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
+  about:{title:'About HELLA.VOX',html:'<p>Seven geometric voices, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All seven voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Choose ROBOT, DREAM, DARK CHOIR, DROID, COMPUTER, BINARY, or CHANT for the whole instrument. CHANT combines CC0 human vowel recordings with synthesized ritual syllables; TALK follows the tempo, while HOLD sustains the voices. The compact sample bank loads only when CHANT is first played. BINARY sends two-tone data bursts with contrasting low/high symbols. DARK CHOIR layers three imperfect singers, vowel-shaped breath, and a quiet dissonant shadow; its pitches move freely, and Reverb becomes a darker cathedral tail. DROID uses sliding analog-style chirps; COMPUTER uses shorter electronic bleeps. Their TALK / HOLD switch chooses changing phrases with pauses or a sustained, playable tone. Stutter starts off for sustained sound; enable it for rhythmic chops and sweep the tempo from 20 to 320 BPM. RANDOM staggers the active voices across the same pattern; turn it off to play them together. The wireframe shapes expand, move, and contract with their own vocal hits.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Choose an effect above the amount slider: Reverb for room ambience, Echo for quarter-note repeats, or Delay for dotted-eighth stereo repeats. Echo and Delay follow the tempo. DRIFT moves all seven shapes through a shared flow, gently steering around their neighbors as pitch and vowel morph at its own speed; only enabled voices sing. Drag a shape to take control, then release to resume drifting. Use Scramble for new positions. HUSH and the Space bar mute or unmute without clearing selected voices. Left/right arrows cycle through the sound characters.</p><p>Keys 1–7 toggle voices. Focus a voice and use up/down arrows to change pitch; left/right arrows switch sound characters. No account, microphone, recordings, or API required.</p>'},
+  credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. CHANT includes CC0 vocal recordings by Karoryfer Samples from the <a href="https://github.com/sfzinstruments/legato_vocal_tutorial" target="_blank" rel="noopener noreferrer">legato vocal tutorial</a>, processed for this instrument. Other sounds are generated in your browser.</p>'}
 };
 let dialogReturn;
 function showDialog(kind){dialogReturn=document.activeElement;$('dialogTitle').textContent=visuals[kind].title;$('dialogContent').innerHTML=visuals[kind].html;$('dialog').showModal()}
