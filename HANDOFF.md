@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — VOX coded anaglyph correction
+
+- Production release `614e347` succeeded in Cloudflare. Live VOX audio/output, homepage artwork toggle and product order verified. Existing product routes smoke-tested; no console errors observed.
+- User requested the same coded interaction and red/white/cyan 3D-glasses treatment as existing previews, and chose “Match the other sculptures’ motion as closely as possible.”
+- Replaced SVG-image rendering in all catalog views and the featured hero with the existing ProductLineSculpture WebGL system. Five organic 3D contours reuse its exact OFFSETS colors/materials, camera, shared rotation and hover acceleration. Static approved WebP and saved media preference retained. No convergence loop.
+- VOX reduced-motion path renders a stationary frame, with resize updates. Existing offscreen/page-visibility rendering and GPU cleanup retained. Added parent ResizeObserver for correct hero/catalog sizing.
+- Type check and Cloudflare build passed; local visual review, hover, canvas presence in all three views and console checks passed. No external animation dependency introduced.
+
+---
+
 ## 2026-12-17 — Codex — Approved VOX release and dependency maintenance
 
 - User explicitly approved deployment and requested security, development and speed review.

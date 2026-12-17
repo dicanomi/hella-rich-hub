@@ -29,23 +29,6 @@ const CARD_FOURCAST    = `${import.meta.env.BASE_URL}card-fourcast-v4.webp`;
 const RADIO_CARD       = `${import.meta.env.BASE_URL}card-radio-v4.webp`;
 const CARD_HELLA_FM    = `${import.meta.env.BASE_URL}card-hella-fm-v2.webp`;
 const CARD_VOX = import.meta.env.BASE_URL + 'card-vox.webp';
-const VOX_LINES = import.meta.env.BASE_URL + 'vox.svg';
-
-function useVoxArtwork() {
-  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return reduced ? import.meta.env.BASE_URL + 'vox-still.svg' : VOX_LINES;
-}
-
-function VoxLines() {
-  const src = useVoxArtwork();
-  return <img alt="" src={src} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />;
-}
 const CARD_HELLA_DECK  = `${import.meta.env.BASE_URL}card-hella-deck-v1.webp`;
 const CARD_HELLA_SYNTH = `${import.meta.env.BASE_URL}card-hella-synth-v1.webp`;
 const CARD_HELLA_CONVERT = `${import.meta.env.BASE_URL}card-hella-convert-v1.webp`;
@@ -886,7 +869,7 @@ function ProjectCard({ slug, title, tagline, image, index, live = true, cta, fea
       }}>
         {mediaMode === 'line' ? (
           <Suspense fallback={null}>
-            {slug === 'vox' ? <VoxLines /> : <ProductLineSculpture slug={slug} active hovered={hovered} />}
+            <ProductLineSculpture slug={slug} active hovered={hovered} />
           </Suspense>
         ) : null}
       </div>
@@ -1074,7 +1057,7 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
         }}>
           {mediaMode === 'line' ? (
             <Suspense fallback={null}>
-              {slug === 'vox' ? <VoxLines /> : <ProductLineSculpture slug={slug} active hovered={hovered} />}
+              <ProductLineSculpture slug={slug} active hovered={hovered} />
             </Suspense>
           ) : null}
         </div>
@@ -1119,9 +1102,8 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
   );
 }
 
-function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch' }: { slug: string; title: string; desc: string; img: string; cta?: string }) {
+function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 'image' }: { slug: string; title: string; desc: string; img: string; cta?: string; mediaMode?: 'image' | 'line' }) {
   const [hovered, setHovered] = useState(false);
-  const voxArtwork = useVoxArtwork();
   return (
     <Link
       href={'/' + slug}
@@ -1130,9 +1112,13 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch' }: { slug: st
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <img
+      {mediaMode === 'line' ? (
+        <Suspense fallback={null}>
+          <ProductLineSculpture slug={slug} active hovered={hovered} featured />
+        </Suspense>
+      ) : <img
         className="hr-grid-hero__image"
-        src={slug === 'vox' && img === VOX_LINES ? voxArtwork : img}
+        src={img}
         alt=""
         aria-hidden="true"
         width={1086}
@@ -1144,7 +1130,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch' }: { slug: st
           transform: hovered ? 'scale(1.018)' : 'scale(1)',
           opacity: hovered ? 0.98 : 0.9,
         }}
-      />
+      />}
       <div className="hr-grid-hero__shade" aria-hidden="true" />
       <div className="hr-grid-hero__copy">
         <span className="hr-grid-hero__title">{title}</span>
@@ -1220,7 +1206,7 @@ function ArchiveRow({ slug, n, title, desc, img, mediaMode = 'image' }: { slug: 
         }}>
           {mediaMode === 'line' ? (
             <Suspense fallback={null}>
-              {slug === 'vox' ? <VoxLines /> : <ProductLineSculpture slug={slug} active hovered={hovered} />}
+              <ProductLineSculpture slug={slug} active hovered={hovered} />
             </Suspense>
           ) : null}
         </span>
@@ -1580,7 +1566,8 @@ export default function Landing() {
               slug="vox"
               title="HELLA.VOX"
               desc="Five strange little organisms. One increasingly questionable choir."
-              img={mediaMode === 'line' ? VOX_LINES : CARD_VOX}
+              img={CARD_VOX}
+              mediaMode={mediaMode}
               cta="Launch"
             />
             <div className="hr-featured-grid">

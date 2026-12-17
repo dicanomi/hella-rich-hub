@@ -7,6 +7,7 @@ type ProductLineSculptureProps = {
   slug: string;
   active: boolean;
   hovered?: boolean;
+  featured?: boolean;
 };
 
 const POINT_COUNT = 180;
@@ -185,7 +186,14 @@ function updateGeometry(geometry: THREE.BufferGeometry, points: Point2[], phase:
   position.needsUpdate = true;
 }
 
-export function ProductLineSculpture({ slug, active, hovered = false }: ProductLineSculptureProps) {
+export function ProductLineSculpture({ slug, active, hovered = false, featured = false }: ProductLineSculptureProps) {
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hoverRef = useRef(hovered ? 1 : 0);
   const [ready, setReady] = useState(false);
@@ -243,6 +251,35 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
 
     const group = new THREE.Group();
     scene.add(group);
+    const isVox = slug === 'vox';
+    const voxGroups = isVox ? [
+      [-0.51, -0.12, 0.19], [-0.24, 0.18, 0.16], [0.05, -0.02, 0.23],
+      [0.33, -0.2, 0.17], [0.53, 0.22, 0.13],
+    ].map(([x, y, radius], organism) => {
+      const body = new THREE.Group();
+      body.position.set(x, y, 0);
+      const geometries: THREE.BufferGeometry[] = [];
+      // Three spatial contour rings per organism, using the shared anaglyph materials.
+      for (const latitude of [-0.6, 0, 0.6]) {
+        const ringRadius = radius * Math.sqrt(1 - latitude * latitude);
+        const contour: Point2[] = Array.from({ length: 120 }, (_, i) => {
+          const angle = i / 120 * Math.PI * 2;
+          const r = ringRadius * (1 + Math.sin(angle * 3 + organism) * 0.12 + Math.cos(angle * 5 + organism) * 0.045);
+          return [Math.cos(angle) * r, Math.sin(angle) * r];
+        });
+        const geometry = buildGeometry(contour, organism, 0);
+        const positions = geometry.getAttribute('position') as THREE.BufferAttribute;
+        for (let i = 0; i < positions.count; i++) positions.setZ(i, positions.getZ(i) * 0.15);
+        geometries.push(geometry);
+        OFFSETS.forEach(({ color, opacity, x: ox, y: oy }) => {
+          const line = new THREE.LineLoop(geometry, new THREE.LineBasicMaterial({ color, transparent: true, opacity, linewidth: 1 }));
+          line.position.set(ox, oy, latitude * radius);
+          body.add(line);
+        });
+      }
+      group.add(body);
+      return { body, geometries, x, y };
+    }) : [];
     const isEffects = slug === 'tools/effects';
     const spaceDots = slug === 'space-drone' ? makeSpaceDots(0.38) : [];
     const effectDots = isEffects ? makeEffectsDots() : [];
@@ -325,7 +362,7 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
           return cloud;
         })
       : [];
-    const lines = slug === 'space-drone' || slug === 'deck' || slug === 'orb' || isEffects
+    const lines = slug === 'space-drone' || slug === 'deck' || slug === 'orb' || isEffects || isVox
       ? []
       : OFFSETS.map(({ color, opacity, x, y }) => {
           const line = new THREE.Line(
@@ -351,6 +388,11 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
       const height = parent?.clientHeight || 240;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
+      if (isVox && featured) {
+        // Keep the hero copy clear while retaining the same camera and line scale.
+        const visibleWidth = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+        group.position.x = width > 600 ? visibleWidth * 0.16 : 0;
+      }
       camera.updateProjectionMatrix();
     };
 
@@ -358,7 +400,14 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
       frame += 0.016;
       hoverValue += (hoverRef.current - hoverValue) * 0.08;
       morph = clamp(morph + 0.006 + hoverValue * 0.018, 0, 1);
-      if (slug === 'deck') {
+      if (isVox) {
+        voxGroups.forEach(({ body, x, y }, index) => {
+          body.position.x = x + Math.sin(frame * 0.75 + index) * 0.012;
+          body.position.y = y + Math.cos(frame * 0.68 + index) * 0.012;
+          body.rotation.x = Math.sin(frame * 0.52 + index) * (0.12 + hoverValue * 0.08);
+          body.rotation.y = Math.cos(frame * 0.47 + index) * (0.16 + hoverValue * 0.1);
+        });
+      } else if (slug === 'deck') {
         reelGroups.forEach(({ reel, lines: reelLines, spin }, reelIndex) => {
           const reelPoints = makeReelPoints(0, frame * spin * 3.4 + reelIndex * 1.4);
           reelLines.forEach((line, index) => {
@@ -427,7 +476,7 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
       }
       group.rotation.x = Math.sin(frame * 0.7) * 0.16 + hoverValue * 0.08;
       group.rotation.y = Math.sin(frame * 0.55) * 0.22 + hoverValue * 0.22;
-      group.rotation.z += slug === 'space-drone' || slug === 'deck' || slug === 'orb' ? 0.0008 : 0.002 + hoverValue * 0.004;
+      group.rotation.z += slug === 'space-drone' || slug === 'deck' || slug === 'orb' || isVox ? 0.0008 : 0.002 + hoverValue * 0.004;
       renderer.render(scene, camera);
       if (slug !== 'space-drone' && slug !== 'deck' && slug !== 'orb' && morph >= 1) {
         current = next;
@@ -435,17 +484,25 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
         next = targets[targetIndex];
         morph = 0;
       }
-      raf = window.requestAnimationFrame(draw);
+      if (!(isVox && reducedMotion)) raf = window.requestAnimationFrame(draw);
     };
 
     resize();
     setReady(true);
     draw();
-    window.addEventListener('resize', resize);
+    const handleResize = () => { resize(); if (isVox && reducedMotion) renderer.render(scene, camera); };
+    const observer = new ResizeObserver(handleResize);
+    if (canvas.parentElement) observer.observe(canvas.parentElement);
+    window.addEventListener('resize', handleResize);
 
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', handleResize);
+      observer.disconnect();
+      voxGroups.forEach(({ body, geometries }) => {
+        geometries.forEach(geometry => geometry.dispose());
+        body.children.forEach(line => ((line as THREE.Line).material as THREE.Material).dispose());
+      });
       lines.forEach(line => {
         line.geometry.dispose();
         (line.material as THREE.Material).dispose();
@@ -475,7 +532,7 @@ export function ProductLineSculpture({ slug, active, hovered = false }: ProductL
       renderer.dispose();
       setReady(false);
     };
-  }, [active, nearViewport, pageVisible, slug, targets]);
+  }, [active, nearViewport, pageVisible, slug, targets, featured, reducedMotion]);
 
   return (
     <canvas
