@@ -82,7 +82,7 @@ export function createSculpture(canvas,index,color) {
     const rx=.48+t*(.13+index*.009)*(index%2?-1:1)+phase*.3;
     const ry=.35+t*(.22+index*.013)+phase;
     const rz=-.25+Math.sin(t*.19+phase)*.22;
-    g.strokeStyle=color;g.lineWidth=hover?1.25:1;
+    g.strokeStyle=document.documentElement.dataset.theme==='studio'?'#4b4b4b':color;g.lineWidth=hover?1.25:1;
     for(const layer of layers) {
       const spread=reducedMotion?1:1+energy*layer.layer*.055;
       const points=layer.vertices.map(v=>projectPoint(v.map(x=>x*layer.scale*spread),rx,ry+(layer.layer?Math.sin(t*.4+phase)*.12*layer.layer:0),rz));

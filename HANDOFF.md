@@ -11,6 +11,56 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Subtle square grid and cleaner header
+
+- User approved reversed light-theme voice labels: charcoal #4b4b4b with #efefef text, no border/shadow, positioned below expanded geometry. User then chose a fine square grid in both themes and removal of redundant top horizontal divider.
+- Added CSS-only 32px square canvas grid: light theme graphite at ~4.7% opacity, dark theme pale gray at ~4%. Removed header border-bottom in both themes. Existing audio, motion and geometry logic unchanged. Local layout-22 preview rebuilt, screenshots checked in both themes, computed grid 32px/32px and header border 0px. Build/diff checks pass. Deliverable tab 51 left in light mode; still unpublished.
+
+---
+
+## 2026-12-17 — Codex — Centered header and responsive full-width rack
+
+- User chose full viewport width up to a centered maximum and an expanded effect filling remaining rack width. Implemented 1920 CSS px cap, centered logo, removed subtitle and footer/credits UI, replaced named theme buttons with one sun/moon switch in header (still design=1 only). Sample licenses/source attribution files preserved.
+- Preview: http://127.0.0.1:4174/hella-vox-app/index.html?v=layout-22&design=1&theme=studio . Production remains cf41559; unpublished local comparison. Expanded module has no desktop max width; graph and dial sizing adapt across available space. Mobile rack scroll stays internal.
+- Verified desktop 1280px rack ends exactly at final tab, 2560px viewport centers a 1920px shell, logo centered at both widths. Fixed intrinsic grid minimum causing phone overflow; final 390px client and scroll widths both 390. Light/mobile and desktop screenshots inspected, viewport reset, deliverable tab 50 opened. Build and diff check pass; earlier full 63 tests and TypeScript check passed. No audio/physics engine changes.
+
+---
+
+## 2026-12-17 — Codex — Clean surface controls and personal light/dark comparison
+
+- Latest user feedback: remove mixed button heights, white outlines/drop shadows, effects/motion rack header/container and explanatory microcopy. Play/Pause icons only; round recording control with red active dot; better simple sound selection; master volume as a knob. User then said the latest cleaner UX/UI is much better. Preserve that base; do not return to the beveled/shadow-heavy interface.
+- Replaced native long sound selector with compact sound-name button and anchored two-column sound picker. Left/Right still cycles sounds globally except range/text inputs; menu supports click/Enter, Escape and outside dismissal. Ten sounds, current selection and index synchronized. Record is a 44px circle with red breathing dot while recording (static with reduced motion), Play/Pause icon-only with accessible labels. Master Volume is a 44px dial. Regular control buttons share 44px height; vertical rack tabs remain module-sized navigation. Shuffle moved to header. Removed visible instructional rack text, colored outlines and button shadows.
+- User requested a personal alternative theme from attached monochrome reference, then explicitly no drop shadows or outlines for white version. Current local preview: http://127.0.0.1:4174/hella-vox-app/index.html?v=studio-21&design=1&theme=studio . Theme switch bottom right offers Dark/Light, shown ONLY when design=1. Theme query/localStorage preference does not affect ordinary non-preview URLs. This is a design comparison control, not authenticated access. Production remains cf41559; UI work is still local/unpublished.
+- Reference PNG sampled with standard-library decoder at /tmp/vox-palette.py: dominant outer #dbdbdb, main #efefef, controls #e9e9e9, dark keys/details #4b4b4b. Light theme uses those values, subtle monochrome grain, dark line geometry, monochrome controls. Recording dot remains red only while recording as previously requested. Latest override removes all light-theme shadows and panel/button borders; functional graph lines and dial indicators retained.
+- Theme switch changes styles/ink only, without reinitializing audio or restoring presets. Verified Dark Choir + 27% master volume persisted when switching Light→Dark; verified CALM Dream/32%, three selected paused voices, effects and motion persisted through Dark→Light. Light visual QA reported zero computed button borders and zero shadows across stage/rack/buttons. Sound picker selection, WAV recording completion, round recording radius and red active dot rgb(227,78,85) verified; no console errors.
+- All 63 VOX tests/type check/build/diff check passed after theme implementation; subsequent white-only CSS cleanup rebuilt successfully. IAB deliverable tab 49 shows personal theme preview; viewport reset at finish. Main changed files: public HTML, instrument.js, sculptures.js (theme-aware stroke ink only), wrapper version, handoff/docs. Geometry, motion and sound engines unchanged. CSS is a working design comparison and should be consolidated around final chosen theme before publishing.
+
+---
+
+## 2026-12-17 — Codex — Aligned expandable rack preview, no purple
+
+- User rated dimensional preview ~50% better, requested exact toolbar alignment, sound switching with arrow keys, removal of visible frame lines around shapes, and a rack closer to plugin reference screenshots. Explicitly confirmed compact vertical tabs with one expanded module and Left/Right everywhere except native inputs/dials. Then explicitly said no purple.
+- Current UNPUBLISHED preview is http://127.0.0.1:4174/hella-vox-app/index.html?v=rack-19 (also /vox). IAB deliverable tab 48 showed final preview. Production remains cf41559 (CALM + recording); this design has not been committed or pushed. Current working files retain all changes.
+- Toolbar now uses one measured 44px height and identical Y baseline for Play/Mute, previous/next arrows, sound selector, Calm, Record, Volume. Removed label rows that created mismatched baselines. Recording download uses a compact download link to keep the row stable. Mobile volume corrected to one inline flex row, also 44px; root clientWidth/scrollWidth both 390 in QA.
+- Replaced four-card effects view with extensible horizontal rack: Stutter, Drift, Reverb, Echo, Delay, Ambience. One expanded module shows real parameter dial/power plus an aria-hidden illustrative effect diagram; others are compact vertical tabs with enabled LEDs. Rack scrolls horizontally on phones and reveals the selected module without page overflow. Future module markup can use the same data-module/tab/body pattern. Existing DSP parameters/engines unchanged.
+- Root cause of shape frames was generic button box-shadow leaking onto .blob hit targets. Scoped generic button styles with :where(:not(.blob)) and explicit transparent/shadow-free blob reset. Browser computed all seven backgrounds rgba(0,0,0,0), boxShadow none. Geometry and physics modules untouched.
+- Removed purple controls and changed Nova's old lavender line color to slate blue #8fa9cf. Accent set is teal, blue, amber and coral. Calm button now blue-gray. CSS consolidated with existing local PostCSS utility (not a new dependency), removing unused rules/overrides, ~31.1KB→25.3KB before final alignment fixes.
+- Sound selector Left/Right now cycles characters while focused; dedicated previous/next buttons do the same. Range/input/textarea/contenteditable fields retain native arrow adjustments; modifiers/dialogs ignored. Verified Robot→Dream on selector ArrowRight, Reverb 48→49 without changing sound, Stutter tempo 120→121, and sound switching from a focused Calm button. Rack selection leaves exactly one active module.
+- All 63 VOX tests, type check/build/diff check passed. Local desktop/mobile no console errors. Final screenshot shown inline and preview opened for review, then viewport override reset. UI still pending aesthetic acceptance; do not deploy this unreviewed design automatically.
+
+---
+
+## 2026-12-17 — Codex — Dimensional interface preview, unpublished
+
+- CALM + WAV recording commit cf41559 was deployed and verified live: HTML, instrument bundle and recording-worklet byte matched; production CALM/record/stop produced a WAV link with no errors.
+- User requested a UI redesign preserving geometry/interaction, supplied plugin screenshots, then rejected the first warm/flat dock as ugly. Latest direction explicitly matches examples' cool charcoal/blue-gray colors, dimensional panels, inset displays and colored rotary controls. Do not return to the rejected warm flat theme.
+- Current working changes are an UNPUBLISHED local preview at http://127.0.0.1:4174/hella-vox-app/index.html?v=dimensional-18 (also /vox). IAB deliverable tab 47 shows this preview. Production still cf41559; no UI redesign commit/push made. User asked to see a version first. Keep developing from current files if they approve/refine.
+- New UI: smaller HELLA.VOX header, canvas-first layout, Play/Mute/Unmute action labels with existing mute/Space behavior, main sound/Calm/Record/volume controls, Effects and Motion & rhythm disclosures, independent effect power switches and colored mix dials. Effects open initially for visual review. Audio recovery moved into Help; waveform is an output meter. New UI CSS replaces old production stylesheet; dimensional pass currently uses an override section for review, to consolidate after direction is accepted. Plan/research in docs/VOX-INTERFACE-PLAN.md describes earlier direction and may need rewriting around final accepted design.
+- Effect dial overlays retain native range semantics for keyboard/screen readers and add vertical/horizontal pointer drag, Shift precision, double-click default. Verified Reverb pointer drag 48→68 and ArrowRight 68→69 with ring/readout following. Muted all seven selected shapes for review; rotation/Drift/physics retained. No engine/geometry/physics module edits in this interface pass. Dimensional preview uses reference colors rather than prior warm-only plan.
+- Type check/build and all 63 VOX tests passed after dimensional changes; no console errors in local preview. Screenshot shown inline and preview opened visibly for user. Previous mobile layout passed before dimensional styling; dimensional mobile needs final review if direction accepted. Keep 44px touch targets in final pass (prototype effect power switches currently smaller), consolidate CSS and recheck contrast before publishing.
+
+---
+
 ## 2026-12-17 — Codex — CALM and downloadable WAV performances
 
 - User clarified favorites should be recorded audio, saved to Downloads with structured unique names, rather than editable scene snapshots. Implemented CALM + RECORD/STOP, elapsed timer and latest DOWNLOAD WAV link in the existing voice module. No scene library/import UI or recording storage account added.

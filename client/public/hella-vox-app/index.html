@@ -6,238 +6,395 @@
 <meta name="theme-color" content="#0d0e0e">
 <title>HELLA.VOX — Geometric Choir | hella.rich</title>
 <style>
-:root{
-  color-scheme:dark; --bg:#0d0e0e; --panel:#111313; --grid:#292d2a; --line:#30332f; --text:#eae8df; --muted:#a3a69c; --dim:#666c64; --accent:#efcf7b;
-  --pad:clamp(12px,2.5vw,42px); --unit:clamp(8px,1vw,16px); --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; --sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+button:where(:not(.blob)):where(:not(.blob)),input,select,a { font:inherit; }
+button:where(:not(.blob)):where(:not(.blob)),a,input,select { -webkit-tap-highlight-color:transparent; }
+button:where(:not(.blob)):where(:not(.blob)),a,select,input { touch-action:manipulation; }
+button:where(:not(.blob)):where(:not(.blob)):disabled { opacity:.45; cursor:not-allowed; }
+button:where(:not(.blob)):where(:not(.blob)):focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+a { color:inherit; text-decoration:none; }
+a:hover { text-decoration:underline; }
+button:where(:not(.blob)):where(:not(.blob)) svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.brand .mark { font-size:17px; }
+.instrument { display:flex; min-height:0; }
+#dust { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.4; }
+.status { display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.status strong { font-weight:600; color:var(--text); }
+.led { height:7px; width:7px; border-radius:50%; background:#818b7a; }
+.stage-grid { position:absolute; left:62px; right:30px; top:58px; bottom:68px; border:1px solid #303b50; pointer-events:none; }
+.gridlines { position:absolute; inset:0; background-image:linear-gradient(to right,#d0d5dc0a 1px,transparent 1px),linear-gradient(to bottom,#d0d5dc0a 1px,transparent 1px); background-size:32px 32px; }
+.pitch-labels { position:absolute; left:-10px; top:0; bottom:0; transform:translateX(-100%); display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; font:11px var(--mono); color:var(--muted); }
+.vowel-labels { position:absolute; left:0; right:0; bottom:-26px; display:flex; justify-content:space-between; font:12px var(--mono); color:var(--muted); }
+.axis-y { position:absolute; top:50%; left:9px; writing-mode:vertical-rl; transform:rotate(180deg); font-size:11px; color:var(--muted); }
+.stage-foot { position:absolute; bottom:11px; left:22px; right:22px; display:flex; justify-content:space-between; align-items:center; gap:14px; color:var(--muted); font-size:11px; }
+.canvas-keys { display:flex; align-items:center; gap:12px; }
+#scope { display:block; width:100%; height:100%; }
+.blob-field { position:absolute; inset:0; pointer-events:auto; touch-action:none; }
+.blob { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; border:0!important; outline:none; border-radius:0; background:transparent!important; transform:translate(-50%,-50%); width:var(--size); height:var(--size); padding:0; touch-action:none; cursor:grab; z-index:2; min-height:0; }
+.blob.dragging { cursor:grabbing; z-index:5; }
+.blob:focus-visible { outline:2px solid var(--accent); outline-offset:6px; border-radius:50%; }
+.sculpture { display:block; width:100%; height:100%; pointer-events:none; transition:transform .55s cubic-bezier(.22,1,.36,1); }
+.blob.singing .sculpture { transform:scale(1.32); }
+.voice-tag .dot { width:6px; height:6px; border-radius:50%; background:var(--skin); opacity:.65; }
+.blob.singing .dot { opacity:1; }
+.dialog::backdrop { background:#000b; }
+.dialog h2 { font-size:26px; letter-spacing:-.035em; margin:0; }
+.dialog p { font-size:14px; line-height:1.65; color:var(--muted); }
+.dialog header { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:14px; }
+.dialog a { text-decoration:underline; color:var(--accent); }
+.dialog-footer { border-top:1px solid var(--line); padding-top:15px; margin-top:18px; display:flex; align-items:center; gap:12px; }
+html,body { margin:0; min-height:100%; color:var(--text); font:14px/1.4 var(--sans); background:radial-gradient(ellipse at 50% -20%,#20283a 0,#0c1019 48%,#070a10 100%); }
+.shell { width:min(100%,1800px); min-height:100dvh; height:auto; margin:auto; display:grid; max-width:1720px; padding:20px 24px 12px; gap:16px; grid-template-rows:auto minmax(350px,1fr) auto auto; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:52px; padding:10px 14px 14px; border-bottom:0; }
+.identity { display:flex; align-items:center; gap:22px; }
+h1 { line-height:1; font-weight:800; margin:0; font-size:32px; letter-spacing:-.07em; color:#eef1f6; text-shadow:0 2px 2px #0008; }
+.subtitle { margin:4px 0 0; font-size:11px; letter-spacing:.06em; color:#919cb1; }
+.brand { padding:12px 0; color:#95a0b3; font-size:11px; }
+.ghost { background:linear-gradient(#202735,#161d29); color:#b9c4d6; border-color:#3c475b; font-size:12px; }
+.stage { width:100%; position:relative; isolation:isolate; overflow:hidden; touch-action:none; user-select:none; border:1px solid #30394b; border-radius:10px; background:#0c111b; box-shadow:inset 0 2px 16px #0008,0 1px 0 #ffffff0a; }
+.stage:before { content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(ellipse at 50% 45%,#1d2a4640,transparent 70%); }
+.stage-head { position:absolute; top:17px; left:22px; right:22px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; pointer-events:none; font:11px var(--mono); letter-spacing:.035em; color:#a4b0c4; }
+.status.singing .led { background:#69d8c3; box-shadow:0 0 10px #69d8c344; }
+.stage-foot,.pitch-labels,.vowel-labels,.axis-y { color:#8c9bb4; }
+.voice-tag { position:absolute; top:calc(100% - 8px); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:5px; border:1px solid #4d5970; color:#c3ccdc; background:#151b27f0; white-space:nowrap; font:10px/1 var(--mono); padding:5px 6px; pointer-events:none; box-shadow:inset 0 1px 0 #ffffff0c,0 2px 5px #0005; border-radius:3px; }
+.blob.singing .voice-tag { border-color:var(--skin); color:#edf3ff; background:#1a2232eb; }
+.transport:hover:not(:disabled) { background:linear-gradient(#d5aa55,#a97d32); border-color:#f0ca83; }
+.transport[data-muted="true"] { background:linear-gradient(#30394a,#202939); border-color:#687c9b; color:#b9cbe4; }
+.meter { display:flex; align-items:center; gap:8px; flex:none; background:#0b111d; border:1px solid #28364c; border-radius:4px; padding:1px 6px; width:160px; box-shadow:inset 0 1px 5px #0009; }
+.meter output { font:10px var(--mono); min-width:42px; text-align:right; font-size:10px; color:#8fa6c5; }
+.scope { flex:1; min-width:0; height:22px; }
+input[type=range] { width:100%; min-width:0; appearance:none; height:44px; margin:0; cursor:pointer; background-size:100% 4px!important; background-repeat:no-repeat!important; background-position:center!important; border-radius:3px; accent-color:var(--accent); background:#526079; filter:drop-shadow(0 1px 0 #ffffff09); }
+input[type=range]::-webkit-slider-thumb { appearance:none; border-radius:50%; width:17px; height:17px; background:linear-gradient(135deg,#b8c6da,#687f9d); border:1px solid #bacde4; box-shadow:0 2px 5px #0009,inset 0 1px 1px #fff7; }
+input[type=range]::-moz-range-thumb { border-radius:50%; width:15px; height:15px; background:#95aac7; border:1px solid #c2d3e8; }
+.shuffle svg { width:15px; height:15px; }
+.switch { display:flex; align-items:center; justify-content:center; border-color:#58657b; min-width:62px; min-height:32px; padding:5px 8px; font-size:11px; background:#171f2d; border:1px solid #4a5971; color:#a1b0c7; box-shadow:inset 0 1px 3px #0007; gap:6px; border-radius:4px; }
+.switch:before { border-radius:50%; content:"⏻"; width:auto; height:auto; background:none!important; font-size:14px; line-height:1; color:#75859f; box-shadow:none; }
+.switch[aria-pressed="true"]:before { background:#85e9dc; color:var(--knob-color); }
+.dial-pointer { position:absolute; inset:9px; border-radius:50%; transform:rotate(calc(-135deg + var(--value)*270deg)); z-index:1; }
+.dial-pointer:before { content:""; position:absolute; height:16px; width:2px; border-radius:2px; left:calc(50% - 1px); top:1px; background:#d4deec; box-shadow:0 0 2px #fff5; }
+.dial-input { position:absolute; inset:0; z-index:3; width:100%!important; height:100%!important; opacity:0; cursor:ns-resize; touch-action:none; }
+.random-row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; font-size:12px; color:#b9c6d9; }
+.random-row .switch { min-width:76px; min-height:36px; }
+.footer { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#7d8ea8; font-size:10px; }
+.footer button { background:transparent; border:0; min-height:44px; font-size:11px; padding:4px 0; color:#9baac1; }
+.dialog { padding:24px; max-width:min(92vw,520px); width:100%; border:1px solid var(--control-line); border-radius:12px; color:var(--text); background:linear-gradient(#252e3e,#182130); border-color:#536782; box-shadow:inset 0 1px 0 #ffffff18,0 20px 90px #000c; }
+.toast { position:absolute; inset:auto auto 44px 50%; transform:translateX(-50%); padding:10px 16px; font-size:13px; z-index:10; max-width:min(440px,90%); text-align:center; border-radius:8px; background:#2b3b52; border:1px solid #718db4; color:#dce9fc; box-shadow:inset 0 1px 0 #ffffff10,0 5px 25px #0007; }
+@media (max-width:355px) {
+   { grid-template-columns:1fr; min-height:0; }
 }
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--mono);overscroll-behavior:none;}
-body{min-height:100svh;}
-button,input,a{font:inherit}
-button,a{ -webkit-tap-highlight-color:transparent; }
-button{border:1px solid var(--line);border-radius:3px;background:#181b19;color:var(--text);cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:not(:disabled):hover{border-color:#777d71;background:#202420}
-a{color:inherit;text-decoration:none}
-a:hover{text-decoration:underline;text-underline-offset:4px}
-.shell{height:100dvh;min-height:440px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,1.3vh,16px);padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));max-width:2400px;margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:clamp(9px,1.3vh,18px)}
-.brand{font-size:clamp(10px,1vw,13px);letter-spacing:.12em;white-space:nowrap;display:flex;gap:10px;align-items:center}
-.brand .mark{font-size:14px;color:var(--accent)}
-.top-actions{display:flex;gap:8px;align-items:center}
-.ghost{font-size:clamp(10px,.95vw,12px);padding:8px 12px;min-height:36px;letter-spacing:.05em;background:transparent}
-.instrument{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.25vh,14px)}
-.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.heading{display:flex;align-items:baseline;gap:clamp(8px,1.7vw,26px);flex-wrap:wrap}
-h1{margin:0;font-family:var(--sans);font-size:clamp(36px,6.5vw,94px);letter-spacing:-.075em;line-height:.86;font-weight:800}
-.subtitle{margin:0;font-size:clamp(11px,1.1vw,14px);color:var(--muted);letter-spacing:-.025em}
-.status{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:clamp(10px,.95vw,12px);color:var(--muted)}
-.led{width:8px;height:8px;border:1px solid #8e9384;border-radius:50%;display:inline-block;background:#3b423b}
-.status.singing .led{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px #efcf7b9a}
-.status strong{color:var(--text);font-weight:500}
-.stage{min-height:0;min-width:0;position:relative;border:1px solid #353932;border-radius:5px;overflow:hidden;background:#101311;isolation:isolate;touch-action:none;user-select:none}
-.stage:before{position:absolute;inset:0;content:"";pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#252b2352,transparent 68%);z-index:-1}
-#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.45}
-.stage-head{position:absolute;top:clamp(10px,2vh,24px);left:clamp(12px,2vw,28px);right:clamp(12px,2vw,28px);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:clamp(10px,.9vw,12px);letter-spacing:.07em;color:#a0a59a;pointer-events:none}
-.stage-head span:last-child{color:#787f73}
-.stage-grid{position:absolute;left:clamp(46px,6vw,95px);right:clamp(18px,4vw,65px);top:clamp(43px,8%,58px);bottom:clamp(43px,9%,65px);border:1px solid #41473d;pointer-events:none}
-.gridlines{position:absolute;inset:0;background-image:linear-gradient(to right,transparent calc(100% - 1px),#3b4237 0),linear-gradient(to bottom,transparent calc(100% - 1px),#3b4237 0);background-size:calc(100% / 3) 100%,100% 25%}
-.gridlines:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#67705d 0.7px,transparent .8px);background-size:clamp(12px,1.5vw,22px) clamp(12px,1.5vw,22px);opacity:.25}
-.pitch-labels{position:absolute;left:0;top:0;bottom:0;transform:translateX(calc(-100% - 9px));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:#8e9688;font-size:clamp(9px,.8vw,11px);letter-spacing:.025em}
-.vowel-labels{position:absolute;left:0;right:0;bottom:-25px;display:flex;justify-content:space-between;color:#aaa99b;font-size:clamp(10px,.95vw,13px);letter-spacing:.08em}
-.vowel-labels span:first-child,.vowel-labels span:last-child{position:relative}
-.vowel-labels span:first-child{left:-4px}.vowel-labels span:last-child{right:-4px}
-.axis-y{position:absolute;left:clamp(7px,1.5vw,22px);top:50%;writing-mode:vertical-rl;rotate:180deg;color:#9ca396;letter-spacing:.13em;font-size:9px;pointer-events:none;transform:translateY(50%)}
-.stage-foot{position:absolute;bottom:clamp(8px,1.2vh,16px);left:clamp(10px,2vw,26px);right:clamp(10px,2vw,26px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#70786a;font-size:clamp(9px,.85vw,11px)}
-.blob-field{position:absolute;inset:0;pointer-events:auto;touch-action:none}
-.blob{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0!important;outline:none;border-radius:0;background:transparent!important;transform:translate(-50%,-50%);width:var(--size);height:var(--size);padding:0;touch-action:none;cursor:grab;z-index:2;color:var(--text)}
-.blob.dragging{cursor:grabbing;z-index:5}
-.blob:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:50%}
-.sculpture{display:block;width:100%;height:100%;pointer-events:none;transition:transform .55s cubic-bezier(.22,1,.36,1)}
-.blob.singing .sculpture{transform:scale(1.32)}
-@media(prefers-reduced-motion:reduce){.sculpture{transition:none}}
-.voice-tag{position:absolute;top:calc(100% - 10px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;border:1px solid #343a32;color:#b5b9a9;background:#131713e8;border-radius:2px;white-space:nowrap;font-size:clamp(9px,.82vw,11px);line-height:1;padding:5px 6px;letter-spacing:.02em;pointer-events:none}
-.voice-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--skin);opacity:.6}
-.blob.singing .voice-tag{border-color:var(--skin);color:#f3f1e7}.blob.singing .dot{opacity:1}
-.hints{display:flex;gap:clamp(8px,2vw,25px);justify-content:space-between;align-items:center;color:#a1a89a;font-size:clamp(10px,1.02vw,13px)}
-.hints strong{font-weight:500;color:#e1e4d7}
-.hints .keys{color:#8f9788;white-space:nowrap}
-.console{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(95px,.8fr) minmax(145px,1.2fr) minmax(210px,1.6fr) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
-.module{min-width:0;padding:clamp(9px,1.15vw,17px) clamp(10px,1.5vw,22px);display:flex;flex-direction:column;justify-content:center;gap:8px;border-right:1px solid var(--line)}
-.effect-row{display:grid;grid-template-columns:76px minmax(28px,1fr) 28px;align-items:center;gap:7px}
-.effect-row button{font-size:9px;padding:6px 3px;white-space:nowrap;color:var(--muted)}
-.effect-row button[aria-pressed="true"]{color:var(--accent);border-color:#8e8058;background:#29291e}
-.effect-row input[type=range]{margin:8px 0}
-.effect-row output{font-size:9px;text-align:right}
-.effects{gap:3px}
-.performance-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9px}
-.performance-row button{padding:5px 7px;font-size:9px}
-#record[aria-pressed="true"]{border-color:#df8273;color:#f5b0a5}
-#recordTime{color:var(--muted);font-variant-numeric:tabular-nums;font-size:9px}
-#recordDownload{font-size:9px;color:var(--accent);text-decoration:underline}
-.voice-label{font-size:clamp(10px,.9vw,12px);display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
-.voice-select{font:inherit;font-size:9px;max-width:100%;background:#1c201b;border:1px solid #4a5044;border-radius:2px;color:var(--accent);padding:3px;cursor:pointer}
-.audio-power{position:absolute;inset:0;width:100%;border:0;background:transparent!important;display:flex;align-items:flex-end;text-align:left;font-size:9px;color:var(--muted);padding:3px 4px}
-.scope .readout{pointer-events:none;position:absolute;right:4px;top:3px;font-size:9px;background:#090d09c9;padding:1px 3px}
-.ambience-row{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:5px;font-size:9px}
-.ambience-row button{white-space:nowrap;font-size:9px}
-.ambience-row input[type=range]{margin:6px 0;flex:1}
-.drift-row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:7px}
-.drift-row button{white-space:nowrap;font-size:10px}
-.drift-row input{margin:6px 0;flex:1}
-.module:nth-child(4){gap:5px}
-.module:nth-child(4)>input{margin:7px 0}
-.rhythm-heading{font-size:10px;letter-spacing:.06em;color:var(--muted)}
-.stutter-label{font-size:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
-.stutter-switch{padding:2px 5px;min-width:32px;font-size:inherit;line-height:1.1;color:var(--accent)}
-.stutter-switch[aria-pressed="false"]{color:var(--muted)}
-.labelrow{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:clamp(10px,.9vw,12px);letter-spacing:.06em}
-.readout{white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums;font-size:clamp(10px,.9vw,12px)}
-.scope{position:relative;border:1px solid #30372e;background:#090d09;height:clamp(28px,4.5vh,47px);overflow:hidden}
-#scope{width:100%;height:100%;display:block}
-input[type=range]{width:100%;min-width:0;appearance:none;background:#353b32;border-radius:0;height:4px;margin:11px 0;cursor:pointer;accent-color:var(--accent)}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--accent);border:1px solid #f5e2a8;border-radius:2px}
-input[type=range]::-moz-range-thumb{width:15px;height:15px;background:var(--accent);border:1px solid #f5e2a8;border-radius:2px}
-.action{padding:clamp(9px,1.2vw,18px);display:flex;align-items:center;justify-content:center}
-.action:not(:last-child){border-right:1px solid var(--line)}
-.action button{height:100%;min-height:52px;min-width:clamp(90px,11vw,156px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font-size:clamp(11px,.95vw,13px);font-weight:600;letter-spacing:.06em;background:#242823}
-.action button span{font-size:16px;color:var(--accent);font-weight:400}
-.action .hush{background:#d3ccae;color:#12150e;border-color:#d3ccae}
-.action .hush[aria-pressed="true"]{background:#c58f79;border-color:#e0ac96}
-.action .hush span{color:#12150e}
-.action .hush:not(:disabled):hover{background:#f0e6c0;border-color:#f0e6c0}
-.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:clamp(9px,.8vw,11px);color:#777f70;letter-spacing:.06em}
-.footer button{color:#aaa99a;min-height:28px;padding:4px 0;background:transparent;border:0}
-.dialog{padding:clamp(20px,4vw,38px);max-width:min(90vw,480px);width:100%;background:#171b15;border:1px solid #656b59;border-radius:5px;color:var(--text);box-shadow:0 20px 90px #000a}
-.dialog::backdrop{background:#000b}
-.dialog h2{font-family:var(--sans);font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:0 0 18px}
-.dialog p{font-size:13px;line-height:1.6;color:var(--muted)}
-.dialog header{display:flex;justify-content:space-between;align-items:start;gap:12px}
-.dialog button{min-height:34px;padding:6px 12px}
-.dialog a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
-.toast{position:absolute;inset:auto auto 42px 50%;transform:translateX(-50%);background:#e3d6ad;color:#151810;padding:7px 12px;font-size:12px;z-index:10;max-width:90%;text-align:center;border-radius:2px}
-.toast[hidden]{display:none}
-@media(min-width:761px) and (max-width:1050px){
-.console{grid-template-columns:repeat(3,1fr)}
-.module:nth-child(3){border-right:0}
-.module:nth-child(4){grid-column:1 / -1;border-top:1px solid var(--line);border-right:0}
-.action{grid-row:3;border-top:1px solid var(--line)}
-.action:nth-child(5){grid-column:span 1}.action:nth-child(6){grid-column:span 2;border-right:0}
-.action button{min-width:0;width:100%;min-height:34px;flex-direction:row}
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.blob,.blob:hover,.blob:active { box-shadow:none!important; filter:none; text-shadow:none; background:transparent!important; border:0!important; }
+.transport,.calm-button,.recording-module button,.phrase-mode { height:44px; min-height:44px; margin:0; box-sizing:border-box; }
+#recordDownload:focus-visible { outline:2px solid var(--accent); }
+.volume-module { display:flex; align-items:center; gap:10px; min-height:44px; grid-column:auto; min-width:0; }
+.volume-icon { width:18px; height:18px; flex:0 0 18px; fill:none; stroke:#a5b4cb; stroke-width:1.5; stroke-linejoin:round; stroke-linecap:round; }
+.volume-module input { height:44px; min-width:40px; flex:1; }
+.volume-module output { font:11px var(--mono); min-width:32px; text-align:right; color:#c4d1e4; }
+.rack-tab:hover:not(:disabled) { color:#d5e1f2; box-shadow:inset 0 0 20px #ffffff06; }
+.rack-tab svg { width:19px; height:19px; stroke:#8293ae; }
+.rack-label { writing-mode:vertical-rl; flex:1; display:flex; align-items:center; justify-content:center; letter-spacing:.035em; }
+.rack-led { width:8px; height:8px; border-radius:50%; background:#465369; border:1px solid #71819a; flex:none; }
+.rack-slot[data-enabled="true"] .rack-led { background:var(--knob-color); border-color:var(--knob-color); box-shadow:0 0 9px color-mix(in srgb,var(--knob-color) 65%,transparent); }
+.rack-slot.active .rack-label { writing-mode:horizontal-tb; flex:none; justify-content:flex-start; }
+.rack-slot.active .rack-led { display:none; }
+.rack-slot.active .rack-tab svg { width:16px; height:16px; stroke:var(--knob-color); }
+.rack-power { position:absolute; top:6px; right:7px; z-index:2; height:30px; min-height:30px; min-width:61px; }
+.module-controls { display:flex; align-items:center; justify-content:center; gap:28px; height:118px; }
+.visual-grid { fill:none; stroke:#28394e; stroke-width:.5; }
+.dial-control { display:flex; flex-direction:column; align-items:center; gap:2px; flex:0 0 88px; }
+.dial { --value:.35; position:relative; isolation:isolate; border-radius:50%; cursor:ns-resize; width:78px; height:78px; }
+.dial-control label { color:#c2ccdd; margin-top:0; font-size:10px; }
+.dial-control output { font:11px var(--mono); color:var(--knob-color); margin-top:1px; font-size:11px; }
+.rack-slot[data-module="stutter"] .dial-control { flex-basis:78px; }
+ { grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:space-between; margin-bottom:12px; position:relative; --knob-color:#e48791; letter-spacing:.025em; content:"≡"; transform:rotate(90deg); margin-right:8px; border-color:#485973; min-width:0; cursor:pointer; height:42px; border:1px solid #4e5d76; border-radius:0; border-left:0; border-right:0; flex:1; width:0; display:flex; align-items:center; gap:14px; background:#121a27; border-top:1px solid #3b475d; border-bottom:1px solid #303c50; font-weight:500; font:10px var(--mono); color:#8da4c0; min-height:34px; padding:6px 10px; margin-left:auto; box-shadow:inset 0 1px 0 #ffffff0c,0 2px 4px #0004; text-align:center; font-size:10px; margin:8px 0 0; line-height:1.3; margin-top:4px; }
+@media (max-width:1100px) {
+  .performance { grid-template-columns:100px minmax(210px,1fr) 68px 178px minmax(130px,.6fr); gap:10px; padding:14px; }
+  .volume-module { grid-column:auto; display:flex; }
+  .rack-rail { padding:12px 14px 16px; }
+  .rack-slot { flex-basis:62px; min-width:62px; }
+  .rack-slot.active { flex-basis:330px; }
+  .module-controls { gap:18px; }
 }
-@media(max-width:760px){
-.shell{--pad:clamp(11px,3.2vw,24px);gap:10px;min-height:960px}
-.intro{align-items:flex-end}
-.heading{flex-direction:column;align-items:flex-start;gap:4px}
-h1{font-size:clamp(38px,10vw,65px)}
-.subtitle{font-size:11px}
-.status{padding-bottom:2px;font-size:10px;gap:6px}
-.stage-grid{left:40px;right:22px;top:44px;bottom:48px}
-.pitch-labels{font-size:9px;transform:translateX(calc(-100% - 6px))}
-.axis-y{left:3px;font-size:8px}
-.stage-head{top:13px}
-.stage-foot{bottom:9px}
-.hints{font-size:10px;gap:8px;line-height:1.35}
-.hints .keys{display:none}
-.console{grid-template-columns:1.1fr .8fr}
-.effects{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
-.effect-row{grid-template-columns:minmax(20px,1fr) 28px;gap:3px 5px}
-.effect-row button{grid-column:1 / -1;padding:6px 3px}
-.effect-row input[type=range]{margin:10px 0}
-.module{padding:10px;gap:7px}
-.module:nth-child(3){border-right:0}
-.action{grid-row:4;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
-.module:nth-child(4){grid-column:1 / -1;border-top:1px solid var(--line);border-right:0}
-.action:nth-child(5){grid-column:span 1}
-.action:nth-child(6){grid-column:span 1;border-right:0}
-.action button{min-height:40px;min-width:0;width:100%;flex-direction:row;gap:8px}
-.action button span{font-size:15px}
-.voice-tag{top:calc(100% - 10px);font-size:9px;padding:4px}
-.top-actions{gap:5px}
-.ghost{padding:7px 9px;min-height:35px}
+@media (max-width:850px) {
+  .performance { grid-template-columns:100px minmax(210px,1fr) 68px; gap:10px 14px; }
+  .recording-module { grid-column:1 / 3; max-width:260px; }
+  .volume-module { grid-column:3; min-width:0; }
+  .volume-module .volume-icon { display:none; }
+  .volume-module output { font-size:10px; min-width:25px; }
+  .volume-module input { min-width:15px; }
+  .rack-rail { gap:8px; }
+  .rack-slot.active { flex-basis:310px; }
 }
-@media(max-height:580px) and (min-width:761px){
-.shell{--pad:12px;gap:7px;min-height:380px}
-.top{padding-bottom:6px}
-h1{font-size:42px}
-.instrument{gap:6px}
-.console .module{padding:7px 12px;gap:4px;}
-.console .action{padding:6px;}
-.action button{min-height:40px}
-.scope{height:26px}
-.stage-grid{top:31px;bottom:38px}
-.stage-head{top:8px}
-.stage-foot{bottom:6px}
-.vowel-labels{bottom:-19px}
-.footer{font-size:9px}
+#hush, #calm, #record, #voiceProfile, #volume, #articulation, #previousSound, #nextSound { height:44px; min-height:44px; max-height:44px; }
+@media (pointer:coarse) {
+  .rack-power { min-height:44px; height:44px; top:0; }
 }
-@media(max-width:760px) and (max-height:680px){
-.shell{--pad:10px;gap:6px}
-.top{padding-bottom:6px}
-h1{font-size:37px}
-.subtitle{font-size:10px}
-.instrument{gap:6px}
-.stage-grid{top:37px;bottom:40px}
-.stage-head{top:9px}
-.stage-foot{bottom:7px}
-.vowel-labels{bottom:-19px}
-.module{padding:7px;gap:3px}
-.action{padding:5px}
-.action button{min-height:34px}
-.scope{height:25px}
-.footer button{min-height:24px}
+@media (max-width:700px) {
+  .subtitle { display:none; }
+  .top-actions { gap:5px; }
+  .fullscreen-word { display:none; }
+  .stage { min-height:430px; }
+  .stage-grid { left:43px; right:21px; top:54px; bottom:67px; }
+  .axis-y { left:5px; font-size:10px; }
+  .pitch-labels { font-size:10px; left:-6px; }
+  .vowel-labels { font-size:11px; }
+  .stage-foot { left:14px; right:14px; bottom:10px; }
+  .canvas-keys { display:none; }
+  .transport { min-height:52px; font-size:15px; }
+  .transport kbd { display:none; }
+  .calm-button { min-height:52px; }
+  .footer { font-size:10px; }
+  .footer button { font-size:11px; min-height:44px; }
+  .dialog { padding:20px; }
+  .dialog-footer { flex-wrap:wrap; }
+  .shell { height:auto; min-height:100dvh; padding:12px; gap:12px; grid-template-rows:auto minmax(430px,1fr) auto auto; }
+  .top { min-height:46px; gap:10px; padding:0 0 7px; }
+  .identity { gap:8px; }
+  .brand { padding:10px 4px; font-size:0; }
+  .brand .mark { font-size:17px; }
+  h1 { font-size:27px; }
+  .top-actions button { padding:9px 11px; font-size:12px; min-height:40px; }
+  .dial { height:78px; width:78px; }
+  .dial-face { inset:8px; }
+  .shuffle { grid-column:1 / -1; margin:0; justify-content:center; min-height:40px; }
+  .stage-head { left:14px; right:14px; top:14px; font-size:10px; }
+  .voice-tag { padding:4px 5px; gap:4px; font-size:10px; }
+  .meter { margin-left:auto; width:130px; }
+  .performance { grid-template-columns:1fr 1fr; padding:14px; gap:11px; }
+  .sound-module { grid-column:1 / -1; grid-row:1; }
+  .transport,.calm-button { height:44px; min-height:44px; grid-row:2; }
+  .recording-module { grid-column:1; grid-row:3; max-width:none; gap:6px; }
+  .recording-module button { padding:8px 10px; min-height:44px; min-width:74px; }
+  .recording-module output { flex-basis:29px; font-size:9px; }
+  .volume-module { display:block; grid-column:2; grid-row:3; gap:7px; }
+  .volume-module .volume-icon { display:block; width:15px; flex-basis:15px; }
+  .volume-module input { min-width:25px; }
+  .volume-module output { min-width:29px; }
+  #motionSummary { display:none; }
+  .rack-rail { padding:12px; min-height:242px; gap:8px; }
+  .rack-slot { flex-basis:52px; min-width:52px; }
+  .rack-slot.active { flex:0 0 282px; max-width:282px; }
+  .rack-label { font-size:12px; }
+  .rack-body { padding:53px 12px 10px; }
+  .rack-power { min-height:36px; top:3px; }
+  .module-controls { gap:14px; }
+  .module-visual { width:140px; min-width:0; }
+  .dial-control { flex-basis:78px; }
+  .switch { min-width:50px; font-size:10px; padding:4px 5px; min-height:36px; }
+  .phrase-mode { min-width:70px; padding:5px; font-size:10px; }
+  .rack-tab { min-height:44px; }
+  .rack-slot.active .rack-tab { min-height:42px; }
+  .performance .volume-module { display:flex; flex-wrap:nowrap; align-items:center; height:44px; min-height:44px; grid-column:2; grid-row:3; }
+  .performance .volume-module input { min-width:20px; width:0; flex:1 1 auto; }
+  .performance .volume-module output { display:block; flex:0 0 29px; width:29px; text-align:right; }
+  .performance .recording-module { height:44px; align-items:center; }
+   { position:absolute; right:9px; top:18px; margin-bottom:8px; margin:0 -9px 10px; flex-wrap:wrap; display:none; margin-left:auto; grid-template-columns:1fr; padding-bottom:14px; text-align:left; min-height:0; touch-action:manipulation; padding:7px 14px; gap:8px; font-size:10px; flex-basis:44px; min-width:44px; width:44px; }
 }
-@media(max-height:449px) and (min-width:540px){
-.shell{min-height:320px;--pad:8px;gap:5px}
-.top{padding-bottom:4px}.ghost{min-height:29px;padding:5px 8px}
-.instrument{gap:4px}.heading{flex-direction:row;align-items:baseline;gap:10px}
-h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
-.stage-grid{top:30px;bottom:34px}.stage-head{top:7px}.stage-foot{bottom:4px}.vowel-labels{bottom:-17px}
-.console{grid-template-columns:1.1fr 1fr 1fr 1.6fr auto auto}
-.module{padding:5px 9px;gap:3px}.scope{height:22px}
-.console .module:nth-child(4){grid-column:auto;border-top:0;border-right:1px solid var(--line)}
-.action:nth-child(5),.action:nth-child(6){grid-row:auto;grid-column:auto;border-top:0;padding:5px}
-.action button{min-height:34px;min-width:78px;flex-direction:row;gap:4px;font-size:10px}
-.footer button{min-height:18px;padding:0}
+:root { color-scheme:dark; --bg:#090c12; --panel:#1c222d; --raised:#272e3b; --line:#303846; --control-line:#596476; --accent:#d8ac58; --mono:ui-monospace,"SFMono-Regular",Consolas,monospace; --sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; --control-height:44px; --control-radius:6px; --control-fill:#293444; --control-hover:#354357; --text:#e3e9f1; --muted:#a2afc3; }
+button:where(:not(.blob)):where(:not(.blob)) { cursor:pointer; min-width:44px; border-color:#465167; font-weight:500; height:var(--control-height); min-height:var(--control-height); border:0; border-radius:var(--control-radius); padding:0 14px; background:var(--control-fill); box-shadow:none; text-shadow:none; color:var(--text); display:inline-flex; align-items:center; justify-content:center; gap:10px; font:500 12px var(--sans); }
+button:where(:not(.blob)):where(:not(.blob)):hover:not(:disabled) { border-color:#7b8da8; background:var(--control-hover); border:0; box-shadow:none; }
+button:where(:not(.blob)):where(:not(.blob)):focus-visible { outline:2px solid #83aedc; outline-offset:3px; }
+button:where(:not(.blob)) svg { width:18px; height:18px; stroke-width:1.6; }
+.console { border-color:#414b60; border:0; box-shadow:none; background:transparent; overflow:visible; border-radius:0; }
+.performance { position:relative; z-index:10; display:grid; grid-template-columns:44px minmax(190px,300px) 68px 136px 124px 44px; justify-content:center; align-items:center; gap:18px; padding:18px 20px; background:#1d2735; border-radius:8px; min-height:80px; box-shadow:none; }
+.transport,.transport[data-muted="true"],.calm-button,.recording-module button,.shuffle,.ghost { height:44px; min-height:44px; background:var(--control-fill); border:0; box-shadow:none; text-shadow:none; color:#dce5f1; }
+.transport { display:flex; align-items:center; justify-content:center; border-color:var(--accent); font-weight:650; background:linear-gradient(#b78b38,#9a6d24); border:1px solid #d3ae68; color:#fff0c5; box-shadow:inset 0 1px 0 #ffe5ac80,inset 0 -2px 4px #5c3e19bb,0 3px 8px #0008; min-height:58px; text-shadow:0 1px 2px #51340a; font-size:14px; gap:7px; width:44px; min-width:44px; padding:0; }
+.transport svg { width:20px; height:20px; }
+.transport:hover:not(:disabled),.transport[data-muted="true"]:hover:not(:disabled),.calm-button:hover:not(:disabled) { background:var(--control-hover); border:0; }
+.transport kbd { font:10px var(--mono); border:1px solid currentColor; border-radius:3px; padding:1px 3px; opacity:.8; background:#6d4e2044; font-size:9px; display:none; }
+.icon-button { width:44px; min-width:44px; padding:0; }
+.shuffle { margin-left:auto; display:flex; align-items:center; gap:7px; min-height:40px; background:linear-gradient(#232c3c,#182131); border-color:#3d4b63; margin:0; font-size:0; }
+.top-actions { display:flex; align-items:center; gap:8px; }
+.top-actions button { min-height:44px; padding:0 14px; }
+.sound-module { position:relative; display:flex; align-items:center; gap:10px; min-width:0; grid-column:auto; grid-row:auto; }
+.sound-picker { width:100%; min-width:0; justify-content:flex-start!important; padding:0 14px!important; font-size:14px!important; background:#141e2c!important; }
+.sound-picker:hover { background:#1c2b40!important; }
+.sound-picker svg { width:15px; height:15px; color:#8da4c0; }
+.sound-index { font:10px var(--mono); color:#8fa5c1; margin-left:auto; white-space:nowrap; }
+.sound-picker[aria-expanded="true"] { background:#263a52!important; }
+.sound-menu { position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); width:360px; padding:8px; display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#172332; border:0; border-radius:9px; box-shadow:none; z-index:30; }
+.sound-option { width:100%; min-width:0; justify-content:flex-start!important; font-size:12px!important; padding:0 12px!important; background:#233143!important; border:0!important; box-shadow:none!important; }
+.sound-option:hover { background:#324862!important; }
+.sound-option[aria-pressed="true"] { background:#3c5067!important; color:#f1dba7!important; }
+.sound-glyph { font:10px var(--mono); color:#8ba2bd; width:18px; text-align:left; flex:none; }
+.sound-option[aria-pressed="true"] .sound-glyph { color:#e9bd72; }
+.phrase-mode { color:#9bbce5; margin-left:8px; height:44px; min-height:44px; min-width:70px; padding:0 10px; font-size:10px; background:var(--control-fill); border:0; box-shadow:none; }
+.calm-button { box-shadow:inset 0 1px 0 #ffffff18,0 2px 6px #0006; background:linear-gradient(#344254,#243144); border-color:#60728c; color:#c7d9ef; height:44px; min-height:44px; font-size:12px; padding:0 14px; }
+.recording-module { position:relative; flex-wrap:nowrap; display:flex; align-items:center; gap:10px; min-height:44px; height:44px; grid-column:auto; grid-row:auto; max-width:none; }
+.recording-module button { display:flex; align-items:center; justify-content:center; gap:8px; border-color:#56637a; flex:0 0 44px; width:44px; min-width:44px; height:44px; min-height:44px; border-radius:50%; padding:0; background:#293444; box-shadow:none; border:0; font-size:0; }
+.recording-module button:before { content:""; height:11px; width:11px; flex:0 0 11px; border-radius:50%; background:#9e6870; box-shadow:none; transition:background .2s; }
+.recording-module button[aria-pressed="true"] { border-color:#e68f99; background:#392c36; border:0; box-shadow:none; color:#ef8085; }
+.recording-module button[aria-pressed="true"]:before { height:14px; width:14px; flex-basis:14px; border-radius:50%; background:#ff626b; animation:record-breathe 1.7s ease-in-out infinite; box-shadow:none; }
+.recording-module output { font-size:10px; font:10px var(--mono); flex:0 0 34px; color:#8fa6c3; }
+#recordDownload { flex-basis:100%; text-underline-offset:3px; width:28px; display:grid; place-items:center; text-decoration:none; color:#adc5e2; height:44px; min-height:44px; min-width:28px; flex:0 0 28px; padding:0; background:transparent; border:0; border-radius:6px; box-shadow:none; font-size:0; }
+#recordDownload:before { content:"↓"; line-height:1; font-size:20px; }
+.volume-module,.performance .volume-module { height:44px; min-height:44px; display:flex; align-items:center; flex-wrap:nowrap; gap:10px; grid-column:auto; grid-row:auto; min-width:0; }
+.volume-module .volume-icon { display:block; width:16px; height:16px; flex:0 0 16px; }
+.master-dial { width:44px; height:44px; min-width:44px; flex:0 0 44px; }
+.master-dial .dial-face { inset:5px; border:1px solid #0c141f; box-shadow:inset 0 1px 1px #ffffff20; }
+.master-dial .dial-face:after { inset:2px; border-color:#56667d; box-shadow:none; }
+.master-dial .dial-pointer { inset:5px; }
+.master-dial .dial-pointer:before { height:9px; width:2px; }
+.master-dial .dial-ring { filter:none; mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px)); -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px)); }
+.volume-module input,#volume { height:100%!important; min-height:0!important; max-height:none!important; width:100%!important; min-width:0; opacity:0; }
+.volume-module output,.performance .volume-module output { font:10px var(--mono); color:#a7b8cd; flex:0 0 29px; width:29px; min-width:0; text-align:left; }
+.rack-rail { display:flex; align-items:stretch; overflow-x:auto; scrollbar-color:#4f6079 #111927; scrollbar-width:thin; position:relative; z-index:0; margin-top:14px; padding:0 0 4px; background:transparent; border:0; box-shadow:none; gap:10px; min-height:212px; }
+.rack-slot,.rack-slot.active { border:0; box-shadow:none; border-radius:6px; background:#263141; }
+.rack-slot { position:relative; --knob-color:#78b6e5; flex:0 0 70px; height:208px; border:1px solid #424f65; border-radius:6px; box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px #0006; overflow:hidden; transition:border-color .15s ease; background:#222d3d; flex-basis:64px; min-width:64px; }
+.rack-slot.active { flex:1 0 380px; max-width:760px; border-color:var(--knob-color); box-shadow:inset 0 1px 0 #ffffff18,0 3px 9px #0008; background:#2b3749; }
+.rack-tab,.rack-tab:hover:not(:disabled) { border:0!important; box-shadow:none!important; background:transparent!important; }
+.rack-slot.active .rack-tab { inset:0 auto auto 0; flex-direction:row; justify-content:flex-start; color:#e0e8f4; font-size:12px; text-align:left; height:44px; min-height:44px; padding:0 14px; width:calc(100% - 58px); gap:10px; }
+.rack-tab { position:absolute; inset:0; z-index:1; width:100%; border:0!important; background:transparent!important; box-shadow:none; display:flex; flex-direction:column; align-items:center; gap:14px; color:#9baac0; cursor:pointer; height:100%; min-height:100%; padding:15px 8px; border-radius:0; font-size:12px; font-weight:400; }
+.rack-body { position:relative; height:100%; padding:52px 16px 12px; background:transparent; }
+.rack-body:before { position:absolute; content:""; left:0; right:0; top:42px; height:1px; background:#4c586c88; display:none; }
+.rack-power,.rack-body .rack-power { height:44px; min-height:44px; min-width:44px; width:44px; top:0; right:0; z-index:2; background:transparent; border:0; box-shadow:none; font-size:0; padding:0; }
+.rack-power:before { font-size:18px; }
+.switch,.switch[aria-pressed="true"] { height:44px; min-height:44px; border:0; box-shadow:none; background:#202e40; color:#99abc3; gap:10px; }
+.switch:hover:not(:disabled) { background:#354357; box-shadow:none; }
+.switch[aria-pressed="true"] { border-color:var(--knob-color); box-shadow:inset 0 1px 3px #0007,0 0 7px color-mix(in srgb,var(--knob-color) 12%,transparent); color:var(--knob-color); background:#263b4b; }
+.rack-power[aria-pressed="true"],.rack-power[aria-pressed="true"]:hover { background:transparent; }
+.rack-led,.rack-slot[data-enabled="true"] .rack-led { border:0; box-shadow:none; }
+.module-visual { width:min(48%,320px); height:78px; flex:1; max-width:360px; border:0; box-shadow:none; background:#142031; border-radius:4px; }
+.visual-line { fill:none; stroke:var(--knob-color); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; filter:none; }
+.dial-face { position:absolute; border-radius:50%; background:linear-gradient(135deg,#424b5c,#272f3d 55%,#1c2432); border:2px solid #101725; inset:8px; box-shadow:inset 0 1px 1px #ffffff20; }
+.dial-face:after { content:""; position:absolute; inset:4px; border:1px solid #596477; border-radius:50%; box-shadow:none; }
+.dial-ring { position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 225deg,var(--knob-color) calc(var(--value)*270deg),#0a101b 0deg 270deg,transparent 270deg); mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)); -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)); filter:none; }
+.dial:focus-within { outline-offset:5px; outline:none; }
+.dial:has(.dial-input:focus-visible) { outline:2px solid #83aedc; outline-offset:4px; }
+.rack-body .random-row { margin:4px 0 0; justify-content:center; gap:10px; font-size:11px; }
+.rack-body .random-row .switch { min-height:44px; height:44px; padding:0 12px; font-size:11px; }
+.rack-slot[data-module="stutter"] .module-controls { height:96px; }
+.rack-slot[data-module="stutter"] .rack-body { padding-top:47px; }
+.rack-slot[data-module="stutter"] .dial { height:64px; width:64px; }
+.ghost,.footer button { border:0; box-shadow:none; }
+.dialog button { border:0; box-shadow:none; }
+.dialog-footer small { color:var(--muted); font-size:12px; display:none; }
+@keyframes record-breathe {
+  0%,100% { opacity:1; }
+  50% { opacity:.48; }
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media (max-width:1050px) {
+  .shell { padding:14px 18px 10px; }
+  .volume-module { grid-column:2 / 5; display:flex; align-items:center; gap:20px; }
+  .volume-module input { flex:1; }
+  .canvas-keys { font-size:10px; gap:8px; }
+   { min-width:125px; margin:0; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .performance { grid-template-columns:44px minmax(180px,1fr) 64px 120px 110px 44px; gap:12px; padding:16px; }
+  .sound-menu { width:330px; }
+  .sound-index { display:none; }
+  .rack-slot.active { flex-basis:330px; }
+}
+@media (max-width:760px) {
+  .performance { grid-template-columns:44px minmax(130px,1fr) 64px; gap:12px; padding:14px; justify-content:stretch; }
+  .sound-module { grid-column:2 / 4; grid-row:1; }
+  .transport { grid-column:1; grid-row:1; }
+  .calm-button { grid-column:1; grid-row:2; }
+  .volume-module,.performance .volume-module { grid-column:3; grid-row:2; gap:5px; width:auto; }
+  .volume-module .volume-icon { display:none; }
+  .volume-module output,.performance .volume-module output { font-size:9px; flex-basis:25px; width:25px; }
+  .shuffle { grid-column:3; grid-row:3; justify-self:end; }
+  .performance .shuffle { display:none; }
+  .sound-menu { left:auto; right:-1px; transform:none; width:min(330px,calc(100vw - 52px)); }
+  .recording-module { grid-column:2; grid-row:2; gap:7px; min-width:0; }
+  .recording-module output { font-size:9px; flex-basis:30px; }
+  .sound-index { display:none; }
+  .rack-rail { margin-top:12px; }
+  .rack-slot.active { flex-basis:282px; }
+  .rack-slot { flex-basis:52px; min-width:52px; }
+  .top-actions button { height:44px; min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*:before,*:after { animation:none!important; transition:none!important; }
+  .recording-module button:before { animation:none!important; }
+}
+
+.design-themes{position:fixed;right:16px;bottom:14px;z-index:100;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#111c29;border:0;border-radius:9px;box-shadow:none}.design-themes>span{font-size:10px;color:#9baec6;padding:0 7px}.design-themes button{height:44px;min-height:44px;min-width:56px;border:0;box-shadow:none;background:#253245;font-size:11px;padding:0 12px}.design-themes button[aria-pressed="true"]{background:#3e526b;color:#f4f5f6}
+:root[data-theme="studio"]{color-scheme:light;--bg:#dbdbdb;--panel:#e9e9e9;--raised:#e3e3e3;--line:#c8c8c8;--control-line:#c8c8c8;--text:#404040;--muted:#727272;--accent:#4b4b4b;--control-fill:#e3e3e3;--control-hover:#d6d6d6}
+:root[data-theme="studio"] body{background:#dbdbdb;color:#404040}:root[data-theme="studio"] body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='saturate'%20values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.7' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+:root[data-theme="studio"] .top{border-color:#f5f5f5}:root[data-theme="studio"] h1{color:#454545;text-shadow:none}:root[data-theme="studio"] .brand,:root[data-theme="studio"] .subtitle,:root[data-theme="studio"] .footer,:root[data-theme="studio"] .footer button{color:#666}:root[data-theme="studio"] button:where(:not(.blob)){color:#4b4b4b;background:#e3e3e3;border:0;box-shadow:none;text-shadow:none}:root[data-theme="studio"] button:where(:not(.blob)):hover:not(:disabled){background:#d6d6d6;color:#303030}:root[data-theme="studio"] button:focus-visible,:root[data-theme="studio"] a:focus-visible{outline-color:#4b4b4b}
+:root[data-theme="studio"] .stage{background:linear-gradient(150deg,#f0f0f0,#ededed);border:1px solid #fafafa;border-radius:12px;box-shadow:none}:root[data-theme="studio"] .stage:before{background:none}:root[data-theme="studio"] .stage-grid{border:0}:root[data-theme="studio"] .gridlines{background-image:linear-gradient(to right,#4b4b4b0c 1px,transparent 1px),linear-gradient(to bottom,#4b4b4b0c 1px,transparent 1px)}:root[data-theme="studio"] .gridlines:before{position:absolute;content:"";left:50%;top:0;bottom:0;width:1px;background:#4b4b4b;box-shadow:1px 0 0 #fff}:root[data-theme="studio"] .gridlines:after{position:absolute;content:"";left:0;right:0;top:50%;height:1px;background:#4b4b4b;box-shadow:0 1px 0 #fff}:root[data-theme="studio"] .stage-head,:root[data-theme="studio"] .stage-foot,:root[data-theme="studio"] .pitch-labels,:root[data-theme="studio"] .vowel-labels,:root[data-theme="studio"] .axis-y,:root[data-theme="studio"] .meter output{color:#626262}:root[data-theme="studio"] .status strong{color:#3d3d3d}:root[data-theme="studio"] .led{background:#b3b3b3}:root[data-theme="studio"] .status.singing .led{background:#4b4b4b;box-shadow:none}
+:root[data-theme="studio"] .blob{--skin:#4b4b4b!important}:root[data-theme="studio"] .voice-tag,:root[data-theme="studio"] .blob.singing .voice-tag{color:#efefef;background:#4b4b4b;top:calc(116% + 6px);border:0;box-shadow:none}:root[data-theme="studio"] .voice-tag .dot{background:#efefef}:root[data-theme="studio"] .meter{background:#e9e9e9;border:0;box-shadow:none}:root[data-theme="studio"] .performance{background:#e9e9e9;border:0;border-radius:10px;box-shadow:none}:root[data-theme="studio"] .transport,:root[data-theme="studio"] .transport[data-muted="true"],:root[data-theme="studio"] .calm-button,:root[data-theme="studio"] .recording-module button,:root[data-theme="studio"] .shuffle{background:#e1e1e1;color:#4b4b4b;border:0;box-shadow:none}
+:root[data-theme="studio"] .sound-picker{background:#ededed!important;color:#4b4b4b!important}:root[data-theme="studio"] .sound-picker:hover,:root[data-theme="studio"] .sound-picker[aria-expanded="true"]{background:#dedede!important}:root[data-theme="studio"] .sound-picker svg,:root[data-theme="studio"] .sound-index{color:#767676}:root[data-theme="studio"] .sound-menu{background:#e9e9e9}:root[data-theme="studio"] .sound-option{background:#e1e1e1!important;color:#4b4b4b!important}:root[data-theme="studio"] .sound-option:hover{background:#d5d5d5!important}:root[data-theme="studio"] .sound-option[aria-pressed="true"]{background:#cecece!important;color:#242424!important}:root[data-theme="studio"] .sound-glyph,:root[data-theme="studio"] .sound-option[aria-pressed="true"] .sound-glyph{color:#626262}:root[data-theme="studio"] .phrase-mode{background:#dedede;color:#4b4b4b}
+:root[data-theme="studio"] .recording-module button:before{background:#747474}:root[data-theme="studio"] .recording-module button[aria-pressed="true"]{background:#dedede}:root[data-theme="studio"] .recording-module button[aria-pressed="true"]:before{background:#e34e55}:root[data-theme="studio"] .recording-module output,:root[data-theme="studio"] .volume-module output,:root[data-theme="studio"] #recordDownload{color:#626262}:root[data-theme="studio"] .volume-icon{stroke:#626262}:root[data-theme="studio"] .rack-rail{background:transparent}:root[data-theme="studio"] .rack-slot{background:#e3e3e3;--knob-color:#4b4b4b!important}:root[data-theme="studio"] .rack-slot.active{background:#e9e9e9;border:0;box-shadow:none}:root[data-theme="studio"] .rack-tab,:root[data-theme="studio"] .rack-slot.active .rack-tab{color:#4b4b4b!important;background:transparent!important}:root[data-theme="studio"] .rack-tab svg,:root[data-theme="studio"] .rack-slot.active .rack-tab svg{stroke:#626262}:root[data-theme="studio"] .rack-body{background:transparent}:root[data-theme="studio"] .rack-power,:root[data-theme="studio"] .rack-power[aria-pressed="true"]{background:transparent!important;color:#4b4b4b}:root[data-theme="studio"] .switch:before{color:#8f8f8f}:root[data-theme="studio"] .switch[aria-pressed="true"]:before{color:#4b4b4b}:root[data-theme="studio"] .rack-led{background:#b5b5b5;border:0}:root[data-theme="studio"] .rack-slot[data-enabled="true"] .rack-led{background:#4b4b4b;box-shadow:none}:root[data-theme="studio"] .module-visual{background:#efefef}:root[data-theme="studio"] .visual-grid{stroke:#cbcbcb}:root[data-theme="studio"] .visual-line{stroke:#4b4b4b;filter:none}:root[data-theme="studio"] .random-row{color:#626262}:root[data-theme="studio"] .random-row .switch{background:#dedede;color:#4b4b4b}
+:root[data-theme="studio"] .dial{--knob-color:#4b4b4b!important}:root[data-theme="studio"] .dial-ring{background:conic-gradient(from 225deg,#4b4b4b calc(var(--value)*270deg),#c6c6c6 0deg 270deg,transparent 270deg);filter:none}:root[data-theme="studio"] .dial-face{background:linear-gradient(135deg,#f4f4f4,#e9e9e9);border-color:#fdfdfd;box-shadow:inset 0 1px 0 #fff}:root[data-theme="studio"] .dial-face:after{border-color:#575757;box-shadow:none}:root[data-theme="studio"] .dial-pointer:before{background:#4b4b4b;box-shadow:none}:root[data-theme="studio"] .dial-control label,:root[data-theme="studio"] .dial-control output{color:#4b4b4b}:root[data-theme="studio"] .dial:has(.dial-input:focus-visible){outline-color:#4b4b4b}
+:root[data-theme="studio"] .dialog{background:#e9e9e9;color:#4b4b4b;border:0;box-shadow:none}:root[data-theme="studio"] .dialog p,:root[data-theme="studio"] .dialog a{color:#626262}:root[data-theme="studio"] .dialog::backdrop{background:#4b4b4b66}:root[data-theme="studio"] .toast{background:#dedede;color:#4b4b4b;border:0;box-shadow:none}:root[data-theme="studio"] .design-themes{background:#d2d2d2}:root[data-theme="studio"] .design-themes>span{color:#626262}:root[data-theme="studio"] .design-themes button{background:#e3e3e3;color:#4b4b4b}:root[data-theme="studio"] .design-themes button[aria-pressed="true"]{background:#bfbfbf;color:#252525}
+
+/* Shared surface rules take precedence over the retired dimensional skin. */
+:root button:where(:not(.blob)) { border:0!important; box-shadow:none!important; text-shadow:none!important; }
+:root .rack-slot, :root .rack-slot.active { border:0!important; box-shadow:none!important; }
+:root button:where(:not(.blob):not(.rack-tab)) { height:44px!important; min-height:44px!important; max-height:44px!important; }
+.console > .performance { grid-template-columns:44px minmax(190px,300px) 68px 136px 124px; }
+@media(max-width:1050px) { .console > .performance { grid-template-columns:44px minmax(180px,1fr) 64px 120px 110px; } }
+@media(max-width:760px) { .console > .performance { grid-template-columns:44px minmax(100px,1fr) 100px; } .performance .calm-button { width:44px; min-width:44px; padding:0 6px; } .performance .volume-module { grid-column:3; grid-row:2; width:100px; } .performance .recording-module { grid-column:2; grid-row:2; } .top-actions .shuffle { display:inline-flex; } }
+@media(max-width:340px) { .recording-module { gap:3px; } .recording-module output { flex-basis:22px; font-size:8px; } }
+
+:root[data-theme="studio"] *, :root[data-theme="studio"] *:before, :root[data-theme="studio"] *:after { box-shadow:none!important; text-shadow:none!important; }
+:root[data-theme="studio"] .stage, :root[data-theme="studio"] .performance, :root[data-theme="studio"] .rack-slot, :root[data-theme="studio"] .rack-body, :root[data-theme="studio"] .module-visual, :root[data-theme="studio"] .sound-picker, :root[data-theme="studio"] .sound-menu, :root[data-theme="studio"] .dialog, :root[data-theme="studio"] .meter, :root[data-theme="studio"] .design-themes { border:0!important; outline:none; }
+:root[data-theme="studio"] .dial-face { border-color:transparent; box-shadow:none!important; }
+
+/* A centered identity and a rack that fills the actual app width. */
+main.shell { width:100%; max-width:1920px; margin-inline:auto; grid-template-rows:auto minmax(350px,1fr) auto; }
+.shell > .top { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:16px; padding:4px 0 12px; }
+.top > h1 { grid-column:2; justify-self:center; margin:0; }
+.header-left { display:flex; align-items:center; gap:8px; justify-self:start; }
+.home-link { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; color:#a2afc3; border:0; border-radius:6px; background:var(--control-fill); text-decoration:none; }
+.home-link:hover { background:var(--control-hover); }
+.home-link svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.top > .top-actions { grid-column:3; justify-self:end; }
+.theme-toggle { padding:0!important; width:44px; height:44px; }
+.theme-toggle .theme-sun { display:none; }
+.theme-toggle .theme-moon { display:block; }
+:root[data-theme="studio"] .theme-toggle .theme-sun { display:block; }
+:root[data-theme="studio"] .theme-toggle .theme-moon { display:none; }
+:root[data-theme="studio"] .home-link { color:#4b4b4b; background:#e3e3e3; }
+:root[data-theme="studio"] .home-link:hover { background:#d6d6d6; }
+.rack-rail > .rack-slot.active { flex:1 1 0; min-width:320px; max-width:none; }
+.rack-rail > .rack-slot { height:224px; }
+.rack-body > .module-controls { height:144px; padding-inline:clamp(16px,3vw,56px); gap:clamp(24px,4vw,72px); }
+.module-controls > .module-visual { flex:1 1 0; width:0; min-width:0; max-width:none; height:100px; }
+.module-controls > .dial-control { flex:0 0 clamp(88px,8vw,132px); }
+.module-controls .dial { width:clamp(78px,6.5vw,108px); height:clamp(78px,6.5vw,108px); }
+.module-controls .visual-line,.module-controls .visual-grid { vector-effect:non-scaling-stroke; }
+.rack-slot[data-module="stutter"] .module-controls { height:112px; }
+.rack-slot[data-module="stutter"] .module-controls .dial { width:78px; height:78px; }
+@media(max-width:760px) {
+  main.shell { grid-template-rows:auto minmax(430px,1fr) auto; }
+  .shell > .top { grid-template-columns:1fr 1fr; grid-template-rows:auto auto; gap:10px; padding:0; }
+  .top > h1 { grid-row:1; grid-column:1 / -1; justify-self:center; }
+  .header-left { grid-row:2; grid-column:1; }
+  .top > .top-actions { grid-row:2; grid-column:2; }
+  .rack-rail > .rack-slot.active { flex:0 0 282px; min-width:282px; max-width:282px; }
+  .rack-body > .module-controls { height:140px; padding-inline:0; gap:14px; }
+  .module-controls > .dial-control { flex-basis:78px; }
+  .module-controls .dial { width:78px; height:78px; }
+  .module-controls > .module-visual { height:84px; }
+}
+
+main.shell { grid-template-columns:minmax(0,1fr); }
+.shell > .console, .shell > .instrument, .shell > .top { min-width:0; }
 </style>
 </head>
 <body>
 <main class="shell">
-<header class="top">
-<a class="brand" href="/" target="_top" aria-label="Return to HELLA.RICH"><span class="mark">↖</span> HELLA.RICH</a>
-<div class="top-actions"><button class="ghost" id="about">ABOUT</button><button class="ghost" id="fullscreen" aria-label="Enter fullscreen">⛶ <span>FULLSCREEN</span></button></div>
-</header>
-<section class="instrument" aria-label="Geometric Choir instrument">
-<div class="intro"><div class="heading"><h1>HELLA.VOX</h1><p class="subtitle">Geometric Choir</p></div><div class="status" id="status" role="status"><i class="led"></i><strong id="count">0 / 7</strong> <span id="activity">SINGING</span></div></div>
-<div class="stage" id="stage">
+<header class="top"><div class="header-left"><a class="home-link icon-button" href="/" target="_top" aria-label="Return to HELLA.RICH" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg></a><button id="themeToggle" class="theme-toggle icon-button" role="switch" aria-label="Light theme" aria-checked="true" title="Switch to dark mode" hidden><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z"/></svg></button></div><h1>HELLA.VOX</h1><div class="top-actions"><button class="shuffle icon-button" id="scramble" aria-label="Shuffle positions" title="Shuffle positions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-4-4l4 4-4 4M3 17h3c2 0 4-2 5-4m3-3c1-2 3-3 5-3h2m-4-4l4 4-4 4"/></svg></button><button class="ghost" id="about">Help</button><button class="ghost" id="fullscreen" aria-label="Enter fullscreen">⛶ <span class="fullscreen-word">Fullscreen</span></button></div></header>
+<section class="instrument" aria-label="Geometric Choir instrument"><div class="stage" id="stage">
 <canvas id="dust" aria-hidden="true"></canvas>
-<div class="stage-head"><span>XY / VOCAL FIELD</span><span id="instruction">TAP A SHAPE TO BEGIN</span></div>
-<div class="axis-y" aria-hidden="true">PITCH ↑</div>
-<div class="stage-grid" id="grid">
-<div class="gridlines"></div>
-<div class="pitch-labels" aria-hidden="true"><span>C6</span><span>D♯5</span><span>F♯4</span><span>A3</span><span>C3</span></div>
-<div class="vowel-labels" aria-hidden="true"><span>OOO</span><span>AHH</span><span>EEE</span><span>WAH</span></div>
-<div class="blob-field" id="field" role="group" aria-label="Seven playable voices"></div>
+<div class="stage-head"><span id="instruction">Tap a shape</span><div class="status" id="status" role="status"><i class="led"></i><strong id="count">0 / 7</strong><span id="activity">Ready</span></div></div>
+<div class="axis-y" aria-hidden="true">Pitch ↑</div><div class="stage-grid" id="grid"><div class="gridlines"></div><div class="pitch-labels" aria-hidden="true"><span>C6</span><span>D♯5</span><span>F♯4</span><span>A3</span><span>C3</span></div><div class="vowel-labels" aria-hidden="true"><span>OOO</span><span>AHH</span><span>EEE</span><span>WAH</span></div><div class="blob-field" id="field" role="group" aria-label="Seven playable voices"></div></div>
+<div class="stage-foot"><span class="canvas-keys"><span>1–7 voices</span><span>← → sound</span><span>Space mute</span></span><div class="meter"><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas></div><output aria-live="off" id="level">−∞ dB</output></div></div><div class="toast" id="toast" role="status" hidden></div>
+</div></section>
+<section class="console" aria-label="Sound controls"><div class="performance">
+<button class="transport" id="hush" aria-label="Play all voices" data-muted="false"><svg id="transportIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span id="hushLabel" class="sr-only">Play</span></button>
+<div class="sound-module"><button id="soundPicker" class="sound-picker" aria-label="Choose sound" aria-expanded="false" aria-controls="soundMenu"><span id="soundName">Robot</span><span class="sound-index" id="soundIndex">01 / 10</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></button><div id="soundMenu" class="sound-menu" role="group" aria-label="Sounds" hidden><button class="sound-option" data-sound="robot" aria-pressed="true"><span class="sound-glyph" aria-hidden="true">01</span>Robot</button><button class="sound-option" data-sound="dream" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">02</span>Dream</button><button class="sound-option" data-sound="choir" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">03</span>Dark Choir</button><button class="sound-option" data-sound="droid" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">04</span>Droid</button><button class="sound-option" data-sound="computer" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">05</span>Computer</button><button class="sound-option" data-sound="binary" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">06</span>Binary</button><button class="sound-option" data-sound="chant" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">07</span>Chant</button><button class="sound-option" data-sound="theremin" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">08</span>Theremin</button><button class="sound-option" data-sound="space" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">09</span>Deep Space</button><button class="sound-option" data-sound="radio" aria-pressed="false"><span class="sound-glyph" aria-hidden="true">10</span>Space Radio</button></div><button id="articulation" class="phrase-mode" aria-label="Phrase mode" aria-pressed="true" hidden>Phrases</button></div>
+<button class="calm-button" id="calm" aria-label="Load CALM preset">Calm</button>
+<div class="recording-module"><button id="record" aria-label="Record audio" aria-pressed="false" title="Record stereo WAV, up to 5 minutes"></button><output aria-live="off" id="recordTime" aria-label="Recording duration">00:00</output><a id="recordDownload" hidden download>Download WAV</a></div>
+<div class="volume-module"><svg class="volume-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4zM16 8c2 2 2 6 0 8"/></svg><div class="dial master-dial" style="--value:.4;--knob-color:#98b9dd"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="volume" type="range" min="0" max="100" value="40" aria-label="Volume"></div><output aria-live="off" id="volumeValue">40%</output></div>
 </div>
-<div class="stage-foot" aria-hidden="true"><span>↑ HIGH / ↓ LOW</span><span>← VOWEL →</span></div>
-<div class="toast" id="toast" role="status" hidden></div>
-</div>
-<div class="hints"><span class="keys">← → SOUND · 1–7 VOICES · SPACE HUSH</span></div>
+<section class="rack-rail" aria-label="Effects and motion rack"><article class="rack-slot" data-module="stutter" data-enabled="false" style="--knob-color:#e48d84"><button class="rack-tab" id="stutterTab" aria-expanded="false" aria-controls="stutterBody" aria-label="Stutter settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4V6h4v12h4V9h4v4h2"/></svg><span class="rack-label">Stutter</span><i class="rack-led" aria-hidden="true"></i></button><div class="rack-body" id="stutterBody" hidden><button class="switch rack-power" id="stutterToggle" aria-label="Stutter modulation" aria-pressed="false">Off</button><div class="module-controls"><svg class="module-visual" preserveAspectRatio="none" viewBox="0 0 180 72" aria-hidden="true"><path class="visual-grid" d="M0 18h180M0 36h180M0 54h180M45 0v72M90 0v72M135 0v72"/><path class="visual-line" d="M8 35h20V15h24v40h24V15h24v40h24V15h24v20h24"/></svg><div class="dial-control"><div class="dial" style="--value:0.3333333333333333"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="tempo" type="range" min="20" max="320" value="120" aria-label="Rhythm tempo"></div><label for="tempo">Tempo</label><output aria-live="off" id="tempoValue">120 BPM</output></div></div><div class="random-row"><span>Random</span><button class="switch" id="randomToggle" aria-label="Random voice timing" aria-pressed="false" disabled>Off</button></div></div></article><article class="rack-slot" data-module="drift" data-enabled="false" style="--knob-color:#77b9e8"><button class="rack-tab" id="driftTab" aria-expanded="false" aria-controls="driftBody" aria-label="Drift settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-10 6 10 9 0s6 10 9 0"/></svg><span class="rack-label">Drift</span><i class="rack-led" aria-hidden="true"></i></button><div class="rack-body" id="driftBody" hidden><button class="switch rack-power" id="driftToggle" aria-label="Drift movement" aria-pressed="false">Off</button><div class="module-controls"><svg class="module-visual" preserveAspectRatio="none" viewBox="0 0 180 72" aria-hidden="true"><path class="visual-grid" d="M0 18h180M0 36h180M0 54h180M45 0v72M90 0v72M135 0v72"/><path class="visual-line" d="M10 36C30 0 45 66 65 34S100 5 120 35s25 25 48-5"/></svg><div class="dial-control"><div class="dial" style="--value:0.25"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="driftRate" type="range" min="0" max="100" value="25" aria-label="Drift speed"></div><label for="driftRate">Speed</label><output aria-live="off" id="driftValue">25%</output></div></div></div></article><article class="rack-slot active" data-module="reverb" data-enabled="true" style="--knob-color:#69d8c4"><button class="rack-tab" id="reverbTab" aria-expanded="true" aria-controls="reverbBody" aria-label="Reverb settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5a7 7 0 1 1-3 10m4-7a4 4 0 1 1-1 6"/></svg><span class="rack-label">Reverb</span><i class="rack-led" aria-hidden="true"></i></button><div class="rack-body" id="reverbBody"><button class="switch rack-power" id="reverbToggle" aria-label="Reverb effect" aria-pressed="true">On</button><div class="module-controls"><svg class="module-visual" preserveAspectRatio="none" viewBox="0 0 180 72" aria-hidden="true"><path class="visual-grid" d="M0 18h180M0 36h180M0 54h180M45 0v72M90 0v72M135 0v72"/><path class="visual-line" d="M8 12C20 65 37 45 49 52S80 59 100 60s40 1 68 1"/></svg><div class="dial-control"><div class="dial" style="--value:0.35"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="reverbAmount" type="range" min="0" max="100" value="35" aria-label="Reverb amount"></div><label for="reverbAmount">Mix</label><output aria-live="off" id="reverbValue">35%</output></div></div></div></article><article class="rack-slot" data-module="echo" data-enabled="false" style="--knob-color:#dfb16a"><button class="rack-tab" id="echoTab" aria-expanded="false" aria-controls="echoBody" aria-label="Echo settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14m5-11v8m5-6v4m5-3v2"/></svg><span class="rack-label">Echo</span><i class="rack-led" aria-hidden="true"></i></button><div class="rack-body" id="echoBody" hidden><button class="switch rack-power" id="echoToggle" aria-label="Echo effect" aria-pressed="false">Off</button><div class="module-controls"><svg class="module-visual" preserveAspectRatio="none" viewBox="0 0 180 72" aria-hidden="true"><path class="visual-grid" d="M0 18h180M0 36h180M0 54h180M45 0v72M90 0v72M135 0v72"/><path class="visual-line" d="M8 60V12h16v48m19 0V25h16v35m19 0V35h16v25m19 0V44h16v16m19 0V51h16v9"/></svg><div class="dial-control"><div class="dial" style="--value:0.25"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="echoAmount" type="range" min="0" max="100" value="25" aria-label="Echo amount"></div><label for="echoAmount">Mix</label><output aria-live="off" id="echoValue">25%</output></div></div></div></article><article class="rack-slot" data-module="delay" data-enabled="false" style="--knob-color:#7bb6eb"><button class="rack-tab" id="delayTab" aria-expanded="false" aria-controls="delayBody" aria-label="Delay settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14m5-11v8m5-11v14m5-11v8"/></svg><span class="rack-label">Delay</span><i class="rack-led" aria-hidden="true"></i></button><div class="rack-body" id="delayBody" hidden><button class="switch rack-power" id="delayToggle" aria-label="Delay effect" aria-pressed="false">Off</button><div class="module-controls"><svg class="module-visual" preserveAspectRatio="none" viewBox="0 0 180 72" aria-hidden="true"><path class="visual-grid" d="M0 18h180M0 36h180M0 54h180M45 0v72M90 0v72M135 0v72"/><path class="visual-line" d="M8 58V15h12v43m18 0V31h12v27m18 0V22h12v36m18 0V39h12v19m18 0V35h12v23m18 0V47h12v11"/></svg><div class="dial-control"><div class="dial" style="--value:0.25"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="delayAmount" type="range" min="0" max="100" value="25" aria-label="Delay amount"></div><label for="delayAmount">Mix</label><output aria-live="off" id="delayValue">25%</output></div></div></div></article><article class="rack-slot" data-module="ambience" data-enabled="false" style="--knob-color:#d4ba83"><button class="rack-tab" id="ambienceTab" aria-expanded="false" aria-controls="ambienceBody" aria-label="Ambience settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13l3-4 3 7 3-10 3 12 3-8 3 4 2-3"/></svg><span class="rack-label">Ambience</span><i class="rack-led" aria-hidden="true"></i></button><div class="rack-body" id="ambienceBody" hidden><button class="switch rack-power" id="ambienceToggle" aria-label="Background ambience" aria-pressed="false">Off</button><div class="module-controls"><svg class="module-visual" preserveAspectRatio="none" viewBox="0 0 180 72" aria-hidden="true"><path class="visual-grid" d="M0 18h180M0 36h180M0 54h180M45 0v72M90 0v72M135 0v72"/><path class="visual-line" d="M6 36l7-6 7 13 7-19 7 23 7-11 7 4 7-15 7 13 7-9 7 14 7-12 7 8 7-16 7 25 7-16 7 4 7-9 7 12 7-7 7 4 7-8"/></svg><div class="dial-control"><div class="dial" style="--value:0.2"><span class="dial-ring" aria-hidden="true"></span><span class="dial-face" aria-hidden="true"><span class="dial-pointer"></span></span><input class="dial-input" id="ambienceAmount" type="range" min="0" max="100" value="20" aria-label="Ambience amount"></div><label for="ambienceAmount">Level</label><output aria-live="off" id="ambienceValue">20%</output></div></div></div></article></section>
 </section>
-<section class="console" aria-label="Sound controls">
-<div class="module"><div class="voice-label"><label for="voiceProfile">VOICE</label><button id="articulation" class="stutter-switch" aria-label="Phrase mode" aria-pressed="true" title="Switch between talking phrases and a held tone" hidden>TALK</button><select id="voiceProfile" class="voice-select" aria-label="Voice character"><option value="robot">ROBOT</option><option value="dream">DREAM</option><option value="choir">DARK CHOIR</option><option value="droid">DROID</option><option value="computer">COMPUTER</option><option value="binary">BINARY</option><option value="chant">CHANT</option><option value="theremin">THEREMIN</option><option value="space">DEEP SPACE</option><option value="radio">SPACE RADIO</option></select></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas><output id="level" class="readout">−∞ dB</output><button id="audioPower" class="audio-power" aria-label="Enable or restart sound" title="Enable sound, or restart Safari audio if it is silent">ENABLE SOUND</button></div><div class="performance-row"><button id="calm" aria-label="Load CALM preset">CALM</button><button id="record" aria-label="Record audio" aria-pressed="false" title="Record stereo WAV, up to 5 minutes">RECORD</button><output id="recordTime" aria-label="Recording duration">00:00</output><a id="recordDownload" hidden download>DOWNLOAD WAV</a></div></div>
-<div class="module"><div class="labelrow"><label for="volume">VOLUME</label><output id="volumeValue" class="readout">40%</output></div><input id="volume" type="range" min="0" max="100" value="40"></div>
-<div class="module effects" role="group" aria-label="Effects"><div class="effect-row"><button id="reverbToggle" data-effect="reverb" aria-label="Reverb effect" aria-pressed="true">REVERB ON</button><input id="reverbAmount" type="range" min="0" max="100" value="35" aria-label="Reverb amount"><output id="reverbValue">35%</output></div><div class="effect-row"><button id="echoToggle" data-effect="echo" aria-label="Echo effect" aria-pressed="false">ECHO OFF</button><input id="echoAmount" type="range" min="0" max="100" value="25" aria-label="Echo amount"><output id="echoValue">25%</output></div><div class="effect-row"><button id="delayToggle" data-effect="delay" aria-label="Delay effect" aria-pressed="false">DELAY OFF</button><input id="delayAmount" type="range" min="0" max="100" value="25" aria-label="Delay amount"><output id="delayValue">25%</output></div></div>
-<div class="module"><div class="labelrow"><span class="rhythm-heading">RHYTHM</span><output id="tempoValue" class="readout">120 BPM</output></div><div class="stutter-label"><button class="stutter-switch" id="stutterToggle" aria-label="Stutter modulation" aria-pressed="false">STUTTER OFF</button><button class="stutter-switch" id="randomToggle" aria-label="Random voice timing" aria-pressed="false" disabled title="Enable Stutter to stagger active voices">RANDOM OFF</button></div><input id="tempo" type="range" min="20" max="320" step="1" value="120" aria-label="Rhythm tempo"><div class="drift-row"><button class="stutter-switch" id="driftToggle" aria-label="Drift movement" aria-pressed="false" title="Move all shapes through pitch and vowel space">DRIFT OFF</button><input id="driftRate" type="range" min="0" max="100" value="25" aria-label="Drift speed" title="Drift speed: slow to fast"></div><div class="ambience-row"><button class="stutter-switch" id="ambienceToggle" aria-label="Background ambience" aria-pressed="false">AMBIENCE OFF</button><input id="ambienceAmount" type="range" min="0" max="100" value="20" aria-label="Ambience amount"><output id="ambienceValue">20%</output></div></div>
-<div class="action"><button id="scramble"><span aria-hidden="true">⤨</span> SCRAMBLE</button></div>
-<div class="action"><button class="hush" id="hush" aria-label="Hush sound" aria-pressed="false"><span aria-hidden="true">◼</span> HUSH <small id="hushCount">OFF</small></button></div>
-</section>
-<footer class="footer"><span>HELLA.RICH / NODE_1956</span><button id="credits">CREDITS</button></footer>
+
 </main>
-<dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">About HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div></dialog>
-<script defer src="./instrument.js?v=calm-16"></script>
-</body>
-</html>
+<dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">Play HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div><div class="dialog-footer"><button id="audioPower" aria-label="Enable or restart sound">Enable audio</button><small>Use this if audio is silent.</small></div></dialog>
+<script defer src="./instrument.js?v=layout-22"></script>
+</body></html>
