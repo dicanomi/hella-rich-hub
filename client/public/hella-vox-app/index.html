@@ -77,10 +77,12 @@ h1{margin:0;font-family:var(--sans);font-size:clamp(36px,6.5vw,94px);letter-spac
 .hints{display:flex;gap:clamp(8px,2vw,25px);justify-content:space-between;align-items:center;color:#a1a89a;font-size:clamp(10px,1.02vw,13px)}
 .hints strong{font-weight:500;color:#e1e4d7}
 .hints .keys{color:#8f9788;white-space:nowrap}
-.console{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(140px,1fr) minmax(140px,1fr) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
+.console{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(3,minmax(110px,1fr)) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
 .module{min-width:0;padding:clamp(9px,1.15vw,17px) clamp(10px,1.5vw,22px);display:flex;flex-direction:column;justify-content:center;gap:8px;border-right:1px solid var(--line)}
+.stutter-switch{padding:2px 5px;min-width:32px;font-size:inherit;line-height:1.1;color:var(--accent)}
+.stutter-switch[aria-pressed="false"]{color:var(--muted)}
 .labelrow{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:clamp(10px,.9vw,12px);letter-spacing:.06em}
-.readout{color:var(--text);font-variant-numeric:tabular-nums;font-size:clamp(10px,.9vw,12px)}
+.readout{white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums;font-size:clamp(10px,.9vw,12px)}
 .scope{position:relative;border:1px solid #30372e;background:#090d09;height:clamp(28px,4.5vh,47px);overflow:hidden}
 #scope{width:100%;height:100%;display:block}
 input[type=range]{width:100%;min-width:0;appearance:none;background:#353b32;border-radius:0;height:4px;margin:11px 0;cursor:pointer;accent-color:var(--accent)}
@@ -121,9 +123,10 @@ h1{font-size:clamp(38px,10vw,65px)}
 .console{grid-template-columns:1fr 1fr 1fr}
 .module{padding:10px;gap:7px}
 .module:nth-child(3){border-right:0}
-.action{grid-row:2;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
-.action:nth-child(4){grid-column:span 1}
-.action:nth-child(5){grid-column:span 2;border-right:0}
+.action{grid-row:3;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
+.module:nth-child(4){grid-column:1 / -1;border-top:1px solid var(--line);border-right:0}
+.action:nth-child(5){grid-column:span 1}
+.action:nth-child(6){grid-column:span 2;border-right:0}
 .action button{min-height:40px;min-width:0;width:100%;flex-direction:row;gap:8px}
 .action button span{font-size:15px}
 .voice-tag{top:calc(100% + 5px);font-size:9px;padding:4px}
@@ -167,9 +170,10 @@ h1{font-size:37px}
 .instrument{gap:4px}.heading{flex-direction:row;align-items:baseline;gap:10px}
 h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 .stage-grid{top:30px;bottom:34px}.stage-head{top:7px}.stage-foot{bottom:4px}.vowel-labels{bottom:-17px}
-.console{grid-template-columns:1.1fr 1fr 1fr auto auto}
+.console{grid-template-columns:1.1fr 1fr 1fr 1fr auto auto}
 .module{padding:5px 9px;gap:3px}.scope{height:22px}
-.action:nth-child(4),.action:nth-child(5){grid-row:auto;grid-column:auto;border-top:0;padding:5px}
+.console .module:nth-child(4){grid-column:auto;border-top:0;border-right:1px solid var(--line)}
+.action:nth-child(5),.action:nth-child(6){grid-row:auto;grid-column:auto;border-top:0;padding:5px}
 .action button{min-height:34px;min-width:78px;flex-direction:row;gap:4px;font-size:10px}
 .footer button{min-height:18px;padding:0}
 }
@@ -203,13 +207,15 @@ h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
 <div class="module"><div class="labelrow"><span>OUTPUT</span><output id="level" class="readout">−∞ dB</output></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas></div></div>
 <div class="module"><div class="labelrow"><label for="volume">VOLUME</label><output id="volumeValue" class="readout">40%</output></div><input id="volume" type="range" min="0" max="100" value="40"></div>
 <div class="module"><div class="labelrow"><label for="space">SPACE</label><output id="spaceValue" class="readout">35%</output></div><input id="space" type="range" min="0" max="100" value="35" aria-label="Reverb space"></div>
+<div class="module"><div class="labelrow"><span><label for="tempo">STUTTER</label> <button class="stutter-switch" id="stutterToggle" aria-label="Stutter modulation" aria-pressed="true">ON</button></span><output id="tempoValue" class="readout">120 BPM</output></div><input id="tempo" type="range" min="20" max="320" step="1" value="120" aria-label="Stutter tempo"></div>
 <div class="action"><button id="scramble"><span aria-hidden="true">⤨</span> SCRAMBLE</button></div>
 <div class="action"><button class="hush" id="hush" disabled><span aria-hidden="true">◼</span> HUSH <small id="hushCount">(0)</small></button></div>
 </section>
 <footer class="footer"><span>HELLA.RICH / NODE_1956</span><button id="credits">CREDITS</button></footer>
 </main>
 <dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">About HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div></dialog>
-<script>
+<script type="module">
+import { createStutter } from './stutter.js';
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -231,7 +237,8 @@ const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor
 const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
 const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
 const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
-let ctx,master,dry,wet,reverb,analyser,compressor,wave,toastTimer,resizeQueued=false;
+let ctx,master,dry,wet,reverb,analyser,compressor,wave,stutter,toastTimer,resizeQueued=false;
+let tempo=120,stutterEnabled=true,tempoTimer;
 const audioCtor=window.AudioContext||window.webkitAudioContext;
 function param(p,value,t=.045){if(!ctx)return;const now=ctx.currentTime;p.cancelScheduledValues(now);p.setTargetAtTime(value,now,t)}
 function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
@@ -242,6 +249,9 @@ function initAudio(){
     ctx=new audioCtor();
     master=ctx.createGain();master.gain.value=0.40;
     dry=ctx.createGain();dry.gain.value=.82;wet=ctx.createGain();wet.gain.value=.21;
+    stutter=createStutter(ctx,tempo);
+    stutter.output.connect(dry);stutter.output.connect(wet);
+    stutter.setEnabled(stutterEnabled);
     reverb=ctx.createConvolver();
     // A locally synthesized stereo room impulse; no sample downloads.
     const seconds=1.9,length=Math.floor(ctx.sampleRate*seconds),ir=ctx.createBuffer(2,length,ctx.sampleRate);
@@ -269,7 +279,7 @@ function makeVoice(v){
   // Fundamental adds body at the high end of the field.
   const fundamental=ctx.createOscillator(),fg=ctx.createGain();fundamental.type='sine';fundamental.frequency.value=hzOf(v.y);fg.gain.value=.18;fundamental.connect(fg);fg.connect(out);
   const lfo=ctx.createOscillator(),vib=ctx.createGain();lfo.frequency.value=4.6+v.i*.34;vib.gain.value=8+v.i*1.4;lfo.connect(vib);vib.connect(source.detune);vib.connect(layer.detune);vib.connect(fundamental.detune);
-  out.gain.value=0;out.connect(panner);panner.connect(dry);panner.connect(wet);
+  out.gain.value=0;out.connect(panner);panner.connect(stutter.input);
   if(panner.pan)panner.pan.value=(v.x-.5)*.74;
   source.start();layer.start();fundamental.start();lfo.start();
   v.audio={source,layer,fundamental,lfo,vib,layerGain,sum,out,panner,resonators,fg};
@@ -306,6 +316,19 @@ function applyControls(){
   if(ctx&&master){param(master.gain,vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78)}
 }
 $('volume').addEventListener('input',applyControls);$('space').addEventListener('input',applyControls);
+function commitTempo(){clearTimeout(tempoTimer);if(stutter)stutter.setTempo(tempo)}
+$('tempo').addEventListener('input',()=>{
+  tempo=+$('tempo').value;$('tempoValue').textContent=tempo+' BPM';
+  $('tempo').setAttribute('aria-valuetext',tempo+' beats per minute');
+  clearTimeout(tempoTimer);tempoTimer=setTimeout(commitTempo,80);
+});
+$('tempo').addEventListener('change',commitTempo);
+$('stutterToggle').addEventListener('click',()=>{
+  stutterEnabled=!stutterEnabled;
+  $('stutterToggle').textContent=stutterEnabled?'ON':'OFF';
+  $('stutterToggle').setAttribute('aria-pressed',String(stutterEnabled));
+  if(stutter)stutter.setEnabled(stutterEnabled);
+});
 function bounds(v){const rect=grid.getBoundingClientRect(),size=v.el?.offsetWidth||50,padX=clamp((size*.52+2)/rect.width,.02,.47),padY=clamp((size*.5+10)/rect.height,.02,.47);return {rect,padX,padY}}
 function constrain(v){const {padX,padY}=bounds(v);v.x=clamp(v.x,padX,1-padX);v.y=clamp(v.y,padY,1-padY)}
 function renderVoice(v){
@@ -363,7 +386,7 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('pagehide',()=>{hush();if(ctx)ctx.suspend().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 const visuals={
-  about:{title:'About HELLA.VOX',html:'<p>Five small organisms, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Use Space for room ambience, Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–5 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
+  about:{title:'About HELLA.VOX',html:'<p>Five small organisms, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer. All five voices share a beat-synced stutter with a four-bar pattern of changing chops, accents, and fills. Use the Stutter switch to turn modulation on or off, and sweep the tempo from 20 to 320 BPM.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Use Space for room ambience, Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–5 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
   credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
 };
 let dialogReturn;

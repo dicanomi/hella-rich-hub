@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — VOX beat-synced stutter modulation
+
+- User requested a modulating on-beat stutter across all VOX voices, slow-to-crazy-fast range, and an ON/OFF switch.
+- Added shared browser-native control-buffer gating before the dry/reverb split. All five voices share one sample-clocked four-bar pattern with varying gate lengths, accents and short 32nd-note fills; no JavaScript timer drives playback.
+- Added Stutter ON/OFF switch and continuous 20–320 BPM slider. Smooth audio-path bypass crossfade; tempo changes retain musical phase and crossfade control signals. Reverb tails remain natural. Default 120 BPM, modulation ON.
+- Standalone module stutter.js, no dependencies or external APIs. Six Node tests cover slow/fast extremes, four-bar duration, bounded gain, smooth edges, variation and tempo validation. Type check and Cloudflare build passed.
+- Local browser: all five voices active, 20/320 BPM, bypass ON/OFF, Hush and console checks passed; desktop/mobile/landscape control layout visually inspected. No listening-quality guarantee; user can audition at localhost /vox.
+
+---
+
 ## 2026-12-17 — Codex — VOX homepage typography consistency
 
 - User requested homepage VOX typography match the product screenshot.
