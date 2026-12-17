@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — VOX size and motion consistency
+
+- User identified undersized forms and weak hover. Chose FM/Synth's faster visibly reactive behavior and roughly the original SVG footprint.
+- Corrected the previous VOX exception using slow Orb/Deck rotation. VOX now uses the same 0.002 idle / 0.006 hover group spin and 0.006 idle / 0.024 hover morph increment as FM/Synth, with identical smoothstep interpolation and hover smoothing.
+- Three precomputed organic contour targets per ring now morph through existing GPU buffers. No per-frame geometry/material allocation. Added stronger depth deformation on hover.
+- Hero forms enlarged 50%, centers tightened 20% to retain framing during rotation. Mobile has a scoped smaller/raised composition to keep geometry within the frame and clear of the headline. Static artwork and other products unchanged.
+- Local type check/build, visual idle/hover and desktop/mobile inspection completed. No console errors observed.
+
+---
+
 ## 2026-12-17 — Codex — Direct product routing correction
 
 - Production verification found /deck, /synth and /happy-human canonicalizing to the homepage with 308 responses. Explicit /index.html rewrites and the deck Function triggered Pages' clean-URL redirect.
