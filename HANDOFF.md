@@ -11,6 +11,14 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Approved interface deployed
+
+- User explicitly approved and requested deployment. Release f123ee0 pushed to origin/main. Cloudflare Pages and GitHub build/deploy checks all completed successfully.
+- Live /vox serves layout-22. Personal light/dark comparison: https://hella.rich/hella-vox-app/?v=f123ee0&design=1&theme=studio . Standard /vox stays dark and hides the preview switch as intended.
+- Release checks: all 63 VOX tests, TypeScript, Cloudflare production build and diff check pass. Live direct load/refresh verified ready=true, light grid 32px square, header divider 0px, inverted labels #4b4b4b, no footer. Verified ArrowRight Robot→Dream, Delay expansion, first Play seven voices/output meter, Pause retains selections; no browser console errors. Audio engine and physics unchanged. Main matched origin/main after release; this entry is a documentation-only follow-up.
+
+---
+
 ## 2026-12-17 — Codex — Subtle square grid and cleaner header
 
 - User approved reversed light-theme voice labels: charcoal #4b4b4b with #efefef text, no border/shadow, positioned below expanded geometry. User then chose a fine square grid in both themes and removal of redundant top horizontal divider.
