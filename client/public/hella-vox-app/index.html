@@ -132,13 +132,17 @@ h1{font-size:clamp(38px,10vw,65px)}
 .stage-foot{bottom:9px}
 .hints{font-size:10px;gap:8px;line-height:1.35}
 .hints .keys{display:none}
-.console{grid-template-columns:1.1fr .8fr 1.2fr}
+.console{grid-template-columns:1.1fr .8fr}
+.effects{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.effect-row{grid-template-columns:minmax(20px,1fr) 28px;gap:3px 5px}
+.effect-row button{grid-column:1 / -1;padding:6px 3px}
+.effect-row input[type=range]{margin:10px 0}
 .module{padding:10px;gap:7px}
 .module:nth-child(3){border-right:0}
-.action{grid-row:3;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
+.action{grid-row:4;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
 .module:nth-child(4){grid-column:1 / -1;border-top:1px solid var(--line);border-right:0}
 .action:nth-child(5){grid-column:span 1}
-.action:nth-child(6){grid-column:span 2;border-right:0}
+.action:nth-child(6){grid-column:span 1;border-right:0}
 .action button{min-height:40px;min-width:0;width:100%;flex-direction:row;gap:8px}
 .action button span{font-size:15px}
 .voice-tag{top:calc(100% - 10px);font-size:9px;padding:4px}
