@@ -1,3 +1,4 @@
+import { holdParameter } from './audio-support.js?v=flow-9';
 export const SPACE_MODES = ['reverb', 'echo', 'delay'];
 
 export function spaceSettings(mode, amount, bpm) {
@@ -54,7 +55,7 @@ export function createSpaceEffect(context, reverb, initialMode = 'reverb', initi
     const now = context.currentTime;
     for (const [param, value] of pairs) {
       if (first) param.value = value;
-      else { param.cancelAndHoldAtTime(now); param.linearRampToValueAtTime(value, now + .05); }
+      else { holdParameter(param, now); param.linearRampToValueAtTime(value, now + .05); }
     }
     first = false;
   }

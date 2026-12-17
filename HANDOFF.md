@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Organic separated Drift and Safari recovery
+
+- User requested organic movement without overlapping shapes and reported Safari silence despite a moving waveform. Other Safari sites played sound. Inspected native Safari: VOX tab unmuted, signal present. After opening the revised local instrument, user confirmed sound working; exact prior hardware/session cause was not established.
+- Replaced independent Drift paths with shared pixel-space flow, predicted proximity avoidance, gentle tangential passing, damped velocity, soft inward steering and substepped contact constraints. Collision radius includes the maximum breathing silhouette plus clearance. Dragged shapes retain priority. Deleted the retired single-object Drift implementation/tests.
+- Compact layout uses a spaced two/three/two starting arrangement and adaptive sizes; short mobile viewports can scroll instead of compressing the canvas into overlapping voices. Pitch and formant automation uses at least 350 ms glide while drifting.
+- Audio activation now waits for a running context before enabling a voice, anchors parameter automation, requests Safari playback session when available, and handles canceled pending starts. Added ENABLE SOUND / SOUND ON inside the existing waveform, rebuilding the context while restoring selected voices. No extra control panel. Audio automation has a guarded hold fallback.
+- Twenty-eight tests passed: 3-minute non-overlap simulations at three speeds on desktop/mobile, bounded per-frame movement, pinned drag priority, audio resume failure/closed handling, automation fallback, and existing synthesis/rhythm/geometry checks. Type check/build passed. Browser checked recovery preserves an active voice, Drift at max speed, desktop/mobile actual silhouette gaps, and no console errors. Native Safari revised instrument showed four active voices and user confirmed audible sound. Version flow-9.
+
+---
+
 ## 2026-12-17 — Codex — Breathing rotation, Drift and voice characters
 
 - User requested continuous 3D rotation, smooth expanding/contracting, effect names replacing SPACE, and Drift moving shapes through actual sound coordinates. Chose all seven shapes moving with only enabled voices audible, one global VOICE selector, and ROBOT as default.

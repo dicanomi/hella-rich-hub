@@ -1,3 +1,4 @@
+import { holdParameter } from './audio-support.js?v=flow-9';
 // Shared, sample-clocked vocal gating. No timers drive the rhythm.
 const PATTERNS = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -100,7 +101,7 @@ export function createStutter(context, initialBpm = 120, voiceCount = 7) {
     const previous = current;
     current = { channels, start: when, beat, bpm: nextBpm, previous };
     if (previous) previous.channels.forEach(channel => {
-      channel.mix.gain.cancelAndHoldAtTime(when);
+      holdParameter(channel.mix.gain, when);
       channel.mix.gain.linearRampToValueAtTime(0, when + .03);
       channel.source.onended = () => {
         channel.source.disconnect(); channel.mix.disconnect();
@@ -112,7 +113,7 @@ export function createStutter(context, initialBpm = 120, voiceCount = 7) {
   function setEnabled(enabled) {
     const now = context.currentTime;
     for (const [mix, value] of [[effectMix, enabled ? 1 : 0], [bypassMix, enabled ? 0 : 1]]) {
-      mix.gain.cancelAndHoldAtTime(now); mix.gain.linearRampToValueAtTime(value, now + .03);
+      holdParameter(mix.gain, now); mix.gain.linearRampToValueAtTime(value, now + .03);
     }
   }
   function setActiveVoices(next) {

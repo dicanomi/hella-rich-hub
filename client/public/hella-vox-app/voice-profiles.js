@@ -11,18 +11,3 @@ export function profilePitch(y,profile) {
   for(let n=profile.low;n<=profile.high;n++)if(profile.scale.includes(n%12)&&Math.abs(n-raw)<distance){best=n;distance=Math.abs(n-raw)}
   return best;
 }
-// Smooth bounded flow. Manual dragging updates the same state, so release never snaps.
-export function advanceDrift(state,seconds,time,index,rate,padX,padY) {
-  const dt=Math.min(.08,Math.max(0,seconds)),speed=.012+Math.pow(rate,1.7)*.15;
-  const phase=index*2.399963;
-  const edge=(position,pad)=>Math.max(0,pad+.16-position)*12-Math.max(0,position-(.84-pad))*12;
-  const tx=(Math.sin(time*.19+phase)+Math.cos(time*.11+phase*.7)*.5+edge(state.x,padX))*speed;
-  const ty=(Math.cos(time*.16+phase)+Math.sin(time*.13+phase*.6)*.5+edge(state.y,padY))*speed;
-  const mix=1-Math.exp(-dt/1.1);
-  state.vx=(state.vx||0)+(tx-(state.vx||0))*mix;
-  state.vy=(state.vy||0)+(ty-(state.vy||0))*mix;
-  const x=state.x+state.vx*dt,y=state.y+state.vy*dt;
-  state.x=Math.min(1-padX,Math.max(padX,x));state.y=Math.min(1-padY,Math.max(padY,y));
-  if(x!==state.x)state.vx*=-.5;if(y!==state.y)state.vy*=-.5;
-  return state;
-}
