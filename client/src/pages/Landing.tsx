@@ -28,6 +28,24 @@ const CARD_ORB         = `${import.meta.env.BASE_URL}card-orb-v4.webp`;
 const CARD_FOURCAST    = `${import.meta.env.BASE_URL}card-fourcast-v4.webp`;
 const RADIO_CARD       = `${import.meta.env.BASE_URL}card-radio-v4.webp`;
 const CARD_HELLA_FM    = `${import.meta.env.BASE_URL}card-hella-fm-v2.webp`;
+const CARD_VOX = import.meta.env.BASE_URL + 'card-vox.webp';
+const VOX_LINES = import.meta.env.BASE_URL + 'vox.svg';
+
+function useVoxArtwork() {
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return reduced ? import.meta.env.BASE_URL + 'vox-still.svg' : VOX_LINES;
+}
+
+function VoxLines() {
+  const src = useVoxArtwork();
+  return <img alt="" src={src} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />;
+}
 const CARD_HELLA_DECK  = `${import.meta.env.BASE_URL}card-hella-deck-v1.webp`;
 const CARD_HELLA_SYNTH = `${import.meta.env.BASE_URL}card-hella-synth-v1.webp`;
 const CARD_HELLA_CONVERT = `${import.meta.env.BASE_URL}card-hella-convert-v1.webp`;
@@ -35,6 +53,7 @@ const CARD_HELLA_EFFECTS = `${import.meta.env.BASE_URL}card-hella-effects-v2.web
 const CARD_HAPPY_HUMAN = `${import.meta.env.BASE_URL}card-happy-human-v1.webp`;
 
 const PRODUCT_SURFACES = [
+  'HELLA.VOX',
   'HELLA•4',
   'HAPPY HUMAN',
   'HELLA.FM',
@@ -366,6 +385,7 @@ function AboutModal({ onClose, onOpenCredits }: { onClose: () => void; onOpenCre
           <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 'clamp(8px,0.85vw,10px)', letterSpacing: '0.22em', color: 'rgba(255,255,255,0.28)', textTransform: 'uppercase', marginBottom: '16px' }}>The products</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {[
+              { title: 'HELLA.VOX', tagline: 'Five strange little organisms. One increasingly questionable choir.', href: '/vox' },
               { title: 'HELLA•4', tagline: 'A reel recorder for field takes, cue loops, and tape-touching trouble.', href: '/deck' },
               { title: 'HAPPY HUMAN', tagline: 'A labor archive for jobs that were already politely deleted.', href: '/happy-human' },
               { title: 'HELLA.FM', tagline: 'Preprogrammed local frequencies for the end of normal radio.',    href: '/hella.fm' },
@@ -866,7 +886,7 @@ function ProjectCard({ slug, title, tagline, image, index, live = true, cta, fea
       }}>
         {mediaMode === 'line' ? (
           <Suspense fallback={null}>
-            <ProductLineSculpture slug={slug} active hovered={hovered} />
+            {slug === 'vox' ? <VoxLines /> : <ProductLineSculpture slug={slug} active hovered={hovered} />}
           </Suspense>
         ) : null}
       </div>
@@ -995,13 +1015,14 @@ const CROSS_AWARENESS: Record<string, string[]> = {
   'fourcast':    ['THE EYE PREDICTED THIS.', 'OUTCOME CALCULATED.', 'SIGNAL DETECTED.'],
   'happy-human': ['THE ARCHIVE FILED AN APPEAL.', 'THE SYSTEM APPROVED THE LAYOFF.', 'FOURCAST PREDICTED THIS.'],
   'hella.fm':    ['HELLA_RADIO DETECTED A LOCAL SIGNAL.', 'DEAD AIR IS KEEPING TIME.', 'THE STATION REMEMBERS THE ROOM.'],
+  'vox': ['THE CHOIR IS WARMING UP.'],
   'deck':        ['HELLA.FM SENT A FIELD TAKE.', 'THE TAPE IS STILL WARM.', 'A CUE IS WAITING ON THE REEL.'],
   'synth':       ['AETHER HEARD A NEW OSCILLATOR.', 'THE SIGNAL CHAIN IS ARMED.', 'HUMAN MODULATION DETECTED.'],
   'tools/convert': ['THE IMAGE CHANGED ITS NAME.', 'THE FORMAT MACHINE IS READY.', 'NO PAYMENT STEP DETECTED.'],
   'tools/effects': ['THE IMAGE FOUND A NEW MOOD.', 'THE FILTER MACHINE IS READY.', 'NO PAYMENT STEP DETECTED.'],
 };
 
-const PRODUCT_SLUGS = ['deck', 'hella.fm', 'synth', 'tools/convert', 'tools/effects', 'happy-human', 'orb', 'the-eye', 'space-drone', 'aether', 'dead-air', 'fourcast'];
+const PRODUCT_SLUGS = ['vox', 'deck', 'hella.fm', 'synth', 'tools/convert', 'tools/effects', 'happy-human', 'orb', 'the-eye', 'space-drone', 'aether', 'dead-air', 'fourcast'];
 
 // ── Main Landing ───────────────────────────────────────────────────────────
 // ── FeaturedCard — large showcase card (premium curated browsing) ─────────────
@@ -1053,7 +1074,7 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
         }}>
           {mediaMode === 'line' ? (
             <Suspense fallback={null}>
-              <ProductLineSculpture slug={slug} active hovered={hovered} />
+              {slug === 'vox' ? <VoxLines /> : <ProductLineSculpture slug={slug} active hovered={hovered} />}
             </Suspense>
           ) : null}
         </div>
@@ -1100,6 +1121,7 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
 
 function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch' }: { slug: string; title: string; desc: string; img: string; cta?: string }) {
   const [hovered, setHovered] = useState(false);
+  const voxArtwork = useVoxArtwork();
   return (
     <Link
       href={'/' + slug}
@@ -1110,7 +1132,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch' }: { slug: st
     >
       <img
         className="hr-grid-hero__image"
-        src={img}
+        src={slug === 'vox' && img === VOX_LINES ? voxArtwork : img}
         alt=""
         aria-hidden="true"
         width={1086}
@@ -1198,7 +1220,7 @@ function ArchiveRow({ slug, n, title, desc, img, mediaMode = 'image' }: { slug: 
         }}>
           {mediaMode === 'line' ? (
             <Suspense fallback={null}>
-              <ProductLineSculpture slug={slug} active hovered={hovered} />
+              {slug === 'vox' ? <VoxLines /> : <ProductLineSculpture slug={slug} active hovered={hovered} />}
             </Suspense>
           ) : null}
         </span>
@@ -1537,31 +1559,33 @@ export default function Landing() {
         }}>
           {view === 'gallery' ? (
           <>
-          <ProjectCard slug="deck" title="HELLA•4" tagline="A reel recorder for field takes, cue loops, and tape-touching trouble." cta="Record" image={CARD_HELLA_DECK} index={1} enterDelay={80} mediaMode={mediaMode} />
-          <ProjectCard slug="hella.fm"   title="HELLA.FM"    tagline="Preprogrammed local frequencies for the end of normal radio." cta="Tune In" image={CARD_HELLA_FM}    index={2} enterDelay={140} mediaMode={mediaMode} />
-          <ProjectCard slug="synth" title="HELLA.SYNTH" tagline="A browser-native instrument with a hand-written audio engine." cta="Play" image={CARD_HELLA_SYNTH} index={3} enterDelay={200} mediaMode={mediaMode} />
-          <ProjectCard slug="tools/convert" title="HELLA CONVERT" tagline="Convert image files in your browser. No account, no payment step." cta="Convert" image={CARD_HELLA_CONVERT} index={4} enterDelay={260} mediaMode={mediaMode} />
-          <ProjectCard slug="tools/effects" title="HELLA EFFECTS" tagline="Apply hella.rich photo styles in your browser. No account, no payment step." cta="Style" image={CARD_HELLA_EFFECTS} index={5} enterDelay={320} mediaMode={mediaMode} />
-          <ProjectCard slug="happy-human" title="HAPPY HUMAN" tagline="A labor archive for jobs that were already politely deleted." cta="Apply" image={CARD_HAPPY_HUMAN} index={6} enterDelay={380} mediaMode={mediaMode} />
-          <ProjectCard slug="radio"      title="HELLA_RADIO" tagline="A late-night signal you tune into." cta="Tune In" image={RADIO_CARD}       index={7} enterDelay={440} mediaMode={mediaMode} />
-          <ProjectCard slug="orb"        title="ORB"         tagline="A living object." cta="Touch It" image={CARD_ORB}          index={8} enterDelay={500} mediaMode={mediaMode} />
-          <ProjectCard slug="dead-air"   title="DEAD AIR"    tagline="Late night radio scanner." cta="Tune In" image={CARD_DEAD_AIR}   index={9} enterDelay={560} mediaMode={mediaMode} />
-          <ProjectCard slug="aether"     title="ÆTHER"       tagline="Impossible to sound bad." image={CARD_AETHER}      index={10} enterDelay={620} mediaMode={mediaMode} />
-          <ProjectCard slug="space-drone" title="SPACE DRONE" tagline="A drifting machine for doing absolutely nothing." image={CARD_SPACE_DRONE} index={11} enterDelay={680} mediaMode={mediaMode} />
-          <ProjectCard slug="fourcast"   title="FOURCAST"    tagline="A weather app predicting the end of the world. Politely." cta="Check My Day" image={CARD_FOURCAST}   index={12} enterDelay={740} mediaMode={mediaMode} />
-          <ProjectCard slug="the-eye"    title="THE EYE"     tagline="A strange object that notices you." cta="Look" image={CARD_THE_EYE}    index={13} enterDelay={800} mediaMode={mediaMode} />
+          <ProjectCard slug="vox" title="HELLA.VOX" tagline="Five strange little organisms. One increasingly questionable choir." cta="Launch" image={CARD_VOX} index={1} mediaMode={mediaMode} />
+          <ProjectCard slug="deck" title="HELLA•4" tagline="A reel recorder for field takes, cue loops, and tape-touching trouble." cta="Record" image={CARD_HELLA_DECK} index={2} enterDelay={80} mediaMode={mediaMode} />
+          <ProjectCard slug="hella.fm"   title="HELLA.FM"    tagline="Preprogrammed local frequencies for the end of normal radio." cta="Tune In" image={CARD_HELLA_FM}    index={3} enterDelay={140} mediaMode={mediaMode} />
+          <ProjectCard slug="synth" title="HELLA.SYNTH" tagline="A browser-native instrument with a hand-written audio engine." cta="Play" image={CARD_HELLA_SYNTH} index={4} enterDelay={200} mediaMode={mediaMode} />
+          <ProjectCard slug="tools/convert" title="HELLA CONVERT" tagline="Convert image files in your browser. No account, no payment step." cta="Convert" image={CARD_HELLA_CONVERT} index={5} enterDelay={260} mediaMode={mediaMode} />
+          <ProjectCard slug="tools/effects" title="HELLA EFFECTS" tagline="Apply hella.rich photo styles in your browser. No account, no payment step." cta="Style" image={CARD_HELLA_EFFECTS} index={6} enterDelay={320} mediaMode={mediaMode} />
+          <ProjectCard slug="happy-human" title="HAPPY HUMAN" tagline="A labor archive for jobs that were already politely deleted." cta="Apply" image={CARD_HAPPY_HUMAN} index={7} enterDelay={380} mediaMode={mediaMode} />
+          <ProjectCard slug="radio"      title="HELLA_RADIO" tagline="A late-night signal you tune into." cta="Tune In" image={RADIO_CARD}       index={8} enterDelay={440} mediaMode={mediaMode} />
+          <ProjectCard slug="orb"        title="ORB"         tagline="A living object." cta="Touch It" image={CARD_ORB}          index={9} enterDelay={500} mediaMode={mediaMode} />
+          <ProjectCard slug="dead-air"   title="DEAD AIR"    tagline="Late night radio scanner." cta="Tune In" image={CARD_DEAD_AIR}   index={10} enterDelay={560} mediaMode={mediaMode} />
+          <ProjectCard slug="aether"     title="ÆTHER"       tagline="Impossible to sound bad." image={CARD_AETHER}      index={11} enterDelay={620} mediaMode={mediaMode} />
+          <ProjectCard slug="space-drone" title="SPACE DRONE" tagline="A drifting machine for doing absolutely nothing." image={CARD_SPACE_DRONE} index={12} enterDelay={680} mediaMode={mediaMode} />
+          <ProjectCard slug="fourcast"   title="FOURCAST"    tagline="A weather app predicting the end of the world. Politely." cta="Check My Day" image={CARD_FOURCAST}   index={13} enterDelay={740} mediaMode={mediaMode} />
+          <ProjectCard slug="the-eye"    title="THE EYE"     tagline="A strange object that notices you." cta="Look" image={CARD_THE_EYE}    index={14} enterDelay={800} mediaMode={mediaMode} />
           </>
           ) : view === 'featured' ? (
           <div className="hr-featured-view">
             <FeaturedHeroCard
-              slug="deck"
-              title="HELLA•4"
-              desc="A reel recorder for field takes, cue loops, and tape-touching trouble."
-              img={CARD_HELLA_DECK}
+              slug="vox"
+              title="HELLA.VOX"
+              desc="Five strange little organisms. One increasingly questionable choir."
+              img={mediaMode === 'line' ? VOX_LINES : CARD_VOX}
               cta="Launch"
             />
             <div className="hr-featured-grid">
             {[
+              { slug: 'deck', title: 'HELLA•4', desc: 'A reel recorder for field takes, cue loops, and tape-touching trouble.', img: CARD_HELLA_DECK },
               { slug: 'hella.fm',    title: 'HELLA.FM', desc: 'Preprogrammed local frequencies for the end of normal radio.', img: CARD_HELLA_FM },
               { slug: 'synth', title: 'HELLA.SYNTH', desc: 'A browser-native instrument with a hand-written audio engine.', img: CARD_HELLA_SYNTH },
               { slug: 'tools/convert', title: 'HELLA CONVERT', desc: 'Convert image files in your browser. No account, no payment step.', img: CARD_HELLA_CONVERT },
@@ -1582,19 +1606,20 @@ export default function Landing() {
           ) : (
           <div role="list" style={{ display: 'flex', flexDirection: 'column', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
             {[
-              { slug: 'deck',        n: '01', title: 'HELLA•4',  desc: 'A reel recorder for field takes, cue loops, and tape-touching trouble.', img: CARD_HELLA_DECK },
-              { slug: 'hella.fm',    n: '02', title: 'HELLA.FM',    desc: 'Preprogrammed local frequencies for the end of normal radio.', img: CARD_HELLA_FM },
-              { slug: 'synth', n: '03', title: 'HELLA.SYNTH', desc: 'A browser-native instrument with a hand-written audio engine.', img: CARD_HELLA_SYNTH },
-              { slug: 'tools/convert', n: '04', title: 'HELLA CONVERT', desc: 'Convert image files in your browser. No account, no payment step.', img: CARD_HELLA_CONVERT },
-              { slug: 'tools/effects', n: '05', title: 'HELLA EFFECTS', desc: 'Apply hella.rich photo styles in your browser. No account, no payment step.', img: CARD_HELLA_EFFECTS },
-              { slug: 'happy-human', n: '06', title: 'HAPPY HUMAN', desc: 'A labor archive for jobs that were already politely deleted.', img: CARD_HAPPY_HUMAN },
-              { slug: 'radio',       n: '07', title: 'HELLA_RADIO', desc: 'A late-night signal you tune into.', img: RADIO_CARD },
-              { slug: 'orb',         n: '08', title: 'ORB',         desc: 'A living object. Seven moods rendered as sound and color.', img: CARD_ORB },
-              { slug: 'dead-air',    n: '09', title: 'DEAD AIR',    desc: 'Lost transmissions and impossible frequencies.', img: CARD_DEAD_AIR },
-              { slug: 'aether',      n: '10', title: 'ÆTHER',       desc: 'Impossible to sound bad.', img: CARD_AETHER },
-              { slug: 'space-drone', n: '11', title: 'SPACE DRONE', desc: 'A drifting machine for doing absolutely nothing.', img: CARD_SPACE_DRONE },
-              { slug: 'fourcast',    n: '12', title: 'FOURCAST',    desc: 'A weather app predicting the end of the world. Politely.', img: CARD_FOURCAST },
-              { slug: 'the-eye',     n: '13', title: 'THE EYE',     desc: 'A strange object that notices you.', img: CARD_THE_EYE },
+              { slug: 'vox', n: '01', title: 'HELLA.VOX', desc: 'Five strange little organisms. One increasingly questionable choir.', img: CARD_VOX },
+              { slug: 'deck',        n: '02', title: 'HELLA•4',  desc: 'A reel recorder for field takes, cue loops, and tape-touching trouble.', img: CARD_HELLA_DECK },
+              { slug: 'hella.fm',    n: '03', title: 'HELLA.FM',    desc: 'Preprogrammed local frequencies for the end of normal radio.', img: CARD_HELLA_FM },
+              { slug: 'synth', n: '04', title: 'HELLA.SYNTH', desc: 'A browser-native instrument with a hand-written audio engine.', img: CARD_HELLA_SYNTH },
+              { slug: 'tools/convert', n: '05', title: 'HELLA CONVERT', desc: 'Convert image files in your browser. No account, no payment step.', img: CARD_HELLA_CONVERT },
+              { slug: 'tools/effects', n: '06', title: 'HELLA EFFECTS', desc: 'Apply hella.rich photo styles in your browser. No account, no payment step.', img: CARD_HELLA_EFFECTS },
+              { slug: 'happy-human', n: '07', title: 'HAPPY HUMAN', desc: 'A labor archive for jobs that were already politely deleted.', img: CARD_HAPPY_HUMAN },
+              { slug: 'radio',       n: '08', title: 'HELLA_RADIO', desc: 'A late-night signal you tune into.', img: RADIO_CARD },
+              { slug: 'orb',         n: '09', title: 'ORB',         desc: 'A living object. Seven moods rendered as sound and color.', img: CARD_ORB },
+              { slug: 'dead-air',    n: '10', title: 'DEAD AIR',    desc: 'Lost transmissions and impossible frequencies.', img: CARD_DEAD_AIR },
+              { slug: 'aether',      n: '11', title: 'ÆTHER',       desc: 'Impossible to sound bad.', img: CARD_AETHER },
+              { slug: 'space-drone', n: '12', title: 'SPACE DRONE', desc: 'A drifting machine for doing absolutely nothing.', img: CARD_SPACE_DRONE },
+              { slug: 'fourcast',    n: '13', title: 'FOURCAST',    desc: 'A weather app predicting the end of the world. Politely.', img: CARD_FOURCAST },
+              { slug: 'the-eye',     n: '14', title: 'THE EYE',     desc: 'A strange object that notices you.', img: CARD_THE_EYE },
             ].map(p => (
               <ArchiveRow key={p.slug} slug={p.slug} n={p.n} title={p.title} desc={p.desc} img={p.img} mediaMode={mediaMode} />
             ))}

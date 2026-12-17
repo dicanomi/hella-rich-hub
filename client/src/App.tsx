@@ -31,6 +31,7 @@ const FourcastPage   = lazy(() => import("./pages/FourcastPage"));
 const RadioPage      = lazy(() => import("./pages/RadioPage"));
 const HellaFmPage    = lazy(() => import("./pages/HellaFmPage"));
 const HellaDeckPage  = lazy(() => import("./pages/HellaDeckPage"));
+const HellaVoxPage = lazy(() => import("./pages/HellaVoxPage"));
 const HellaSynthPage = lazy(() => import("./pages/HellaSynthPage"));
 const ToolsConvertPage = lazy(() => import("./pages/ToolsConvertPage"));
 const ToolsEffectsPage = lazy(() => import("./pages/ToolsEffectsPage"));
@@ -91,6 +92,8 @@ function AppRoutes() {
           <Route path="/radio/" component={RadioPage} />
           <Route path="/hella.fm" component={HellaFmPage} />
           <Route path="/hella.fm/" component={HellaFmPage} />
+          <Route path="/vox" component={HellaVoxPage} />
+          <Route path="/vox/" component={HellaVoxPage} />
           <Route path="/deck" component={HellaDeckPage} />
           <Route path="/deck/" component={HellaDeckPage} />
           <Route path="/synth" component={HellaSynthPage} />

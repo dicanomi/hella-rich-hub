@@ -36,7 +36,7 @@ export function ContactModal({ onClose }: ContactModalProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!email || !message) return;
     const honeypot = (e.currentTarget.elements.namedItem('_gotcha') as HTMLInputElement | null)?.value ?? '';

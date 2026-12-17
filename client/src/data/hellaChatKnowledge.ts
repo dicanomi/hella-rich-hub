@@ -41,8 +41,8 @@ const PRODUCT_LINKS: HellaChatLink[] = [
 
 const PRODUCT_MATCH_TERMS = PRODUCT_LINKS.flatMap(({ label, href }) => [
   label,
-  href.replace(/^\//, ""),
-  href.replace(/^\//, "").replace(/[-/]/g, " "),
+  (href ?? "").replace(/^\//, ""),
+  (href ?? "").replace(/^\//, "").replace(/[-/]/g, " "),
 ]);
 
 const CORE_SITE_TERMS = [

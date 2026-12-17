@@ -11,6 +11,33 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-17 — Codex — Approved VOX release and dependency maintenance
+
+- User explicitly approved deployment and requested security, development and speed review.
+- Updated Vite 8.4.4, React 19.3.1, plugin-react 6.3.1, Vitest 5.1.2 and compatible dependency releases. Pinned pnpm 10.34.10; removed redundant local pnpm, unused Axios, add, unused template Home/Streamdown, incompatible JSX instrumentation. Preserved the router patch and application architecture.
+- Dependency audit: 190 reported vulnerabilities across 779 dependency entries before; zero known advisories across 422 after. Patched typography parser through a targeted override. This is a dependency/source review, not a penetration test.
+- Type check now passes: contact form type, optional chat href handling, retired archive excluded from active app compilation. Retired source retained.
+- Converter page chunk reduced from 1,383.90 KB to 31.32 KB by loading the 1,352 KB HEIC decoder only for HEIC input. Main app chunk 196.18 KB to 165.18 KB (build output, uncompressed, not a CWV measurement).
+- VOX waveform throttled to 30fps active / 4fps idle and skips hidden tabs. Capture permissions disabled on VOX static route; dev server defaults loopback. Staging CI uses Node 24 and frozen lockfile.
+- Locked install, type check and Cloudflare production build passed. All 14 product routes smoke-tested locally without console errors; VOX audio retested. Existing visual design retained. HEIC decoder still produces a large lazy chunk warning.
+- Publishing through existing main/GitHub/Cloudflare integration; production verification follows the push.
+
+---
+
+## 2026-12-17 — Codex — HELLA.VOX local creative review
+
+- Fresh isolated checkout from GitHub main `9bee9a2cf30631b28a7dc5e8810366b8086d40e9`; remote main matched the supplied patch base. Older checkouts preserved unchanged.
+- Inspected Desktop HELLA-VOX.zip and vox.patch. `git apply --check` passed before applying; launcher was not executed.
+- Added /vox, homepage featured placement, HELLA•4 first in the grid, all catalog views, navigation, random discovery, product surfaces, sitemap and llms.txt.
+- Approved WebP and animated SVG preserved. Added animation-free SVG derivative and live reduced-motion selection; VOX hero now uses the existing cover scaling after creative review identified side gaps with contain. Saved media preference retained. Removed experiment references from instrument About/Credits.
+- Locked dependencies installed using pnpm 10.4.1. Production Cloudflare Vite build passed; existing convert chunk warning remains. No package or hosting configuration changes.
+- Local preview: http://127.0.0.1:4174/ and /vox, running via Vite production preview. Both opened in Safari. Safari simultaneous audio and fullscreen enter/exit verified. Catalog modes/toggle/order and animated hero verified in Safari.
+- Isolated browser: five simultaneous voices, waveform, drag pitch/vowel, keyboard 1/2, Scramble, Hush, About; no console warnings/errors. Portrait 390x844, landscape 844x390 and tablet 1024x768 visually reviewed. Real-device multitouch remains unverified; no listening-quality claim.
+- Full type check fails in archived products, ContactModal and hellaChatKnowledge; no HELLA.VOX diagnostics. See sibling baseline-typecheck.txt for unchanged-main check.
+- Historical checkpoint: local creative review; deployment was subsequently authorized in the entry above.
+
+---
+
 ## 2026-12-04 14:40 — Claude — Diagrid pricing review published
 
 **Did:**

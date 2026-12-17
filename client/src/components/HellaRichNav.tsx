@@ -17,6 +17,7 @@ interface NavProject {
 
 // Order matches the homepage product list exactly
 const PROJECTS: NavProject[] = [
+  { title: 'HELLA.VOX', slug: '/vox' },
   { title: 'HELLA•4', slug: '/deck' },
   { title: 'HAPPY HUMAN', slug: '/happy-human' },
   { title: 'HELLA.FM', slug: '/hella.fm' },
@@ -53,7 +54,7 @@ export function HellaRichNav() {
 
   // Early return AFTER all hooks
   const isLanding = location === '/';
-  if (isLanding) return null;
+  if (isLanding || location === '/vox' || location === '/vox/') return null;
 
   const currentProject = PROJECTS.find(p => location.startsWith(p.slug));
 

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e0e">
+<title>HELLA.VOX — Cosmic Blob Choir | hella.rich</title>
+<style>
+:root{
+  color-scheme:dark; --bg:#0d0e0e; --panel:#111313; --grid:#292d2a; --line:#30332f; --text:#eae8df; --muted:#a3a69c; --dim:#666c64; --accent:#efcf7b;
+  --pad:clamp(12px,2.5vw,42px); --unit:clamp(8px,1vw,16px); --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace; --sans:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--mono);overscroll-behavior:none;}
+body{min-height:100svh;}
+button,input,a{font:inherit}
+button,a{ -webkit-tap-highlight-color:transparent; }
+button{border:1px solid var(--line);border-radius:3px;background:#181b19;color:var(--text);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):hover{border-color:#777d71;background:#202420}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.shell{height:100dvh;min-height:440px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(8px,1.3vh,16px);padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));max-width:2400px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:clamp(9px,1.3vh,18px)}
+.brand{font-size:clamp(10px,1vw,13px);letter-spacing:.12em;white-space:nowrap;display:flex;gap:10px;align-items:center}
+.brand .mark{font-size:14px;color:var(--accent)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.ghost{font-size:clamp(10px,.95vw,12px);padding:8px 12px;min-height:36px;letter-spacing:.05em;background:transparent}
+.instrument{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.25vh,14px)}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.heading{display:flex;align-items:baseline;gap:clamp(8px,1.7vw,26px);flex-wrap:wrap}
+h1{margin:0;font-family:var(--sans);font-size:clamp(36px,6.5vw,94px);letter-spacing:-.075em;line-height:.86;font-weight:800}
+.subtitle{margin:0;font-size:clamp(11px,1.1vw,14px);color:var(--muted);letter-spacing:-.025em}
+.status{display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:clamp(10px,.95vw,12px);color:var(--muted)}
+.led{width:8px;height:8px;border:1px solid #8e9384;border-radius:50%;display:inline-block;background:#3b423b}
+.status.singing .led{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px #efcf7b9a}
+.status strong{color:var(--text);font-weight:500}
+.stage{min-height:0;min-width:0;position:relative;border:1px solid #353932;border-radius:5px;overflow:hidden;background:#101311;isolation:isolate;touch-action:none;user-select:none}
+.stage:before{position:absolute;inset:0;content:"";pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#252b2352,transparent 68%);z-index:-1}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.45}
+.stage-head{position:absolute;top:clamp(10px,2vh,24px);left:clamp(12px,2vw,28px);right:clamp(12px,2vw,28px);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:clamp(10px,.9vw,12px);letter-spacing:.07em;color:#a0a59a;pointer-events:none}
+.stage-head span:last-child{color:#787f73}
+.stage-grid{position:absolute;left:clamp(46px,6vw,95px);right:clamp(18px,4vw,65px);top:clamp(43px,8%,58px);bottom:clamp(43px,9%,65px);border:1px solid #41473d;pointer-events:none}
+.gridlines{position:absolute;inset:0;background-image:linear-gradient(to right,transparent calc(100% - 1px),#3b4237 0),linear-gradient(to bottom,transparent calc(100% - 1px),#3b4237 0);background-size:calc(100% / 3) 100%,100% 25%}
+.gridlines:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#67705d 0.7px,transparent .8px);background-size:clamp(12px,1.5vw,22px) clamp(12px,1.5vw,22px);opacity:.25}
+.pitch-labels{position:absolute;left:0;top:0;bottom:0;transform:translateX(calc(-100% - 9px));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:#8e9688;font-size:clamp(9px,.8vw,11px);letter-spacing:.025em}
+.vowel-labels{position:absolute;left:0;right:0;bottom:-25px;display:flex;justify-content:space-between;color:#aaa99b;font-size:clamp(10px,.95vw,13px);letter-spacing:.08em}
+.vowel-labels span:first-child,.vowel-labels span:last-child{position:relative}
+.vowel-labels span:first-child{left:-4px}.vowel-labels span:last-child{right:-4px}
+.axis-y{position:absolute;left:clamp(7px,1.5vw,22px);top:50%;writing-mode:vertical-rl;rotate:180deg;color:#9ca396;letter-spacing:.13em;font-size:9px;pointer-events:none;transform:translateY(50%)}
+.stage-foot{position:absolute;bottom:clamp(8px,1.2vh,16px);left:clamp(10px,2vw,26px);right:clamp(10px,2vw,26px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#70786a;font-size:clamp(9px,.85vw,11px)}
+.blob-field{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.blob{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0!important;outline:none;border-radius:0;background:transparent!important;transform:translate(-50%,-50%);width:var(--size);height:var(--size);padding:0;touch-action:none;cursor:grab;z-index:2;color:var(--text)}
+.blob.dragging{cursor:grabbing;z-index:5}
+.blob:focus-visible{outline:2px solid var(--accent);outline-offset:5px;border-radius:50%}
+.body{position:absolute;inset:0;border-radius:47% 53% 48% 52% / 50% 45% 55% 50%;background:var(--skin);box-shadow:inset 0 0 0 1px #ffffff30,inset 0 -9px 14px #0003,0 10px 26px #0006;animation:breathe 5s ease-in-out infinite alternate;animation-delay:var(--delay);transform-origin:center;transition:filter .2s;overflow:hidden}
+.body:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#12170f 0.65px,transparent .9px);background-size:4px 4px;opacity:.09;pointer-events:none}
+.body:before{content:"";position:absolute;top:10%;left:13%;width:36%;height:23%;border-radius:50%;background:#fff;opacity:.10;filter:blur(5px);transform:rotate(-20deg)}
+.blob:hover .body{filter:brightness(1.13)}
+.blob.singing .body{animation:breathe 1.25s ease-in-out infinite alternate;box-shadow:inset 0 0 0 1px #fff4,inset 0 -9px 14px #0003,0 0 26px -3px var(--skin)}
+@keyframes breathe{0%{border-radius:47% 53% 48% 52% / 50% 45% 55% 50%;transform:scale(.98,1.015)} 100%{border-radius:56% 44% 54% 46% / 48% 56% 44% 52%;transform:scale(1.02,.97)}}
+.ring{position:absolute;inset:-9%;border-radius:50%;border:1px solid var(--skin);opacity:0;pointer-events:none}
+.blob.singing .ring{animation:resonate 1.7s ease-out infinite}
+@keyframes resonate{0%{opacity:.72;transform:scale(.98)}100%{opacity:0;transform:scale(1.32)}}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8%;transform:translateY(-3%);pointer-events:none}
+.eyes{display:flex;justify-content:center;gap:14%;width:74%}
+.eye{width:23%;aspect-ratio:1;border-radius:50%;background:#f4f2e6;display:grid;place-items:center;box-shadow:0 0 0 1px #1112;overflow:hidden;animation:blink 5.7s infinite;animation-delay:var(--delay)}
+.eye:after{content:"";width:47%;aspect-ratio:1;border-radius:50%;background:#171a17;transform:translate(var(--lookx,0px),var(--looky,0px));}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+.mouth{width:19%;height:12%;border:clamp(2px,.3vw,4px) solid #20261b;border-top:0;border-radius:0 0 50% 50%;transition:width .13s,height .13s,border-radius .13s}
+.blob.singing .mouth{width:var(--mouthw,18%);height:var(--mouthh,18%);background:#20251d;border:0;border-radius:48%;animation:sing .22s ease-in-out infinite alternate}
+@keyframes sing{to{transform:scaleY(.84)}}
+.voice-tag{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;border:1px solid #343a32;color:#b5b9a9;background:#131713e8;border-radius:2px;white-space:nowrap;font-size:clamp(9px,.82vw,11px);line-height:1;padding:5px 6px;letter-spacing:.02em;pointer-events:none}
+.voice-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--skin);opacity:.6}
+.blob.singing .voice-tag{border-color:var(--skin);color:#f3f1e7}.blob.singing .dot{opacity:1}
+.hints{display:flex;gap:clamp(8px,2vw,25px);justify-content:space-between;align-items:center;color:#a1a89a;font-size:clamp(10px,1.02vw,13px)}
+.hints strong{font-weight:500;color:#e1e4d7}
+.hints .keys{color:#8f9788;white-space:nowrap}
+.console{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(140px,1fr) minmax(140px,1fr) auto auto;gap:0;border:1px solid var(--line);border-radius:4px;background:#111411;min-width:0}
+.module{min-width:0;padding:clamp(9px,1.15vw,17px) clamp(10px,1.5vw,22px);display:flex;flex-direction:column;justify-content:center;gap:8px;border-right:1px solid var(--line)}
+.labelrow{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:clamp(10px,.9vw,12px);letter-spacing:.06em}
+.readout{color:var(--text);font-variant-numeric:tabular-nums;font-size:clamp(10px,.9vw,12px)}
+.scope{position:relative;border:1px solid #30372e;background:#090d09;height:clamp(28px,4.5vh,47px);overflow:hidden}
+#scope{width:100%;height:100%;display:block}
+input[type=range]{width:100%;min-width:0;appearance:none;background:#353b32;border-radius:0;height:4px;margin:11px 0;cursor:pointer;accent-color:var(--accent)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--accent);border:1px solid #f5e2a8;border-radius:2px}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;background:var(--accent);border:1px solid #f5e2a8;border-radius:2px}
+.action{padding:clamp(9px,1.2vw,18px);display:flex;align-items:center;justify-content:center}
+.action:not(:last-child){border-right:1px solid var(--line)}
+.action button{height:100%;min-height:52px;min-width:clamp(90px,11vw,156px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;font-size:clamp(11px,.95vw,13px);font-weight:600;letter-spacing:.06em;background:#242823}
+.action button span{font-size:16px;color:var(--accent);font-weight:400}
+.action .hush{background:#d3ccae;color:#12150e;border-color:#d3ccae}
+.action .hush span{color:#12150e}
+.action .hush:not(:disabled):hover{background:#f0e6c0;border-color:#f0e6c0}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:clamp(9px,.8vw,11px);color:#777f70;letter-spacing:.06em}
+.footer button{color:#aaa99a;min-height:28px;padding:4px 0;background:transparent;border:0}
+.dialog{padding:clamp(20px,4vw,38px);max-width:min(90vw,480px);width:100%;background:#171b15;border:1px solid #656b59;border-radius:5px;color:var(--text);box-shadow:0 20px 90px #000a}
+.dialog::backdrop{background:#000b}
+.dialog h2{font-family:var(--sans);font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:0 0 18px}
+.dialog p{font-size:13px;line-height:1.6;color:var(--muted)}
+.dialog header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dialog button{min-height:34px;padding:6px 12px}
+.dialog a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.toast{position:absolute;inset:auto auto 42px 50%;transform:translateX(-50%);background:#e3d6ad;color:#151810;padding:7px 12px;font-size:12px;z-index:10;max-width:90%;text-align:center;border-radius:2px}
+.toast[hidden]{display:none}
+@media(max-width:760px){
+.shell{--pad:clamp(11px,3.2vw,24px);gap:10px}
+.intro{align-items:flex-end}
+.heading{flex-direction:column;align-items:flex-start;gap:4px}
+h1{font-size:clamp(38px,10vw,65px)}
+.subtitle{font-size:11px}
+.status{padding-bottom:2px;font-size:10px;gap:6px}
+.stage-grid{left:40px;right:22px;top:44px;bottom:48px}
+.pitch-labels{font-size:9px;transform:translateX(calc(-100% - 6px))}
+.axis-y{left:3px;font-size:8px}
+.stage-head{top:13px}
+.stage-foot{bottom:9px}
+.hints{font-size:10px;gap:8px;line-height:1.35}
+.hints .keys{display:none}
+.console{grid-template-columns:1fr 1fr 1fr}
+.module{padding:10px;gap:7px}
+.module:nth-child(3){border-right:0}
+.action{grid-row:2;padding:8px;border-top:1px solid var(--line);grid-column:span 1}
+.action:nth-child(4){grid-column:span 1}
+.action:nth-child(5){grid-column:span 2;border-right:0}
+.action button{min-height:40px;min-width:0;width:100%;flex-direction:row;gap:8px}
+.action button span{font-size:15px}
+.voice-tag{top:calc(100% + 5px);font-size:9px;padding:4px}
+.top-actions{gap:5px}
+.ghost{padding:7px 9px;min-height:35px}
+}
+@media(max-height:580px) and (min-width:761px){
+.shell{--pad:12px;gap:7px;min-height:380px}
+.top{padding-bottom:6px}
+h1{font-size:42px}
+.instrument{gap:6px}
+.console .module{padding:7px 12px;gap:4px;}
+.console .action{padding:6px;}
+.action button{min-height:40px}
+.scope{height:26px}
+.stage-grid{top:31px;bottom:38px}
+.stage-head{top:8px}
+.stage-foot{bottom:6px}
+.vowel-labels{bottom:-19px}
+.footer{font-size:9px}
+}
+@media(max-width:760px) and (max-height:680px){
+.shell{--pad:10px;gap:6px}
+.top{padding-bottom:6px}
+h1{font-size:37px}
+.subtitle{font-size:10px}
+.instrument{gap:6px}
+.stage-grid{top:37px;bottom:40px}
+.stage-head{top:9px}
+.stage-foot{bottom:7px}
+.vowel-labels{bottom:-19px}
+.module{padding:7px;gap:3px}
+.action{padding:5px}
+.action button{min-height:34px}
+.scope{height:25px}
+.footer button{min-height:24px}
+}
+@media(max-height:449px) and (min-width:540px){
+.shell{min-height:320px;--pad:8px;gap:5px}
+.top{padding-bottom:4px}.ghost{min-height:29px;padding:5px 8px}
+.instrument{gap:4px}.heading{flex-direction:row;align-items:baseline;gap:10px}
+h1{font-size:clamp(28px,6vw,40px)}.subtitle{font-size:10px}
+.stage-grid{top:30px;bottom:34px}.stage-head{top:7px}.stage-foot{bottom:4px}.vowel-labels{bottom:-17px}
+.console{grid-template-columns:1.1fr 1fr 1fr auto auto}
+.module{padding:5px 9px;gap:3px}.scope{height:22px}
+.action:nth-child(4),.action:nth-child(5){grid-row:auto;grid-column:auto;border-top:0;padding:5px}
+.action button{min-height:34px;min-width:78px;flex-direction:row;gap:4px;font-size:10px}
+.footer button{min-height:18px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+<a class="brand" href="/" target="_top" aria-label="Return to HELLA.RICH"><span class="mark">↖</span> HELLA.RICH</a>
+<div class="top-actions"><button class="ghost" id="about">ABOUT</button><button class="ghost" id="fullscreen" aria-label="Enter fullscreen">⛶ <span>FULLSCREEN</span></button></div>
+</header>
+<section class="instrument" aria-label="Cosmic Blob Choir instrument">
+<div class="intro"><div class="heading"><h1>HELLA.VOX</h1><p class="subtitle">Cosmic Blob Choir</p></div><div class="status" id="status" role="status"><i class="led"></i><strong id="count">0 / 5</strong> SINGING</div></div>
+<div class="stage" id="stage">
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="stage-head"><span>XY / VOCAL FIELD</span><span id="instruction">TAP A BLOB TO BEGIN</span></div>
+<div class="axis-y" aria-hidden="true">PITCH ↑</div>
+<div class="stage-grid" id="grid">
+<div class="gridlines"></div>
+<div class="pitch-labels" aria-hidden="true"><span>C6</span><span>D♯5</span><span>F♯4</span><span>A3</span><span>C3</span></div>
+<div class="vowel-labels" aria-hidden="true"><span>OOO</span><span>AHH</span><span>EEE</span><span>WAH</span></div>
+<div class="blob-field" id="field" role="group" aria-label="Five playable voices"></div>
+</div>
+<div class="stage-foot" aria-hidden="true"><span>↑ HIGH / ↓ LOW</span><span>← VOWEL →</span></div>
+<div class="toast" id="toast" role="status" hidden></div>
+</div>
+<div class="hints"><span><strong>Tap</strong> to sing or hush. <strong>Drag</strong> vertically for pitch, horizontally for vowel.</span><span class="keys">KEYS 1–5 · SPACE TO HUSH</span></div>
+</section>
+<section class="console" aria-label="Sound controls">
+<div class="module"><div class="labelrow"><span>OUTPUT</span><output id="level" class="readout">−∞ dB</output></div><div class="scope"><canvas id="scope" aria-label="Output waveform"></canvas></div></div>
+<div class="module"><div class="labelrow"><label for="volume">VOLUME</label><output id="volumeValue" class="readout">40%</output></div><input id="volume" type="range" min="0" max="100" value="40"></div>
+<div class="module"><div class="labelrow"><label for="space">SPACE</label><output id="spaceValue" class="readout">35%</output></div><input id="space" type="range" min="0" max="100" value="35" aria-label="Reverb space"></div>
+<div class="action"><button id="scramble"><span aria-hidden="true">⤨</span> SCRAMBLE</button></div>
+<div class="action"><button class="hush" id="hush" disabled><span aria-hidden="true">◼</span> HUSH <small id="hushCount">(0)</small></button></div>
+</section>
+<footer class="footer"><span>HELLA.RICH / NODE_1956</span><button id="credits">CREDITS</button></footer>
+</main>
+<dialog class="dialog" id="dialog"><header><h2 id="dialogTitle">About HELLA.VOX</h2><button id="closeDialog" aria-label="Close dialog">✕</button></header><div id="dialogContent"></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const field=$('field'), stage=$('stage'), grid=$('grid');
+const names=['Cinder','Oona','Moss','Ion','Nova'];
+const colors=['#df8273','#e5bc63','#a3bd85','#83aebf','#b69bce'];
+const defaults=[[.14,.70],[.35,.47],[.54,.27],[.72,.64],[.89,.34]];
+const sizes=[1.05,.91,.79,1,.7];
+const vowels=['OOO','AHH','EEE','WAH'];
+// Parallel resonant filters approximate the spectral peaks of synthetic vowels.
+const formants=[
+  [350,850,2380,3250],[780,1180,2750,3600],[285,2290,3100,3700],[540,1520,2450,3550]
+];
+const voiceGains=[1,.69,.3,.12], bandwidths=[110,160,230,320];
+const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const pitchOf=y=>84-clamp(y,0,1)*36; // C6 to C3
+const hzOf=y=>440*2**((pitchOf(y)-69)/12);
+const noteOf=y=>{let n=Math.round(pitchOf(y));return noteNames[n%12]+(Math.floor(n/12)-1)};
+const vowelAt=x=>vowels[Math.round(clamp(x,0,1)*3)];
+const vowelFreq=x=>{let a=clamp(x,0,1)*3,i=Math.min(2,Math.floor(a)),t=a-i;return formants[i].map((v,j)=>v+(formants[i+1][j]-v)*t)};
+const voices=defaults.map(([x,y],i)=>({i,x,y,active:false,audio:null,el:null,drag:null}));
+let ctx,master,dry,wet,reverb,analyser,compressor,wave,toastTimer,resizeQueued=false;
+const audioCtor=window.AudioContext||window.webkitAudioContext;
+function param(p,value,t=.045){if(!ctx)return;const now=ctx.currentTime;p.cancelScheduledValues(now);p.setTargetAtTime(value,now,t)}
+function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3100)}
+function initAudio(){
+  if(ctx){if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>notify('Tap again to enable sound.'));return true}
+  if(!audioCtor){notify('Web Audio is not supported in this browser. Try Chrome or Safari.');return false}
+  try{
+    ctx=new audioCtor();
+    master=ctx.createGain();master.gain.value=0.40;
+    dry=ctx.createGain();dry.gain.value=.82;wet=ctx.createGain();wet.gain.value=.21;
+    reverb=ctx.createConvolver();
+    // A locally synthesized stereo room impulse; no sample downloads.
+    const seconds=1.9,length=Math.floor(ctx.sampleRate*seconds),ir=ctx.createBuffer(2,length,ctx.sampleRate);
+    for(let c=0;c<2;c++){const data=ir.getChannelData(c);for(let i=0;i<length;i++){const t=i/length;data[i]=(Math.random()*2-1)*Math.pow(1-t,3.1)*.5}}
+    reverb.buffer=ir;
+    dry.connect(master);wet.connect(reverb);reverb.connect(master);
+    compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.008;compressor.release.value=.22;
+    analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.72;
+    master.connect(compressor);compressor.connect(analyser);analyser.connect(ctx.destination);
+    const real=new Float32Array(65),imag=new Float32Array(65);for(let i=1;i<imag.length;i++)imag[i]=(i%2===0?.82:1)/Math.pow(i,1.13);
+    wave=ctx.createPeriodicWave(real,imag);
+    applyControls();ctx.resume().catch(()=>notify('Tap again to enable sound.'));return true;
+  }catch(err){notify('Unable to start audio. Try reloading in Chrome or Safari.');console.error(err);return false}
+}
+function makeVoice(v){
+  const source=ctx.createOscillator(),layer=ctx.createOscillator(),layerGain=ctx.createGain(),sum=ctx.createGain(),out=ctx.createGain(),panner=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+  source.setPeriodicWave(wave);layer.setPeriodicWave(wave);
+  source.frequency.value=layer.frequency.value=hzOf(v.y);source.detune.value=-3;layer.detune.value=4;
+  layerGain.gain.value=.38;source.connect(sum);layer.connect(layerGain);layerGain.connect(sum);
+  const resonators=voiceGains.map((g,i)=>{
+    const filter=ctx.createBiquadFilter(),amp=ctx.createGain();filter.type='bandpass';
+    filter.frequency.value=vowelFreq(v.x)[i];filter.Q.value=filter.frequency.value/bandwidths[i];amp.gain.value=g;
+    sum.connect(filter);filter.connect(amp);amp.connect(out);return filter;
+  });
+  // Fundamental adds body at the high end of the field.
+  const fundamental=ctx.createOscillator(),fg=ctx.createGain();fundamental.type='sine';fundamental.frequency.value=hzOf(v.y);fg.gain.value=.18;fundamental.connect(fg);fg.connect(out);
+  const lfo=ctx.createOscillator(),vib=ctx.createGain();lfo.frequency.value=4.6+v.i*.34;vib.gain.value=8+v.i*1.4;lfo.connect(vib);vib.connect(source.detune);vib.connect(layer.detune);vib.connect(fundamental.detune);
+  out.gain.value=0;out.connect(panner);panner.connect(dry);panner.connect(wet);
+  if(panner.pan)panner.pan.value=(v.x-.5)*.74;
+  source.start();layer.start();fundamental.start();lfo.start();
+  v.audio={source,layer,fundamental,lfo,vib,layerGain,sum,out,panner,resonators,fg};
+  rebalance();updateVoice(v);
+}
+function rebalance(){const n=voices.filter(v=>v.active).length;const gain=.43/Math.sqrt(Math.max(1,n));voices.forEach(v=>{if(v.active&&v.audio)param(v.audio.out.gain,gain,.055)})}
+function updateVoice(v){
+  if(!v.audio||!v.active)return;
+  const a=v.audio;const hz=hzOf(v.y),fs=vowelFreq(v.x);
+  [a.source,a.layer,a.fundamental].forEach(o=>param(o.frequency,hz,.035));
+  a.resonators.forEach((f,i)=>{param(f.frequency,fs[i]);param(f.Q,fs[i]/bandwidths[i])});
+  if(a.panner.pan)param(a.panner.pan,(v.x-.5)*.74);
+}
+function stopVoice(v, immediate=false){
+  v.active=false;const a=v.audio;v.audio=null;
+  if(a&&ctx){param(a.out.gain,0,immediate?.007:.065);const at=ctx.currentTime+(immediate?.06:.35);
+    [a.source,a.layer,a.fundamental,a.lfo].forEach(o=>{try{o.stop(at)}catch{}});
+    setTimeout(()=>{Object.values(a).flat().forEach(n=>{try{n.disconnect()}catch{}})},400);
+  }
+  renderVoice(v);rebalance();updateStatus();
+}
+function startVoice(v){if(v.active)return;if(!initAudio())return;
+  try{v.active=true;makeVoice(v);renderVoice(v);updateStatus();$('instruction').textContent='DRAG TO MODULATE';}
+  catch(e){v.active=false;v.audio=null;renderVoice(v);updateStatus();notify('Audio could not start. Reload and try again.');console.error(e)}
+}
+function toggle(v){v.active?stopVoice(v):startVoice(v)}
+function hush(){voices.forEach(v=>{if(v.active)stopVoice(v,true)});updateStatus()}
+function updateStatus(){const n=voices.filter(v=>v.active).length;$('count').textContent=n+' / 5';$('hushCount').textContent='('+n+')';$('hush').disabled=n===0;$('status').classList.toggle('singing',n>0);if(n===0)$('instruction').textContent='TAP A BLOB TO BEGIN'}
+function applyControls(){
+  const vol=+$('volume').value/100,space=+$('space').value/100;
+  $('volumeValue').textContent=Math.round(vol*100)+'%';$('spaceValue').textContent=Math.round(space*100)+'%';
+  $('volume').style.background='linear-gradient(to right,#efcf7b '+vol*100+'%,#353b32 '+vol*100+'%)';
+  $('space').style.background='linear-gradient(to right,#efcf7b '+space*100+'%,#353b32 '+space*100+'%)';
+  if(ctx&&master){param(master.gain,vol);param(dry.gain,1-space*.45);param(wet.gain,space*.78)}
+}
+$('volume').addEventListener('input',applyControls);$('space').addEventListener('input',applyControls);
+function bounds(v){const rect=grid.getBoundingClientRect(),size=v.el?.offsetWidth||50,padX=clamp((size*.52+2)/rect.width,.02,.47),padY=clamp((size*.5+10)/rect.height,.02,.47);return {rect,padX,padY}}
+function constrain(v){const {padX,padY}=bounds(v);v.x=clamp(v.x,padX,1-padX);v.y=clamp(v.y,padY,1-padY)}
+function renderVoice(v){
+  const e=v.el;e.style.left=(v.x*100)+'%';e.style.top=(v.y*100)+'%';
+  e.style.setProperty('--lookx',((v.x-.5)*5)+'px');e.style.setProperty('--looky',((v.y-.5)*3)+'px');
+  e.style.setProperty('--mouthw',(13+Math.sin(v.x*Math.PI)*18)+'%');e.style.setProperty('--mouthh',(15+Math.cos(v.x*3*Math.PI)*6)+'%');
+  e.classList.toggle('singing',v.active);e.setAttribute('aria-pressed',String(v.active));
+  e.setAttribute('aria-label',names[v.i]+' voice '+(v.i+1)+', '+noteOf(v.y)+', '+vowelAt(v.x)+', '+(v.active?'singing':'silent')+'. Press to toggle; arrow keys change pitch and vowel.');
+  e.querySelector('.note').textContent=noteOf(v.y);e.querySelector('.vowel').textContent=vowelAt(v.x);
+}
+function setPosition(v,x,y){v.x=x;v.y=y;constrain(v);renderVoice(v);updateVoice(v)}
+function createBlob(v){
+  const e=document.createElement('button');e.type='button';e.className='blob';
+  e.style.setProperty('--skin',colors[v.i]);e.style.setProperty('--delay',(-v.i*1.13)+'s');
+  e.innerHTML='<span class="ring"></span><span class="body"></span><span class="face"><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="mouth"></span></span><span class="voice-tag" aria-hidden="true"><i class="dot"></i><span>'+String(v.i+1).padStart(2,'0')+'</span><span>·</span><span class="note"></span><span class="vowel"></span></span>';
+  e.addEventListener('pointerdown',ev=>{if(ev.button!==0||v.drag)return;ev.preventDefault();initAudio();v.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,ox:v.x,oy:v.y,moved:false};e.setPointerCapture(ev.pointerId)});
+  e.addEventListener('pointermove',ev=>{
+    const d=v.drag;if(!d||d.id!==ev.pointerId)return;
+    if(!d.moved&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>4){d.moved=true;e.classList.add('dragging');startVoice(v)}
+    if(d.moved){const r=grid.getBoundingClientRect();setPosition(v,d.ox+(ev.clientX-d.x)/r.width,d.oy+(ev.clientY-d.y)/r.height)}
+  });
+  const finish=(ev,cancel=false)=>{const d=v.drag;if(!d||d.id!==ev.pointerId)return;v.drag=null;e.classList.remove('dragging');if(!cancel&&!d.moved)toggle(v)};
+  e.addEventListener('pointerup',ev=>finish(ev));e.addEventListener('pointercancel',ev=>finish(ev,true));e.addEventListener('lostpointercapture',ev=>finish(ev,true));
+  // Keyboard and assistive-technology activation produce click detail 0.
+  e.addEventListener('click',ev=>{if(ev.detail===0)toggle(v)});
+  e.addEventListener('keydown',ev=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(ev.key)){ev.preventDefault();startVoice(v);setPosition(v,v.x+(ev.key==='ArrowRight'?.035:ev.key==='ArrowLeft'?-.035:0),v.y+(ev.key==='ArrowDown'?.028:ev.key==='ArrowUp'?-.028:0))} });
+  field.appendChild(e);v.el=e;renderVoice(v);
+}
+voices.forEach(createBlob);
+function layout(){
+  const r=grid.getBoundingClientRect();
+  const base=clamp(Math.min(r.width*.165,r.height*.29),39,142);
+  voices.forEach(v=>{v.el.style.setProperty('--size',clamp(base*sizes[v.i],44,155)+'px');constrain(v);renderVoice(v);updateVoice(v)});
+  drawDust();resizeScope();
+}
+new ResizeObserver(()=>{if(!resizeQueued){resizeQueued=true;requestAnimationFrame(()=>{resizeQueued=false;layout()})}}).observe(stage);
+function scramble(){
+  const r=grid.getBoundingClientRect();
+  // Stratified random x positions maintain separation even on narrow screens.
+  const order=[0,1,2,3,4];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  order.forEach((idx,k)=>{
+    const v=voices[idx],cols=r.width<420?3:5;
+    let x,y;
+    if(cols===3){x=[.22,.5,.78][k%3]+(Math.random()-.5)*.09;y=(k<3?.26:.70)+(Math.random()-.5)*.18}
+    else{x=(k+.5)/5+(Math.random()-.5)*.08;y=.2+Math.random()*.6}
+    setPosition(v,x,y);
+  });
+}
+$('scramble').addEventListener('click',scramble);$('hush').addEventListener('click',hush);
+document.addEventListener('keydown',ev=>{
+  if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.matches('input,textarea')||$('dialog').open)return;
+  if(/^[1-5]$/.test(ev.key)){ev.preventDefault();toggle(voices[Number(ev.key)-1])}
+  else if(ev.code==='Space'&&!ev.target.closest('button,a')){ev.preventDefault();hush()}
+});
+window.addEventListener('pagehide',()=>{hush();if(ctx)ctx.suspend().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+const visuals={
+  about:{title:'About HELLA.VOX',html:'<p>Five small organisms, one impossible choir. HELLA.VOX is a browser-native vocal synthesizer.</p><p>Tap a voice to sustain it. Tap again to silence it. Move vertically to change pitch and horizontally to morph between four vowel sounds. Use Space for room ambience, Scramble for new positions, and Hush to silence the choir.</p><p>Keys 1–5 toggle voices. Focus a voice and use arrow keys to change its sound. No account, microphone, recordings, or API required.</p>'},
+  credits:{title:'Credits',html:'<p>Concept: dicanomi / Jeffrey Willis<br>Built for HELLA.RICH / NODE_1956</p><p>Independent Web Audio synthesis and interface. Audio is generated in your browser.</p>'}
+};
+let dialogReturn;
+function showDialog(kind){dialogReturn=document.activeElement;$('dialogTitle').textContent=visuals[kind].title;$('dialogContent').innerHTML=visuals[kind].html;$('dialog').showModal()}
+$('about').addEventListener('click',()=>showDialog('about'));$('credits').addEventListener('click',()=>showDialog('credits'));
+$('closeDialog').addEventListener('click',()=>$('dialog').close());$('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()});$('dialog').addEventListener('close',()=>dialogReturn?.focus());
+const full=$('fullscreen');
+if(!document.documentElement.requestFullscreen||!document.fullscreenEnabled){full.hidden=true}
+full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Fullscreen is unavailable in this browser. VOX still fills the viewport.')}});
+document.addEventListener('fullscreenchange',()=>{full.innerHTML=document.fullscreenElement?'⛶ <span>EXIT FULLSCREEN</span>':'⛶ <span>FULLSCREEN</span>';full.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen')});
+function canvasFit(c){const r=c.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);c.width=Math.max(1,Math.round(r.width*ratio));c.height=Math.max(1,Math.round(r.height*ratio));return c.getContext('2d')}
+function drawDust(){
+  const c=$('dust'),g=canvasFit(c);let seed=1956;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};g.clearRect(0,0,c.width,c.height);
+  for(let i=0;i<Math.min(180,Math.floor(c.width*c.height/9000));i++){const x=rand()*c.width,y=rand()*c.height;g.fillStyle=rand()>.92?'#b0b9a8':'#596451';g.globalAlpha=.25+rand()*.5;g.beginPath();g.arc(x,y,.35+rand()*1.15,0,Math.PI*2);g.fill()}
+}
+const scope=$('scope');let scopeG;const data=new Float32Array(1024);
+function resizeScope(){scopeG=canvasFit(scope)}
+let lastScopeFrame=0;
+function drawScope(time=0){
+  requestAnimationFrame(drawScope);
+  // The waveform stays live at 30fps; idle and hidden tabs avoid canvas work.
+  const interval=voices.some(v=>v.active)?1000/30:250;
+  if(document.hidden||time-lastScopeFrame<interval||!scopeG)return;
+  lastScopeFrame=time;
+  let g=scopeG,w=scope.width,h=scope.height;g.clearRect(0,0,w,h);g.strokeStyle='#273027';g.lineWidth=1;g.beginPath();for(let i=1;i<4;i++){g.moveTo(0,i*h/4);g.lineTo(w,i*h/4)}for(let i=1;i<8;i++){g.moveTo(i*w/8,0);g.lineTo(i*w/8,h)}g.stroke();
+  if(analyser&&ctx?.state==='running')analyser.getFloatTimeDomainData(data);else data.fill(0);
+  let rms=0;for(let i=0;i<data.length;i++)rms+=data[i]*data[i];rms=Math.sqrt(rms/data.length);
+  const db=20*Math.log10(Math.max(rms,1e-8));$('level').textContent=db<-75?'−∞ dB':Math.round(db)+' dB';
+  g.strokeStyle=rms>.0001?'#e8cc80':'#737f69';g.lineWidth=Math.max(1,w/300);g.beginPath();
+  for(let i=0;i<512;i++){let x=i/511*w,y=h/2-clamp(data[i]*2.3,-.95,.95)*h/2;i===0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
+}
+applyControls();updateStatus();layout();drawScope();
+</script>
+</body>
+</html>

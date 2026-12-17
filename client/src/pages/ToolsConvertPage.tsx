@@ -1,5 +1,4 @@
 import { type CSSProperties, type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
-import heic2any from 'heic2any';
 import JSZip from 'jszip';
 import { Check, Download, FileArchive, FileImage, Loader2, Trash2, Upload, X } from 'lucide-react';
 import { HellaRichSEO } from '../components/HellaRichSEO';
@@ -130,6 +129,7 @@ async function convertImage(file: File, options: ConvertOptions) {
   let sourceBlob: Blob = file;
 
   if (isHeicLike(file)) {
+    const { default: heic2any } = await import('heic2any');
     const heicOutput = await heic2any({
       blob: file,
       toType: target.value === 'jpg' ? 'image/jpeg' : 'image/png',
