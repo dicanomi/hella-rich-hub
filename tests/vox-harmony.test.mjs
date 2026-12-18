@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {harmonicNote,harmonicHz,balanceTarget} from '../client/src/vox/harmony.js';
+import {estimateDrumPitch} from '../client/src/vox/drum-kits.js';
+test('Guidance spans every key and register, Free leaves pitch untouched',()=>{for(let root=0;root<12;root++)for(let note=24;note<100;note+=.37){const n=Math.round(harmonicNote(note,{root}));assert.ok([0,2,3,5,7,8,10].includes(((n-root)%12+12)%12));assert.equal(harmonicNote(note,{root,free:true}),note)}});
+test('Phrase tension resolves to minor chord without erasing pitch identity',()=>{for(let root=0;root<12;root++)for(let note=36;note<90;note++){const n=Math.round(harmonicNote(note,{root,beat:14,resolve:true}));assert.ok([0,3,7].includes(((n-root)%12+12)%12))}assert.ok(Math.abs(harmonicHz(220,{free:true})-220)<1e-8)});
+test('Level balance only attenuates and never amplifies silence or rewards louder input',()=>{assert.equal(balanceTarget(0,0),1);assert.ok(balanceTarget(.8,1.4)<balanceTarget(.3,.5));assert.ok(balanceTarget(.8,1.4)<=1);assert.ok(Number.isFinite(balanceTarget(NaN,Infinity)))});
+test('Tonal percussion detector finds the decay pitch and ignores silence',()=>{const sampleRate=48000,data=Float32Array.from({length:24000},(_,i)=>Math.sin(2*Math.PI*82.4*i/sampleRate)*Math.exp(-i/12000));const hz=estimateDrumPitch({sampleRate,getChannelData:()=>data});assert.ok(Math.abs(hz-82.4)<2);assert.equal(estimateDrumPitch({sampleRate,getChannelData:()=>new Float32Array(24000)}),null)});

@@ -16,7 +16,7 @@ export function stepDrift(voices,width,height,seconds,time,rate,moving=true) {
   if(!dt||width<=0||height<=0)return;
   const unit=Math.min(width,height),speed=unit*(.012+Math.pow(rate,1.5)*.075);
   const bodies=voices.map((v,i)=>{
-    const size=v.size||62,r=size*(v.active?.65:.49)+5;
+    const size=v.size||62,r=v.collisionRadius??(size*(v.active?.65:.49)+5);
     return {v,i,r,x:v.x*width,y:v.y*height,vx:(v.vx||0)*width,vy:(v.vy||0)*height,
       px:Math.max(r+2,size*.52+2),py:Math.max(r+2,size*.5+10),motion:v.motion||0};
   });

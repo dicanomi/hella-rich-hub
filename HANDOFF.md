@@ -11,6 +11,312 @@ repeating deployment instructions in each entry.
 
 ---
 
+## VOX 1.0 release checkpoint
+- User explicitly authorized saving and deploying the current instrument as VOX 1.0, followed by a separate local music-maker development phase. This supersedes the earlier local-only constraint for this release.
+- Release tag: vox-v1.0.0; public version marker: /hella-vox-app/version.json; wrapper cache key: v=1.0.0. Existing interface and synthesis behavior preserved.
+- Release checks: 147 VOX tests, TypeScript noEmit, Cloudflare build and diff whitespace check passed. Microphone remains opt-in with same-origin permission and no dry voice monitoring. Local sample inventory and captured YouTube research are outside the public build.
+- Publish through origin/main and Cloudflare's existing Git integration. Confirm live version marker, app route, worklets and bundled sample loading before reporting deployed.
+- Audio capture research succeeded through a temporary native ScreenCaptureKit helper. Captured 25.46s of the Digitone II Safari performance, including valid stereo audio. Video tool confirms audio present, but the current chat model does not support audio input. Never claim subjective listening. Personal inventory found 1,267 audio files, including 214 Splice files. No personal samples were added to the public app.
+
+## Hybrid engine and spacing correction — local only
+- Added opt-in Hybrid sound, preserving all existing profiles and saved sequences. Native band-limited saw/triangle/sub sources, FM layer, 2x oversampled saturation, cascaded low-pass filtering and audio-rate slow motion. No new dependencies or remote processing.
+- Tone/Texture/Motion/Space knobs reuse parameter drag controls, fixed-width readouts and double-click defaults. Space starts dry and controls only Hybrid early reflections. Existing shared effects are preserved. Macros persist in session recovery and affect live Hybrid synth rows; captured PCM remains a recording rather than a resynthesized patch.
+- Macro panel appears as a compact second line in the transport, never over creatures. Available in Auto Hybrid and Seq with uncaptured Hybrid rows. Added matching ambience and mic vocoder carrier character; microphone remains its existing vocoder architecture.
+- User explicitly requested graphic-design skill every time. Read design + design-system skills this turn. Open Sounds label is a static heading; collapsed rail remains clickable. Kit header action buttons have a 14px inset and 8px gap. Keep these system spacings consistent.
+- Browser checks: Hybrid playback, macro value/reset, light/dark, no console errors, 1440×900 Auto fits; kit buttons measured 14px below container top. Existing sequence rows and captures left intact.
+- Six real OfflineAudioContext renders: seven voices, 44.1/48kHz, default/min/max macros, scheduled pitch change and shutdown. All finite, no clipping, tails silent after stop; peaks 0.317–0.396 at test gain. These are numerical tests, not a claim of subjective listening or exact Moog/Arturia emulation.
+- New tests in tests/vox-hybrid.test.mjs; full suite count 141. Temporary rendered-audio QA page removed from dist after validation. No deploy/commit.
+
+## Local musical timing audit and instrument research — December 17, 2026
+- Shared master tempo timeline, beat-synced straight/triplet/dotted Stutter rates, shared minor key and subtle creature detune. BPM is independent of pitch. Captured audio uses waveform-aligned time stretching; explicit step pitch remains separate.
+- Delay tempo changes crossfade banks instead of sweeping delay time. Independent scheduler regression tests cover multiple tempo changes.
+- Removed visible Update sequence action; first SEQ capture and preservation of later edits remain. Whole collapsed Sounds/kit/effect rails are clickable. Grain label shortened, no-wrap labels, stable animated section widths.
+- Browser checks from this session: light/dark effects, whole-tab hits, 1440×900 and 1440×1400; 1280×800 SEQ still requires vertical scrolling (887px content). Do not claim all sizes clamp. Mic was not activated.
+- Playback/recording audit changed tempo with creatures and kits. Recording was stopped/saved; app paused. No subjective audition of the recording established. Offline 220Hz pitch check preserved 220Hz at 73→135 BPM. Extreme stretch quality still needs listening.
+- Current verification: 139/139 VOX tests, TypeScript noEmit, git diff check and Vite Cloudflare build passed. Local only; no commit/deploy.
+- Research: research/audio-direction-2026/VOX-DIRECTION.md. Downloaded official Roland GAIA synthesis guide, V-Synth manual and MatrixBrute manual; parsed PDFs successfully. Moog original manual URL returned 404 on download; indexed manual excerpts available online.
+- User owns MatrixBrute, not MiniBrute. Wants us to choose the best engine, not ask which synthesis technology. Proposed hybrid analog-style core + granular/formant texture; this next engine is a recommendation, not implemented.
+- Remaining audit risks: subjective audio quality, extreme stretch CPU/texture, rapid repeated delay-bank switching, and exact stutter/kit phase anchoring need additional verification before claiming flawless transitions.
+
+## Local capture, recovery and desktop transport refinement
+- Replaced estimated Auto capture with per-creature post-stutter PCM capture; shared kit clocks and effects continue across the mode handoff. Existing sequence edits persist on revisits. “Catch” is now “Update sequence.”
+- IndexedDB automatically restores sequences, captured audio, kits and effects paused after refresh. Mic capture is excluded. WAV remains the export format.
+- One active arrangement section, matching quick expansion motion, plus-only add-kit rail, compact transport, fixed-width values and one-decimal pitch within ±5 st. Auto hides kit management.
+- Desktop Auto and Seq fill the viewport; verified 1440×900 and 1440×1400 without document overflow. Light Auto and dark Seq visually reviewed. Smaller resting shapes retain reactive pulses.
+- Shared drag tempo now sits beside Play and synchronizes all kits/stutter; duplicate sequence tempo fields hidden. Controls use sentence case; sound names title case, units remain BPM/FX/WAV. Global Space works with tempo focused.
+- Prior offline stereo slice render: maximum reconstruction error 1.1e-8 across three bars after fixing initial gain. This is numerical continuity verification, not a subjective listening review.
+- Local only; no deployment or commit.
+
+## Local AUTO / SEQ workflow and timing audit
+- AUTO now shows compact accompaniment controls, never drum step grids. Shared transport is above the canvas; SEQ exposes creature and kit editing. Switching preserves rows and kit engines.
+- First SEQ entry quantizes recent AUTO onset history, theme, position and pitch into 16 steps. Continuous voices without a detected onset receive a starting hit. This is editable synthesis capture, not a sample-perfect audio snapshot. Explicit Catch replaces it; ordinary switches do not.
+- Added original Mills-inspired Machine and Hawtin-inspired Negative Space starter rhythms. New 909 tracks alternate the two; adding tracks preserves shared tempo. Reference research: Mixmag Jeff Mills 909 interview and Red Bull Music Academy Richie Hawtin 2013 lecture; not claimed transcriptions or endorsed presets.
+- Drum row selectors now use one through seven dot glyphs, not hamburger icons.
+- Fixed swung-hit stall detection (compare swung timestamp), increased kit scheduling lookahead, isolated hat choke groups per track. Standard patterns default to zero randomness. 100-bar jitter regression and independent-kit hat tests pass.
+- Current validation: 127 unit tests, TypeScript, production build and diff whitespace checks pass. Browser verified first capture, edit preservation across AUTO/SEQ, dot counts, no number inputs and no console errors; light desktop screenshots and dark interaction checks. No deployment, no microphone activation. Audio export remains WAV only. Audible listening not performed.
+
+
+## Local stable numeric readouts
+
+- Reserved fixed-width percentage slots (4ch, tabular mono digits), nonshrinking 44px dials, nonwrapping toolbar labels. Fixed readout widths for note parameters/Mixed, FX tempo/pitch values, master volume, recording timer, transform and output meter. Selected-step scope text reserves180px desktop/fullrow mobile.
+- Rebuilt and checked diff. Browser measured all percussion toolbar control positions/sizes at0% and100% on419px and1440px widths: identical relative layout. Desktop initial viewport-coordinate difference was scrolling, normalized parent-relative measurements verified unchanged. Viewport reset. Local only.
+
+## Local kit lifecycle and parameter-control UX corrections
+
+- Tracks now display Kit808/Kit909 based on loaded sounds; duplicate same-kit tracks append ·2 etc. Effects targets and accessible labels follow names. Stable internal IDs use a Map, independent of display order.
+- + Kit Track alternates 808/909, expands new track, enables it with House808 or Techno909 starting rhythm without changing shared tempo. Starts only if transport already playing; paused transport remains paused. First initial kit remains disabled. Summary has one power icon and delete ×, no duplicate On text. Delete disposes sample voices/own FX and removes target; selected deleted target returns to Creatures.
+- Tempo is a readonly draggable value (no spinner/arrows/text selection). Shared parameter-drag.js binds vertical mouse/touch dragging to all existing/dynamic knobs and readouts; Shift supports fine adjustment. Fixed small-knob pointer geometry: old 16px line exceeded center and appeared reversed, now proportional26% length with12% inset. Pointer/ring/value share normalized --value.
+- Reference check: Ableton Arrangement manual documents vertical field dragging; Apple Logic Instruments manual documents vertical parameter dragging. User choices: alternating kits, no auto-start of paused transport.
+- Browser verified 909 auto-opens with32 steps, paused remains paused; tempo98→118 via upward20px drag; Randomness20%=normalized.2 and -81deg pointer; add808duplicate/delete while playing, correct FX target cleanup, no errors. Preview paused.125 tests, TypeScript/build/diff pass. Local only.
+
+## Local row and multi-step selection completed
+
+- Far-left creature/kit track icon now selects all active steps in that row rather than auditioning. Editor reads Track · All steps. Pitch/Chance/Strength edits set the chosen parameter uniformly, preserve other parameters, and store defaults for future painted/clicked steps. Empty rows can configure defaults without inserting notes.
+- Shift-click adds/removes active steps to multiselection across rows. Knobs affect only selected steps, not row defaults. Mixed values show Mixed until adjusted. Plain click still toggles; right-click selects one for editing; horizontal drag paints/erases and vertical drag adjusts individual Strength.
+- Kit rows now have visible simple track selectors. Selected icons use tint and selected steps use small dots, no outline/shadow boxes. Pure helpers in step-selection.js.
+- Browser verified Cinder row Strength42/Pitch7 applied to both active notes and new step, then Shift-selected steps1+3 changed to65 while step2 stayed42; Kit1 Kick row Chance55. No errors. 124 tests, TypeScript/build/diff pass. Local only.
+
+## Local independent kit effects; row selection request pending
+
+- Added Effects target selector (Creatures, Kit1, Kit2...) above single rack; kit targets display Reverb/Echo/Delay only, creature target exposes original modules. Each kit toolbar Effects button selects its rack target. Controls remember independent per-target amounts/enabled states.
+- Kits now own separate convolver/echo/delay nodes and route directly to master, bypassing creature Transform/Cloud/other processing. Kit FX knob sends to own rack; Level controls dry and wet output including tails. Shared master limiter/recording remains. Space FX graph now exposes disconnect for proper kit lifecycle cleanup.
+- Cinematic scenes initialize kit effects from scene recipe with cloned objects. 121 tests pass including separate FX node ownership/update/disposal. TypeScript/build/diff pass. Browser verified Creature echo38, Kit1 echo73, Kit2 echo19 independent, target navigation, scene playback and no errors. Paused preview; local only.
+- New request: left track icon selects row and knobs apply to all selections. Proposed row selection plus Shift-click multiselect. Asked whether row edits also set defaults for new steps, and relative-preserving vs uniform group values. Awaiting answers; not implemented yet.
+
+## Local cinematic scenes, multiple kit tracks and note knobs
+
+- Added Load scene beside AUTO/SEQ: Dark Ambient (54 BPM, AUTO Deep Space + sparse808), Industrial Tension (94 BPM, mixed-theme SEQ +909), Creepy Transmissions (68 BPM, AUTO Alien Abyss +sparse808). Complete effects/volume/ambience/motion/tempo and kit mix settings. Percussion chance, subtle detune and slow/random velocity accents provide evolution. New cinematic-presets.js validates base presets and returns fresh data.
+- Added + Kit Track: independent collapsible sample sequencers, each with sound choices, pattern, swing/randomness, level, FX send and on/off. Per-track prefixed IDs and panel scoping. Existing shared transport and bar synchronization preserved. Complete cinematic scenes load Kit1 and disable additional tracks, preserving their patterns.
+- Replaced selected-step Pitch/Chance/Strength number spinners with 48px knobs and draggable value readouts. Drag upward to increase; no visible arrow buttons. Individual step vertical gesture locks to Strength; horizontal gesture remains row-only paint/erase; click toggles. Empty vertical drag creates a step. No browser text selection or outline boxes.
+- Browser verified scenes/modes/themes/tempos, two independent kits, no duplicate IDs or console errors, knob strength48→68%, step vertical drag68→53%, and mobile knob layout. Preview paused. 120 VOX tests, TypeScript, build and diff checks pass. Local only; no deployment.
+
+## Local independent percussion layer and app-style selection
+
+- Added collapsible Percussion below creature canvas, active alongside AUTO or SEQ. Own seven sample rows, 808/909 kit selector, starter patterns, Swing, Randomness, Level and FX send; starts disabled with House prepared. Shared tempo/transport/recording and effects. Collapsing rack does not mute it.
+- New percussion.js owns isolated rows, sample lifecycle, scheduler, dry/send buses. Drum menus/patterns removed from creature sequencer. Creature rows retain the 13 established sound themes; no drum fallback/overwriting. Percussion stops on pause/hidden/mic focus and audio restart; joins creature sequencer bar boundaries when applicable.
+- Reused scoped sequencer panel with unique IDs; hidden percussion sculptures skip canvas creation. Single-click and row drag behavior retained.
+- User requested no browser selection boxes/text highlights. Disabled noneditable UI text selection and tap highlight; removed focus outlines throughout shell. Keyboard focus uses brightness/tint; numeric fields remain editable/selectable.
+- Validation: 119 tests, build, TypeScript, diff check pass. Browser tested AUTO+drums, SEQ+drums, pause/resume, switching kits preserving seven creature themes, independent Level/FX values, unique IDs and no console errors. Final browser verified kit outline none/user-select none. Local only, no deployment.
+
+## Local step toggle correction
+
+- Single click/tap now toggles occupied steps off and empty steps on. Row-locked drag painting/erasing retained. Right-click or keyboard focus selects for note editing.
+- Removed selected-step inset underline and playhead underline; playhead now uses brightness.
+- Rebuilt local preview; verified actual browser off/on clicks, three-cell drag erase/paint, and computed box-shadow none. Sequencer tests/build/diff check pass. No deployment.
+
+## Local 808/909 starter grooves and swing
+
+- Added original House (122 BPM), Techno (132), Ambient (64) patterns via compact Load pattern menu. Keeps current all-drum row assignments; otherwise selects local 808. Preserves effects, mute/solo, Randomness. Loads velocities, resets per-note pitches/chances, sets tempo and starting swing. Kit changes keep pattern.
+- Swing knob 0–100 delays alternate sixteenths up to one third of a step; audio events and visual pulses use the same delayed timestamp, straight bar boundaries remain unchanged.
+- Existing 29 local WAV samples reused; no additional downloads or deployment. Pattern module: client/src/vox/sequence-patterns.js.
+- Validation: 119 VOX tests pass, TypeScript/build/diff checks pass. Local IAB tested House/808, Techno/909, Ambient/909, swing80 and playback; no console errors. Preview paused on Ambient/909. Mobile toolbar inspected.
+
+
+## Local only: 808 / 909 sample kits, evolving steps, row-locked painting
+
+- Downloaded 29 unchanged WAVs (~2.4 MB) to client/public/hella-vox-app/samples/drums: 13 Michael Fischer 808 sounds from tidalcycles/sounds-tr808-fischer (CC0), 16 third-party 909 sounds from averagenative/0x808 (source labels royalty-free/no attribution). Kept license files, pinned commit source URLs, SHA-256 hashes and provenance README. The 808 README identifies hardware recordings; 909 hardware provenance is not independently authenticated. Do not call the 909 pack official Roland or CC0. No runtime external fetch; same-origin lazy decoded/cached assets only.
+- Added SEQ-only Kit presets 808/909 and grouped row menus (Voices, 808, 909). All 29 sounds are individually available; presets map seven common hits without altering patterns. Drum one-shots preserve natural decay, support per-step pitch/strength, hats choke within kit, and pass through shared FX/recording. Creatures retain their identities. Kit loading does not alter AUTO's theme.
+- Randomness knob defaults25%; triangular per-hit pitch variation is bounded ±10 cents at100%, and global thinning skips up to18%. Per-step Chance0–100% multiplies this probability; Randomness0 with Chance100 schedules every note at exact programmed pitch. Skips do not pulse shapes. No timing jitter.
+- User explicitly requested removal of sustained notes: no length UI, resize handles or scheduler lengths; notes remain independent cells. Pointer drags are locked to their initial row; start empty to paint or filled to erase. Single clicks add/select, Space/Delete/Erase remove. Per-step Pitch/Chance/Strength stay in compact editor. End-handle and cross-row gesture behavior is superseded.
+- 117 tests pass; build, typecheck and diff checks pass. Browser confirmed both kit loads/playback, live Chance/Randomness, no length/handles, row-lock dragging, and no console errors. Light-theme active-step hover kept colored. Local only; nothing deployed or committed. Preview port4174.
+
+
+## Local only: sustained notes, per-step pitch and paint/erase gestures
+
+- Sequence rows keep velocity in steps plus lengths and pitches arrays. Length is 1–remaining steps in the 16-step bar; pitch is ±24 semitones relative to that creature's captured base pitch. Extending a note removes covered onsets (monophonic row); held cells render as one connected note. Catch a Pattern resets length/pitch to one step / zero semitones for its newly captured triggers.
+- Single click adds/selects a note. Drag starting empty paints; drag starting filled erases, including across rows. Drag the right-edge handle of a note to resize it. A compact selected-note strip has Pitch, Length, Strength and Erase. Keyboard left/right navigates, up/down transposes, Space toggles, Enter opens pitch and Delete erases. Removed former vertical-drag velocity gesture to avoid conflicting with painting.
+- Audio clock schedules full note duration and pitch at the same onset; choir/space/digital/sample engines expose scheduled pitch parameters. Sustained choir skips internal breath gaps; alien packets loop while held, with pitch via playback rate. Envelopes use short smooth attack/release. Mute/Solo cancels already-held notes promptly. Full-bar holds can be 12 seconds at 20 BPM; note duration uses tempo at onset.
+- Verified resize to 8 steps, -7 semitone edit, same-row and cross-row paint/erase, playback and mute/solo, clean console. 113 tests pass including future-onset pitch scheduling across four engine families, sustained choir, held-note scheduler, note splitting/erasure. Build, typecheck and diff checks pass. Existing unrelated HEIC bundle warning unchanged. Local only, no deployment/commit.
+
+
+## Local only: AUTO / SEQ, seven independent sound rows and Catch a Pattern
+
+- Added a second canvas face with 7 creature rows × 16 steps. Each row has its own theme, rotating geometric audition icon, Mute/Solo, clickable steps, vertical drag velocity and arrow-key editing. Starter pattern is editable. Shared Play/Space, tempo, effects, master volume and WAV recording remain in the existing controls. AUTO / SEQ handover uses a bar boundary; visual flip respects reduced motion.
+- sequencer.js provides audio-clock lookahead gain scheduling, skip-ahead after stalls, audible-time playhead and latest-bar event quantization. Catch a Pattern samples actual AUTO visual/audio envelope rises, retains row/theme/strength and quantizes them into an editable 16-step loop. It is a trigger capture, not waveform/sample capture. No persistent scene storage or extra selectors.
+- makeVoice supports per-row themes and output gates; sequence rows bypass AUTO stutter and CHAOS mutation generation. Shared reverb/echo/delay, ambience, Freeze/Cloud and TRANSFORM remain downstream. Choir uses a steady source gated by the steps, alien themes use locally synthesized phoneme packets retriggered per hit. Mic mode switches to AUTO focus and retains mic-only routing. Recording filenames use sequence for SEQ takes.
+- Hidden AUTO stage skips layout/physics to avoid zero-size geometry corruption. Grid stays inside page width with horizontal scrolling and sticky identities on small screens. Existing source-key names preserved; no dependencies. Pattern state stays in this page session.
+- Verified in local browser: first-play SEQ, independent theme changes, mute/solo, active playhead, AUTO return, Catch populated rows/themes, light/dark rendering, 1440px grid and narrow viewport. 109 tests pass, typecheck/build pass, no console errors observed. Existing unrelated HEIC bundle-size warning remains. No deployment/commit; local preview port 4174.
+
+
+## Local only: TRANSFORM replaces Resonator; Dark Choir phrasing
+
+- Replaced modal Resonator DSP/UI with TRANSFORM: Possessed Choir (layered downshifted grains), Alien Machine (ring modulation/nonlinear sidebands), Broken Tape (reverse grains/wow). Character × Motion graph, one Amount dial, off initially / 70% when enabled. Equal-power blend reaches fully wet at 100%; 40–45ms parameter/mode smoothing. No network, samples, deployment or microphone permissions used.
+- Existing rack DOM IDs/settings keys retain resonator names for integration compatibility; runtime imports use transform.js/transform-panel.js. Old modal files/tests retired. Live output and isolated microphone recording both use the new processor; clear flushes retained grains at mic focus transitions.
+- Dark Choir now has seeded staggered syllables and real breath gaps from an audio-rate phrase buffer, shared by geometry envelopes. Pitch and vowel latch per phrase so automatic Drift cannot continuously slide sustained notes. Lower harmonic shadow. Still synthetic source/filter voices, not a sampled church choir; subjective listening approval remains needed.
+- User supplied 4.43s choir WAV inspected locally for sustained RMS (no full breath gaps); no perceptual listening claim. Browser confirmed all modes, graph keyboard updates, full-wet output meter and clean Dark Choir start. 106 tests passed plus local production build; typecheck checked separately. Preview stays local on 4174.
+
+
+## 2026-12-17 — Audio-clock CHAOS motion and Dark Choir correction (LOCAL ONLY)
+
+- CHAOS associates each accent with a creature and retains a4ms amplitude-envelope trace of its actual audio buffer. Visuals read the exact scheduled start time against output-latency-compensated audibleTime, so bleeps drive pulses. Pitch/vowel mutation envelopes drive temporary axis twists and small bounded sway inside the sculpture canvas, preserving collision/drag layout. No added motion in reduced-motion mode; bypass clears it.
+- Diagnosed generic CHAOS ±12semitone sweeps plus continuous Drift/high choir register as siren-producing behavior. Choir/Chant CHAOS now max±0.45semitone and smaller vowel changes. Dark Choir range C3–G5, strengthened glottal/vowel harmonics, removed dissonant shadow oscillator ratios, shorter120ms pitch glide. Automatic choir Drift holds chromatic sung notes with hysteresis; direct manual pitch gestures stay continuous. Existing FX settings remain user-controlled.
+- 105 VOX tests pass including PCM-envelope timing/quiet gaps, visual onset/bypass, protected choral mutation range and stable drift note boundaries. Browser exercised Dark Choir +CHAOS100% with no errors and live shape pulses; left paused on Dark Choir with CHAOS30%, Resonator off. Hardware listening not performed; user audition determines timbral preference. TypeScript/build/diff pass. No deployment.
+
+
+## 2026-12-17 — Resonator and theme-aware CHAOS (LOCAL ONLY)
+
+- Resonator rack module: Glass/Metal/Hollow material buttons, Tune × Decay XY graph with persistent round dot, note/seconds readouts and Mix knob. Tune C2–C6, decay0.15–4seconds; arrow keys, Shift fine drag, double-click resets graph. Selecting a material/adjusting controls enables it; CALM bypasses.
+- Final DSP uses original sample-by-sample damped modal poles in `resonator-worklet.js`, with distinct inharmonic/harmonic material ratios, material damping/cutoff, bounded soft-clipped wet output and60ms bank crossfades. Native filter/feedback experiments were replaced after offline validation showed inadequate tails/pitch limitations. Final offline renders have distinct bounded outputs (peak .207–.233 for test excitation), retained late tails at long decay, and exactly zero wet tail on bypass. No hardware listening claim.
+- Central post-mix Resonator covers voices, ambience, clouds and vocoder; dedicated mic recording Resonator preserves isolation. Mic-mode changes clear tails and captures; cloud enters mic recording only after a mic-mode capture. Restart cleans processors.
+- During work user requested CHAOS and chose both extra theme-matched sounds and voice mutations. Added compact Chaos on/off +Amount module. Original seeded accent generators produce themed fax/data chatter, bleeps, radio fragments, space glides and ghost tones; per-voice pitch/vowel mutations use smooth envelopes then restore base settings. Amount increases density and mutation range. Mic solo suppresses creature Chaos; CALM bypasses it. No borrowed artist name/content.
+- 102 VOX tests pass: material stability/decay/distinction/clear, real capture lifecycle, mic graph isolation, 13 distinct chaos accents, smooth mutation restoration, bypass/cleanup. Browser checked graph drag/materials, Computer+Chaos at100% combined with Metal, CALM disables both, no console errors. TypeScript/build/diff checks pass, existing HEIC size warning only. Temporary audit build files removed by clean build. Preview reloaded quiet with Resonator open.
+- Local only, uncommitted. Nothing deployed.
+
+
+## 2026-12-17 — Freeze / Grain Cloud module (LOCAL ONLY)
+
+- Added compact rack module, Capture/Recapture, Texture and Mix dials, captured-waveform XY graph: horizontal scans frozen audio, vertical controls grain size/density. Graph supports touch/pointer/keyboard, visible scan dot and currently playing grain markers. Same rack expansion/style; 30fps only while open, reduced-motion suppresses moving grains.
+- `cloud-capture-worklet.js` keeps rolling last2seconds stereo in RAM with silent output. `grain-cloud.js` schedules overlapping sine-squared-window grains using an audio-clock lookahead; no server, model, samples or dependencies. Capture rejects short/silent buffers; recapture lets old grains finish. Source is pre-cloud post-effects mix, so no feedback into capture.
+- Cloud monitor enters master before recording compressor. Mic processing output can be captured; extra mic-recording branch includes cloud without feeding capture. Changing mic solo clears capture; CALM bypasses cloud. Pause/hidden tab bypass generation; restart stops nodes/timer. Waveform capture is ephemeral and not saved as settings.
+- Browser verified real capture (Recapture/Frozen, waveform), XY texture/position, mix, independent cloud playback with all7voices+ambience off (~−41dB meter), bypass→−∞. No console errors. Mic hardware not activated in QA. Left captured cloud paused, voices/ambience off, mix35/texture45; Play resumes cloud.
+- 96 VOX tests pass including chronological stereo ring capture, silence/clear/stop, bounded grain settings, recapture lifecycle, cleanup and mic recording graph isolation. TypeScript/build/diff pass, existing HEIC chunk warning only. No deployment.
+
+
+## 2026-12-17 — Persistent circular graph marker and reset (LOCAL ONLY)
+
+- Persistent 8px round ambience XY dot, enlarged invisible pointer target. Double-click anywhere on ambience graph resets pitch0 and level20. All five wave markers now also use inverse-scaled SVG circles (6px), avoiding ellipses as graphs stretch. User explicitly requested dots, not ellipses.
+- Browser verified drag from dot changes pitch/level together, double-click resets both; circle bounding boxes measure6x6/8x8 at narrow width. No console errors. Build/TypeScript/diff checks pass. No deployment.
+- Researched future options only: granular clouds (Tone.js GrainPlayer), spectral freeze/resonance (Ableton), plus proposed tape degradation and motion-linked spatial effects. Not implemented.
+
+
+## 2026-12-17 — Ambience XY interaction and day/night transition (LOCAL ONLY)
+
+- Ambience graph drag is now independent XY: horizontal pitch −12..+12, vertical level0..100. Native dials remain the value source and synchronize immediately. Shift gives fine pointer control; left/right keyboard adjusts pitch, up/down level. Hover/focus reveals an XY point; accessible description and value report both axes.
+- Theme icon now sets/rises vertically with rotation while backgrounds fade; brief warm sunrise/cool moonrise glow. Theme persists as before; reduced motion skips transitions.
+- Eight display tests pass including axis independence/clamping/fine control; TypeScript/build/diff pass. Browser diagonal drag verified pitch+6, level40 and both dial rings synchronized. Dark/light toggle and intermediate sunrise screenshot checked, no errors. Reloaded to quiet light preview with Ambience open. No deployment.
+
+
+## 2026-12-17 — Ambience graph pitch response (LOCAL ONLY)
+
+- Ambience graph spatial frequency follows pitch via 2^(semitones/12): wider at −12, tighter at +12. Level independently controls amplitude. Immediate input updates, also while paused/bypassed; 240 segments preserve curve detail at high pitch.
+- Seven display tests pass including wave-crossing density and independent level scaling; build/diff checks pass. Browser verified graph changes at pitch extremes without changing level, no errors; reset pitch0. No deployment.
+
+
+## 2026-12-17 — Small ambience pitch dial and hover feedback (LOCAL ONLY)
+
+- Added compact 54px pitch dial alongside Ambience Level, −12..+12 semitones, center0, Low/High cue, keyboard support and double-click reset. Parameter smoothing80ms; affects both carrier oscillators and current/future signal playback, plus CALM noise playback rate. Preserved across automatic atmosphere crossfades; CALM resets0. Creature pitch unchanged.
+- Subtle pointer-only tonal hover on dials, graphs and effect tabs/power controls; no new shadows/outlines, no hover motion for reduced-motion users.
+- 90 VOX tests pass including pitch on active/future packets and fading/new environments. TypeScript/build/diff checks pass. Browser tested pitch extrema during playback, reset and compact layout without errors. Kept local, not deployed.
+
+
+## 2026-12-17 — Atmosphere crossfades (LOCAL ONLY)
+
+- Added `ambience-mixer.js`: separate outgoing/incoming engines overlap through 1.4-second audio-clock gain ramps, preserving outgoing packets instead of switching oscillator waveforms live. Includes CALM noise transitions.
+- Rapid reversals reuse fading layers and anchor ramps at current gains. Level adjustments do not restart fades. Bypass/Pause/mic solo affect all tails; retired engines stop/disconnect after their fades. Mixer stop clears its timer and every layer.
+- 89 VOX tests pass, including overlap lifecycle, rapid reversal, CALM, bypass and cleanup. TypeScript/build/diff checks pass; browser sound cycling and CALM exercised without console errors. Local preview left paused. No deployment.
+
+
+## 2026-12-17 — Automatically matched ambience (LOCAL ONLY)
+
+- User chose automatic matching only, no override selector. Added `ambience-worlds.js` with 13 named environments mapped to sound profiles. Existing panel label updates; level and bypass stay unchanged.
+- Shared local procedural engine varies carrier register, interval, waveform, drift, filtering and packet rhythm by theme. New original glass, metallic, choral, glide, data and insect accents; radio keeps Abandoned Transmission. Voices still duck ambience, gaps preferred, continuous voices cannot starve signals.
+- CALM explicitly keeps old soft noise. Mic solo still excludes ambience. No remote services, samples or new dependencies.
+- 86 VOX tests pass, type/build/diff checks pass (existing HEIC size warning). Browser verified Dream→Floating Lights, keyboard sound change→Empty Cathedral, CALM→Soft noise, no console errors. Left local preview paused on CALM. No deployment.
+
+
+## 2026-12-17 — Transmission audibility fix (LOCAL ONLY)
+
+- Found excessive attenuation (.018 bed and .12 duck) plus a 450ms all-voices-quiet gate that could indefinitely prevent transmission packets.
+- Raised bed to .13, duck floor to .55, packets to 1.8–2.3 gain; moved carriers into 150–390Hz for better audibility. Prefer 75ms gaps; allow subdued transmissions after 3.5 seconds beyond the random cooldown if voices continue.
+- 84 VOX tests pass, including continuous-voice starvation regression. Browser OfflineAudioContext rendered 16-second checks at master40%: ambience100% with continuous activity −33.8dBFS RMS, peak .086; quiet-voice case −28.5dBFS, peak .165; bypass exactly zero. This is measured output, not a hardware listening claim. Temporary render harness removed.
+- Verified app Ambience100%, no console errors; left paused with level20%. Mic solo still intentionally silences ambience. TypeScript/build/diff checks pass, no deployment.
+
+
+## 2026-12-17 — Rack expand/collapse motion (LOCAL ONLY)
+
+- Added 200ms eased module width transitions, 160ms incoming control fade/slide and 90ms outgoing fade. Interrupted transitions start from their current rendered widths; collapsed controls are inert and hidden after fading.
+- Reduced-motion users receive immediate state changes. Browser checked switching and closing modules, no console errors. TypeScript/build/diff checks pass. Not deployed.
+
+
+## 2026-12-17 — Interactive effect diagrams (LOCAL ONLY)
+
+- Replaced six static rack SVG illustrations with parameter-responsive grids, paths and nodes. Graph drag and keyboard input update the existing native dial source; knob, graph and value stay synchronized.
+- Only the open module animates, capped at 30fps. Playback sweep and timing/motion diagrams stop when paused, bypassed, hidden or reduced motion is requested. These are parameter diagrams, not measured audio waveforms.
+- Verified reverb graph→knob and knob→graph updates in local browser, light/dark screenshots and no console errors. 83 VOX tests, TypeScript and build pass; existing large HEIC build warning remains. No deployment.
+
+
+## 2026-12-17 — Abandoned Transmission ambience (LOCAL ONLY)
+
+- Added procedural drifting carriers, varied broken signal packets and intermittent static in `transmission-ambience.js`. Packets wait for voice-envelope pauses and an irregular cooldown; existing signals duck when voices resume.
+- Existing Ambience level and bypass only, with a small current-world label. Normal sound selections use transmission; CALM preserves soft noise. Mic solo and Pause silence the ambience.
+- No samples, services, dependencies or deployment. Current working tree still includes earlier local alien/mic work.
+- Validation: 77 VOX tests pass, TypeScript and production build pass (existing HEIC size warning). Local browser panel, playback, bypass and console checked. Creative listening/tuning remains for the user; no claim of hardware audio audition.
+
+
+## 2026-12-17 — Codex — MIC owns solo scene, independent of Record
+
+- User confirmed only hear vocoder/effects whenever MIC is on; hidden creatures stay silent. MIC off should shrink/fade YOU and gently zoom/fade creatures back. Moved focus ownership from recorder callbacks to successful mic activation/stop. Record start/stop no longer exits solo.
+- creatureMonitor ramps0/1 over180ms; all other shapes fully invisible in mic-focus. YOU is centered150–240px, source-resolution resized, live envelope preserved. Stop mic immediately ends capture, restores monitor/physics, runs350ms YOU shrink/fade and400ms creatures zoom/fade; guarded timer hides YOU afterward. Rapid toggles cancel prior exit; reduced motion skips animation. Existing selected creatures retained, all seven start only on first-ever experience as before.
+- Removed mic activation reflow call because newest request is centered solo, not shared eight-body scene; prior physics support retained but paused during mic solo. All74 tests/TypeScript/build/diff passed, local tab57 refreshed/no errors. Actual mic animation audition requires user activation; not recorded by assistant. LOCAL ONLY, no deploy.
+
+---
+
+## 2026-12-17 — Codex — Solo monitoring and visual focus during mic recording
+
+- LOCAL ONLY. Mic-only recording starting/recording states now fade creature dry/effect returns AND ambience through creatureMonitor gain to 0 over100ms. Mic private monitor/effects remain audible. Stopping/idle/error restores gain1 and scene. Master volume/mute unchanged. Full-mix recording unaffected.
+- Stage mic-recording class dims nonmic shapes to6%, centers YOU at150–240px, fades it in, keeps input pulsing and red label. Resizes drawing buffer to focused size for crisp output; return restores size/positions. Reduced-motion respected. Physics/other seven redraws paused while solo; alien scheduler skips generating new phrases. Existing voices retain settings.
+- Added ideal10ms input latency constraint; actual device/browser may differ. Worklet uses current 20band filterbank with3ms attack and no frame/FFT/grain buffering; moved character lookup out of sample loop. Synthetic Node benchmark processed10s audio in1.551s (CPU throughput, NOT measured microphone latency). Existing onset test <25ms excludes hardware/browser. All74 tests passed before tiny lookup hoist, five mic tests passed after; TypeScript/build/diff passed. Tab57 refreshed/no console errors. Actual hardware recording audition still user test, capture not activated by assistant. No deploy.
+
+---
+
+## 2026-12-17 — Codex — Local mic-only recording and all sound vocoders
+
+- User asked to record only mic vocoder with effects and enable mic for all sounds. Record now selects micMix.recordSource when mic is active, otherwise existing master compressor. New mic-mix.js owns a private dry/Reverb/Echo/Delay path and volume/mute compressor tap; creatures/ambience never feed it. Monitor still hears entire instrument. No extra mode toggle, small MIC badge beside recording control. Take filename includes -mic. Source stays fixed within take; mic toggle finishes current recording before switching, mic-off saves active solo take.
+- Worklet vocoder-28 supports all 13 profile keys with distinct carrier registers/waves/noise/formant shifts. These are vocoder interpretations of sound characters, not sampled CHANT playback. Changing selector keeps capture active. Mic activation no longer forces Abyss. Existing local mic permissions/lifecycle maintained.
+- All 74 tests pass incl graph-isolation test for creature/ambience exclusion with all private effects reachable, and supported/audible/distinct output for each vocoder. TypeScript/build/diff pass. Actual microphone recording listening remains user test; assistant did not activate capture. Local only, no deployment.
+
+---
+
+## 2026-12-17 — Codex — Real local channel vocoder
+
+- User rejected amplitude-triggered mic synthesis as useless, requested vocoder for recording alien speech. Replaced syllable generator in alien-mic-worklet.js with 20 log-spaced analysis/resynthesis bands (100–6500Hz), 3ms attack/35ms release envelopes. Microphone spectral envelopes shape rich alien harmonic/noise carrier; no dry voice path, no autogenerated phrases in mic output. Three carrier registers and formant shifts for Abyss/Swarm/Cipher. Outer filter now lowpass preserves consonants. Worklet cache version vocoder-27.
+- Existing mic output routes through dry/effects/master/analyser and WAV recording; input scope remains separate. Eight-body mic physics unchanged. No microphone activation by assistant; actual user voice sound/latency and recorded audition still need listening.
+- All 72 tests pass incl new equal-level different-frequency articulation test and synthetic worklet onset <25ms (device latency excluded), polarity invariance/no dry path, finite bounded output, silence and shutdown. TypeScript/build/diff pass. Tab57 refreshed and Alien Abyss selected; mic off. LOCAL ONLY, no deploy. Screenshot effects clarification remains pending from earlier turn; only Space Radio/98BPM/Drift100 known defaults were changed.
+
+---
+
+## 2026-12-17 — Codex — YOU rejoins shared grid physics
+
+- User rejected separate mic area. Removed reserved side/bottom dock. MIC now adds red button-shaped geometry to blob-field as an eighth physics body; activation reflows all eight into spaced rows. It shares Drift, drag/release velocity, wall bounces, contact correction and momentum transfer. Audio still has seven generated voices plus independent mic synthesis.
+- Added optional collisionRadius to drift engine; while mic is active all bodies reserve full expansion clearance. Responsive sizes fit 4x2 desktop or 2x4 portrait arrangement; mobile stage min-height680. Mic label/shape z-index keeps YOU visible, label red with white text; arrow-key positioning supported. Mic off restores normal seven-body layout sizing.
+- All 71 tests pass including desktop/mobile eight-body clearance and thrown mic momentum transfer. Build/TypeScript/diff pass. Local preview tab57 refreshed, no errors, microphone not activated by assistant. User should activate MIC and audition dragging. No deploy.
+
+---
+
+## 2026-12-17 — Codex — Mic identity space and stronger input meter
+
+- LOCAL ONLY. Header order Home, theme, MIC; active MIC expands a raw-input waveform. Analyser is read-only input visualization, never routed to audible output. Latest user reported YOU overlapping other shapes and weak waveform.
+- Mic creature now mounts outside blob-field in a reserved right-side stage area on desktop; mobile reserves a lower stage area and increases stage minimum height. Mic size 80px and full pulse retained, red ink retained; moving grid excludes that space. Input scope increased to 180x28 CSS px, 1.6px red min/max trace, display-only gain bounded at 28x and based on peak; no audio gain change. Near-silence draws subdued baseline.
+- Build/typecheck/diff passed. Live microphone layout still needs user activation to judge, capture not activated by assistant. Local mic-25 preview only; no deploy.
+
+---
+
+## 2026-12-17 — Codex — Mic triggers synthesis, never voice playback
+
+- User corrected mic behavior: do not hear transformed human voice, use voice only to trigger alien synthesis. Replaced dual-grain pitch shifter with envelope-driven independent oscillators/syllables. Raw input used only for squared amplitude measurement; no waveform playback or pitch tracking. Loudness plus attack slope estimate urgency (not semantic emotion recognition).
+- Worklet emits envelope/urgency; eighth shape uses generated envelope. Alien listeners retain utterance peak energy/urgency and respond faster/more agitatedly after louder sharper speech. Eighth geometry uses #b54d46 matching active mic button in both themes. Worklet URL version trigger-26 avoids stale cached code.
+- All 69 tests pass, including input polarity invariance, louder-input urgency, distinct character synthesis, silence and stop. Build/diff pass. Refreshed local tab 57, no console errors, mic left off. Actual mic listening remains user test. Local only, no deploy. Supersedes pitch-shift implementation described below.
+
+---
+
+## 2026-12-17 — Codex — Local eighth-creature microphone
+
+- LOCAL ONLY, uncommitted, no deployment. Added one header MIC icon; user activates capture. AudioWorklet performs dual-grain pitch shift (~6–46ms algorithmic delay), ring coloration/gate, character-dependent radio filter; output feeds existing dry/effects/master/recording path. No upload or speech recognition. Real mic listening/latency test still needed; assistant did not request or activate capture.
+- Mic creates separate eighth icosa/octa wireframe labeled 08 YOU with immediate input envelope scale. It is stationary, not part of seven-voice Drift physics. Enabled aliens yield on speech and reply after ~420ms silence plus variable response delay, using input energy as a response seed. This is reactive synthesis, not semantic understanding.
+- Toggle off, tab hiding, page exit, audio restart, device end and choosing non-alien sound stop capture/tracks; pending permission requests are cancelable and late streams closed. Safari audio session set play-and-record during capture and restored afterward. Main iframe allows microphone; VOX route policy is self only. Other route policies unchanged.
+- Build/TypeScript pass; all 68 VOX tests passed including synthetic worklet speech/silence/stop tests. UI no console errors, mic remains off. Tab 57 selected Alien Abyss for audition: http://127.0.0.1:4174/hella-vox-app/?v=mic-25&theme=studio . Production remains a05b92c.
+
+---
+
+## 2026-12-17 — Codex — Local evolving alien speech experiment
+
+- LOCAL ONLY per user. Added Alien Swarm, Abyss and Cipher to sound profiles/menu with ambience mappings and dedicated alien-voices.js. Production stays a05b92c public light default. Do not deploy alien work without authorization.
+- Replaced initial 28s loops with per-context/character scheduler for enabled participants. Variable-length synthesized replies reuse/mutate motifs, with variable gaps and occasional overlaps. Pending reply determines both interruption timing and urgency. Timers/sources cleaned when voices leave.
+- Latest tuning replaces FM bleeps with glottal harmonics/subharmonics, three moving formant resonators, stable phoneme mapping, consonant closures/hiss, syllabic stress and question/answer pitch contours. Routine bleeps removed, brief opening static retained. Shape envelopes follow generated syllables. No human recordings or YouTube samples used.
+- Two focused alien tests pass (150 planned replies, bounded finite audio and silent edges for all three sounds), build passes, live local meter output/no console errors verified. Subjective sound quality awaits user listening. Tab 56 left paused on Alien Abyss, Stutter off for audition. Local URL http://127.0.0.1:4174/hella-vox-app/?v=alien-24 . Changes uncommitted.
+
+---
+
 ## 2026-12-17 — Codex — Public light default and theme toggle
 
 - User requested light as the main VOX default and the icon theme switch for everyone. Removed design=1 gate, set initial HTML/iframe surface light, save selection under vox-theme. Explicit theme URLs still override saved choice; otherwise fresh users get light. Browser theme-color follows selection. Wrapper/script version theme-23.
@@ -1027,3 +1333,11 @@ repeating deployment instructions in each entry.
 **Watch out for:**
 - Never let any tool write real secrets into either file — both get checked
   into git and read by every agent with repo access.
+
+## Local Warm Groove default (2026-12-17)
+- User direction: warm analog bass, restrained drums, drifting synths, evolving groove with room to breathe; avoid piercing highs/siren glides. Local only, no deploy/commit.
+- Fresh sessions now initialize paused in Warm, D minor, 104 BPM, four active-on-play roles, quiet pink ambience, moderate reverb and light echo/delay, plus sparse 808. Existing recovered sessions remain intact. Warm Groove is available in the existing scene picker; Warm is a new sound alongside Hybrid.
+- Warm uses Hybrid's native oscillators and saturation, softer low-pass ceilings, beat-scheduled bass/pluck/pad envelopes, minor-key phrase offsets, gradual 8-bar changes. Tone/Texture/Motion/Space remain in the existing macro row. No new panels.
+- Global harmonic guide, Free switch, level attenuation and retuning from prior work are present. Fixed Free ambience double-pitch application and upward/offscreen sound picker.
+- Browser fresh-origin check: Warm/D minor/104 BPM, four playing voices, moving output meter, no console errors; sound menu all within viewport. Paused after verification. Subjective listening has NOT been performed. Browser viewport override reset.
+- References user supplied: https://www.youtube.com/watch?v=2h-G4ga1ku4 , https://www.youtube.com/watch?v=LYWFL5pGeME , https://www.youtube.com/watch?v=M8ypq_mk11U . Web tool unable to access audio; do not claim to have heard them or computer playback. User describes AIR/Daft Punk/Hawtin/deadmau5, Moog/MatrixBrute, funk and minimal ambient techno as direction.

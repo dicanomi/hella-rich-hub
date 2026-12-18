@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { stepBreath } from '../client/src/vox/sculptures.js';
 import { VOICE_PROFILES, profilePitch } from '../client/src/vox/voice-profiles.js';
 
-test('Breathing eases into expansion and contracts without discontinuities',()=>{
+test('Sound attacks expand on the first frame and contraction stays smooth',()=>{
   const state={value:0,velocity:0},values=[];
   for(let i=0;i<180;i++)values.push(stepBreath(state,i<60?1:0,1/60));
-  assert.ok(values[1]-values[0]<values[5]-values[4],'Ease into expansion');
+  assert.equal(values[0],1,'Attack follows the audible envelope on the first frame');
   assert.ok(values[59]>.99);assert.ok(values[179]<.001);
   assert.ok(values.every(v=>v>=0&&v<=1));
   for(let i=1;i<values.length;i++)assert.ok(Math.abs(values[i]-values[i-1])<.11);

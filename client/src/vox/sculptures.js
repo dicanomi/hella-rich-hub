@@ -42,6 +42,7 @@ export function buildSculpture(index) {
     case 3:return [...shells(tetra,[1,.56]),...shells(tetra,[-1,-.56])];
     case 4:return shells(icosidodeca,[1,.72]);
     case 5:return shells(torus(),[1]);
+    case 7:return [...shells(icosa,[1,.64]),...shells(octa,[.85,.4])];
     case 6:return [...shells(tetra,[1,.66,.34]),...shells(tetra,[-1,-.66,-.34])];
     default:throw new RangeError('Unknown sculpture');
   }
@@ -55,7 +56,9 @@ export function projectPoint([x,y,z],rx,ry,rz) {
 }
 // Critically damped easing preserves position and velocity through each new hit.
 export function stepBreath(state,target,seconds) {
-  const dt=Math.min(.08,Math.max(0,seconds)),omega=target>state.value?15:7;
+  // Follow audible attacks on this frame; ease only the release.
+  if(target>=state.value){state.value=Math.min(1,Math.max(0,target));state.velocity=0;return state.value;}
+  const dt=Math.min(.08,Math.max(0,seconds)),omega=target>state.value?30:9;
   const offset=state.value-target,c=state.velocity+omega*offset,decay=Math.exp(-omega*dt);
   const value=target+(offset+c*dt)*decay;
   state.velocity=(state.velocity-omega*c*dt)*decay;
@@ -67,22 +70,24 @@ export function createSculpture(canvas,index,color) {
   const context=canvas.getContext('2d'),layers=buildSculpture(index);
   let size=0,ratio=1;
   function resize(nextSize) {
-    size=nextSize;ratio=Math.min(window.devicePixelRatio||1,1.5);
+    // Rasterize vector edges at the largest sound-driven display scale.
+    // CSS expansion reaches 2.77x; oversampling prevents enlarged canvas pixels.
+    size=nextSize;ratio=Math.min(window.devicePixelRatio||1,2)*2.8;
     canvas.width=Math.round(size*ratio);canvas.height=Math.round(size*ratio);
   }
-  function draw(time,pulse,active,hover,reducedMotion=false) {
+  function draw(time,pulse,active,hover,reducedMotion=false,chaos={twist:0,sway:0}) {
     if(!context||!size)return;
     const g=context,t=reducedMotion?0:time/1000,energy=reducedMotion?0:pulse;
     g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,size,size);
     const phase=index*1.39;
     const drift=reducedMotion?0:(active?2.8:1.6);
-    const cx=size/2+Math.sin(t*.93+phase)*drift,cy=size/2+Math.cos(t*.77+phase)*drift;
+    const cx=size/2+Math.sin(t*.93+phase)*drift+(reducedMotion?0:Math.max(-size*.015,Math.min(size*.015,chaos.sway))),cy=size/2+Math.cos(t*.77+phase)*drift;
     const radius=size*.41*(.73+(active?.18:0)+energy*.23+(reducedMotion?0:Math.sin(t*1.5+phase)*.025));
     // Each object turns continuously on independent axes, even while silent.
-    const rx=.48+t*(.13+index*.009)*(index%2?-1:1)+phase*.3;
-    const ry=.35+t*(.22+index*.013)+phase;
+    const rx=.48+(reducedMotion?0:chaos.twist)+t*(.13+index*.009)*(index%2?-1:1)+phase*.3;
+    const ry=.35+(reducedMotion?0:chaos.twist*.65)+t*(.22+index*.013)+phase;
     const rz=-.25+Math.sin(t*.19+phase)*.22;
-    g.strokeStyle=document.documentElement.dataset.theme==='studio'?'#4b4b4b':color;g.lineWidth=hover?1.25:1;
+    g.strokeStyle=index===7?color:document.documentElement.dataset.theme==='studio'?'#4b4b4b':color;g.lineWidth=hover?1.25:1;
     for(const layer of layers) {
       const spread=reducedMotion?1:1+energy*layer.layer*.055;
       const points=layer.vertices.map(v=>projectPoint(v.map(x=>x*layer.scale*spread),rx,ry+(layer.layer?Math.sin(t*.4+phase)*.12*layer.layer:0),rz));

@@ -1,0 +1,234 @@
+[
+  {
+    "id": "808-kick",
+    "file": "808-kick.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/bd8/BD5050.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "2ca93cd7a3b19f6ec7fe26fefe51b89de69b7be7a87047ffc8ecd396064a8504",
+    "bytes": 132346
+  },
+  {
+    "id": "808-snare",
+    "file": "808-snare.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/sd8/SD5050.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "6dcbf8acd5cee6d6b7955d26c6b57d8ca413f1ae1c7caafaaec780d83f08d712",
+    "bytes": 44146
+  },
+  {
+    "id": "808-clap",
+    "file": "808-clap.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cp8/CP.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "376429bb81cb48d1f392a11cd066c32ffb7883d445b2488704ea52e46bb08286",
+    "bytes": 176446
+  },
+  {
+    "id": "808-closed-hat",
+    "file": "808-closed-hat.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/ch8/CH.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "c9f30ff2b4d73b03f41960e504e03c54e9a59697af666fe4d155bab9cd1ccae6",
+    "bytes": 22094
+  },
+  {
+    "id": "808-open-hat",
+    "file": "808-open-hat.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/oh8/OH50.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "84ae3220fab2396380fb6ba6032bcec7c55a6d3f621d30a13c11fdeaa099aff7",
+    "bytes": 44146
+  },
+  {
+    "id": "808-tom-low",
+    "file": "808-tom-low.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/lt8/LT50.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "d3720682985a9621c4a67749dfd5336fa4f25564ef7ea2e633ac8ff5fdd64eda",
+    "bytes": 88246
+  },
+  {
+    "id": "808-tom-mid",
+    "file": "808-tom-mid.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/mt8/MT50.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "81bbc63110a21c5d1ff28572734f2969f96db9a2ca7e304e52b4f808de905927",
+    "bytes": 88246
+  },
+  {
+    "id": "808-tom-high",
+    "file": "808-tom-high.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/ht8/HT50.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "7e0b9eddd95379298aacbf1520929f586191788d9e0841ad752d84bdde910d88",
+    "bytes": 88246
+  },
+  {
+    "id": "808-rim",
+    "file": "808-rim.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/rs8/RS.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "20d5cd385c0f8c3a24bbfe78c2e2747776841ede6185bc0fe93f97f0b455b89c",
+    "bytes": 22096
+  },
+  {
+    "id": "808-cowbell",
+    "file": "808-cowbell.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cb8/CB.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "1468cbd6c75a1f23b50a15968796c256c74893a35aa3824c6663db82c271f28d",
+    "bytes": 132346
+  },
+  {
+    "id": "808-clave",
+    "file": "808-clave.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cl8/CL.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "4f5b72674791ce133a2ad3bd40c9a0e628bad9062eb8f04de27f59dcc8ce5d46",
+    "bytes": 22094
+  },
+  {
+    "id": "808-maraca",
+    "file": "808-maraca.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/ma8/MA.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "7b17cc2973fe55233c6ece7b341adb4d04a44b12527582102591c8981a586451",
+    "bytes": 22094
+  },
+  {
+    "id": "808-cymbal",
+    "file": "808-cymbal.wav",
+    "source": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/cy8/CY5050.WAV",
+    "license": "https://raw.githubusercontent.com/tidalcycles/sounds-tr808-fischer/85fbecf1bec32553395625ea659e2a56dfd7c0e1/LICENSE",
+    "sha256": "3aad28641774c1e7a5502f40ec76d1b219192631547e308ce74c6d4a1c5e70a0",
+    "bytes": 220546
+  },
+  {
+    "id": "909-kick",
+    "file": "909-kick.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/kick.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "e30ff4e96abedc5e29a20c05e74ad2c46389cbe70868ac559343a2bbd1f1e525",
+    "bytes": 84706
+  },
+  {
+    "id": "909-kick-short",
+    "file": "909-kick-short.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/kick-2.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "f52ebfe0623229dd5792bfa15edaaa7caaa081dc00eb95e57e7a6b5a35bd76f3",
+    "bytes": 86960
+  },
+  {
+    "id": "909-snare",
+    "file": "909-snare.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/snare.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "54cef8927bd2227c2f4c7f127137b04194c0de1961995f325fbea6fef0133980",
+    "bytes": 112620
+  },
+  {
+    "id": "909-snare-short",
+    "file": "909-snare-short.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/snare-short.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "0e4a6365f3012510a371c466173533815844dac26711efc6364e77852e26bbde",
+    "bytes": 23640
+  },
+  {
+    "id": "909-clap",
+    "file": "909-clap.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/clap1.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "2ec95a30b137a2dd954a57cb75cedddee12201bd4be91fe7646ac5f71d016ce2",
+    "bytes": 141814
+  },
+  {
+    "id": "909-clap-soft",
+    "file": "909-clap-soft.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/clap2.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "3d3bb70574c4637b20ab34cf9df9153ca562309d4c59abc1bd017c2c7de57580",
+    "bytes": 36940
+  },
+  {
+    "id": "909-closed-hat",
+    "file": "909-closed-hat.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/hihat-closed-1.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "694c9d51549f0e918fbc1e17931e666e74f878382888274b65878865e5e6e2ee",
+    "bytes": 26960
+  },
+  {
+    "id": "909-closed-hat-soft",
+    "file": "909-closed-hat-soft.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/hihat-closed-2.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "8fa1ee7a012e16eb66e55102ca079d508a034dde8adf2539e0c8da535bb5227b",
+    "bytes": 23496
+  },
+  {
+    "id": "909-open-hat",
+    "file": "909-open-hat.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/hihat-open-1.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "520c1b06fb4438aa7a2c70d063c2ffd4c711974f88eb483053e10a2f75f7b7ae",
+    "bytes": 100676
+  },
+  {
+    "id": "909-open-hat-long",
+    "file": "909-open-hat-long.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/hihat-open-2.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "dcd8eda784af6bb2a977f9123b13cd753cfa88e9eee444955e50c4403c41ed55",
+    "bytes": 53430
+  },
+  {
+    "id": "909-tom-low",
+    "file": "909-tom-low.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/tom-l.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "c72815f69b233725d3bcd41a547e0f54cda806d98d03519fc6c9eabaa8c00a0d",
+    "bytes": 138666
+  },
+  {
+    "id": "909-tom-mid",
+    "file": "909-tom-mid.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/tom-m.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "028e8d757e8b4671653aae76cd2ccb35a50aac47041a8f2f69c7fe5e21ca8541",
+    "bytes": 79526
+  },
+  {
+    "id": "909-tom-high",
+    "file": "909-tom-high.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/tom-h.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "12a3847b1adf17f4ee6889f5e03a683f6569d6c0ccf05fb6789e9358477b04c7",
+    "bytes": 73456
+  },
+  {
+    "id": "909-rim",
+    "file": "909-rim.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/rim.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "6464ce24d13233ba0ea828227bc46c2867c53ae6183bf3d81606469825fb7ec8",
+    "bytes": 7916
+  },
+  {
+    "id": "909-ride",
+    "file": "909-ride.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/ride.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "dd59da32050ec545e18c3cc55c32e2886d5097aa6f69d89ad99b4cf0e248a1a6",
+    "bytes": 145096
+  },
+  {
+    "id": "909-cymbal",
+    "file": "909-cymbal.wav",
+    "source": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/909/cymbal.wav",
+    "license": "https://raw.githubusercontent.com/averagenative/0x808/7ec80a726cc6845d21912726fb0c134ddfa537fb/samples/LICENSE.md",
+    "sha256": "dce184b2cda15ad24c89c639ac54329daf128f4f0735f86c7a9e81f96546dc37",
+    "bytes": 163288
+  }
+]

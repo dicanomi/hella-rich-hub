@@ -1,5 +1,8 @@
 import {holdParameter} from './audio-support.js';
 export const AMBIENCE_THEMES={
+ warm:{color:'pink',low:85,high:1100},
+ hybrid:{color:'pink',low:100,high:1600},
+ swarm:{color:"white",low:400,high:2400},abyss:{color:"brown",low:100,high:1800},cipher:{color:"white",low:700,high:2400},
  robot:{color:'pink',low:180,high:1600},dream:{color:'pink',low:100,high:2200},choir:{color:'brown',low:110,high:1300},
  droid:{color:'white',low:250,high:1400},computer:{color:'pink',low:220,high:1800},binary:{color:'white',low:300,high:1100},
  chant:{color:'brown',low:120,high:1200},theremin:{color:'pink',low:140,high:1800},space:{color:'brown',low:90,high:1100},radio:{color:'white',low:320,high:1500},
@@ -37,5 +40,5 @@ export function createAmbience(context){
   }
   first=false;
  }
- return {out,update,stop(){sources.forEach(s=>s.stop());nodes.forEach(n=>n.disconnect())}};
+ return {out,update,setPitch(value){const ratio=2**(Math.max(-12,Math.min(12,value))/12);for(const source of sources){holdParameter(source.playbackRate,context.currentTime);source.playbackRate.setTargetAtTime(ratio,context.currentTime,.08)}},stop(){sources.forEach(s=>s.stop());nodes.forEach(n=>n.disconnect())}};
 }

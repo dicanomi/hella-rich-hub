@@ -1,3 +1,5 @@
+import {harmonicHz} from './harmony.js';
+import {keyShift} from './musical-grid.js';
 import { holdParameter } from './audio-support.js';
 const RATE=8000;
 export function binaryPhrase(index=0,seed=1956){
@@ -55,13 +57,15 @@ export function createDigitalVoice(context,kind,index,initial) {
   const droid=kind==='droid',binary=kind==='binary';
   carrier.type=droid?'sine':binary?'triangle':'square';carrier.frequency.value=0;
   modulator.type=binary?'square':'sine';modulator.connect(fm);fm.connect(carrier.frequency);
-  pitchSource.connect(scale);scale.connect(carrier.frequency);
+  let pitchMap,pitchNormalize,pitchSmooth,mapKey;
+  if(initial.getHarmony){pitchMap=context.createWaveShaper();pitchNormalize=context.createGain();pitchNormalize.gain.value=.25;pitchSmooth=context.createBiquadFilter();pitchSmooth.type='lowpass';pitchSmooth.frequency.value=24;pitchSmooth.Q.value=.5;pitchSource.connect(pitchNormalize);pitchNormalize.connect(pitchMap);pitchMap.connect(pitchSmooth);pitchSmooth.connect(scale)}else pitchSource.connect(scale);
+  scale.connect(carrier.frequency);
   gate.gain.value=0;gateSource.connect(gate.gain);
   filter.type='lowpass';filter.Q.value=droid?.7:.45;
   level.gain.value=droid?.32:binary?.25:.2;out.gain.value=0;
   carrier.connect(filter);filter.connect(level);level.connect(gate);gate.connect(talkMix);talkMix.connect(out);
   level.connect(holdMix);holdMix.connect(out);out.connect(panner);
-  const nodes=[carrier,modulator,fm,filter,level,gate,talkMix,holdMix,out,panner,scale,pitchSource,gateSource];
+  const nodes=[...[pitchMap,pitchNormalize,pitchSmooth].filter(Boolean),carrier,modulator,fm,filter,level,gate,talkMix,holdMix,out,panner,scale,pitchSource,gateSource];
   const start=context.currentTime+.01;
   let talking=initial.talk,first=true;
   function target(param,value,smoothing=.2){
@@ -70,7 +74,9 @@ export function createDigitalVoice(context,kind,index,initial) {
   }
   function update({hz,x,talk}){
     talking=talk;
-    target(scale.gain,talk?hz:0,.18);target(carrier.frequency,talk?0:hz,.18);
+    if(pitchMap){const state=initial.getHarmony(),key=[Math.round(hz*10),state.root,state.free,Math.floor((state.beat%16)/12)].join(':');if(key!==mapKey){mapKey=key;const curve=new Float32Array(4097);for(let i=0;i<curve.length;i++){const ratio=(i/4096*2-1)*4,raw=Math.max(20,hz*Math.max(0,ratio));curve[i]=ratio<=0?0:(state.free?raw:harmonicHz(raw/2**(keyShift(0,state.root)/12),state,index))/(hz*4)}pitchMap.curve=curve}}
+
+    target(scale.gain,talk?hz*(pitchMap?4:1):0,.18);target(carrier.frequency,talk?0:hz,.18);
     target(talkMix.gain,talk?1:0,.035);target(holdMix.gain,talk?0:1,.035);
     target(modulator.frequency,hz*(droid?1.2+x*3.8:binary?2+x*3:2),.35);
     target(fm.gain,hz*(droid?.04+x*.6:binary?.08+x*.22:.012+x*.025),.35);
@@ -79,7 +85,7 @@ export function createDigitalVoice(context,kind,index,initial) {
     first=false;
   }
   update(initial);carrier.start(start);modulator.start(start);pitchSource.start(start);gateSource.start(start);
-  return {digital:true,out,panner,update,
+  return {digital:true,out,panner,update,schedulePitch(hz,at){carrier.frequency.setValueAtTime(hz,at);modulator.frequency.setValueAtTime(hz*(droid?1.2+initial.x*3.8:binary?2+initial.x*3:2),at);fm.gain.setValueAtTime(hz*(droid?.04+initial.x*.6:binary?.08+initial.x*.22:.012+initial.x*.025),at)},
     getEnvelope(at){if(!talking)return .6;const sample=((Math.floor((at-start)*RATE)%phrase.envelope.length)+phrase.envelope.length)%phrase.envelope.length;return at<start?0:phrase.envelope[sample]},
     stop(at){for(const source of [carrier,modulator,pitchSource,gateSource])try{source.stop(at)}catch{}},
     disconnect(){nodes.forEach(node=>node.disconnect())},

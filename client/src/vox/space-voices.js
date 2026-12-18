@@ -18,5 +18,5 @@ export function createSpaceVoice(context,kind,index,initial){
   if(panner.pan)target(panner.pan,(x-.5)*.6,.45);first=false;
  }
  update(initial);sources.forEach(s=>s.start());
- return {spaceVoice:true,out,panner,update,getEnvelope(at){return .64+.12*Math.sin(at*(kind==='theremin'?.7:.3)+index*1.7)},stop(at){sources.forEach(s=>{try{s.stop(at)}catch{}})},disconnect(){nodes.forEach(n=>n.disconnect())}};
+ return {spaceVoice:true,out,panner,update,schedulePitch(hz,at){carrier.frequency.setValueAtTime(hz,at);body.frequency.setValueAtTime(hz*(kind==='space'?.5:kind==='radio'?1.005:2),at);if(kind!=='radio')shimmer.frequency.setValueAtTime(hz*(kind==='space'?.503:2),at);fm.gain.setValueAtTime(hz*(kind==='space'?(.015+initial.x*.055):kind==='radio'?.003:.002),at)},getEnvelope(at){return .64+.12*Math.sin(at*(kind==='theremin'?.7:.3)+index*1.7)},stop(at){sources.forEach(s=>{try{s.stop(at)}catch{}})},disconnect(){nodes.forEach(n=>n.disconnect())}};
 }

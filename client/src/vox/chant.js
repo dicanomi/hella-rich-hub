@@ -69,7 +69,7 @@ export function createChantVoice(context,index,initial,samples,seed=Math.floor(M
     first=false;
   }
   update(initial);
-  return {chant:true,out,panner,update,
+  return {chant:true,out,panner,update,schedulePitch(hz,at){const weights=sampleWeights(69+12*Math.log2(hz/440),samples);layers.forEach((layer,i)=>{layer.pair.forEach(source=>source.playbackRate.setValueAtTime(hz/(440*2**((layer.root-69)/12)),at));layer.weight.gain.setValueAtTime(weights[i]*.7,at)})},
     getEnvelope(at){if(!talking)return .7;if(at<start)return 0;const sample=((Math.floor((phase+(at-clock)*rate)*RATE)%phrase.envelope.length)+phrase.envelope.length)%phrase.envelope.length;return phrase.envelope[sample]},
     stop(at){sources.forEach(source=>{try{source.stop(at)}catch{}})},
     disconnect(){nodes.forEach(node=>node.disconnect())},

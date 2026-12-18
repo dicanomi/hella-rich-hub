@@ -7,15 +7,16 @@ const PATTERNS = [
   [2, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1],
 ];
 
-export function buildStutterPattern(bpm, sampleRate = 8000) {
+export function buildStutterPattern(bpm, sampleRate = 8000, rateBeats = .25) {
   if (!Number.isFinite(bpm) || bpm < 20 || bpm > 320) throw new RangeError('Invalid stutter tempo');
-  const sixteenth = 60 / bpm / 4;
-  const samples = new Float32Array(Math.round(64 * sixteenth * sampleRate));
+  if(!Number.isFinite(rateBeats)||rateBeats<.125||rateBeats>4)throw new RangeError('Invalid stutter division');
+  const sixteenth = 60 / bpm * rateBeats;
+  const samples = new Float32Array(Math.round(16 * 60 / bpm * sampleRate));
   const floor = .035;
   samples.fill(floor);
   let step = 0;
-  for (let bar = 0; bar < PATTERNS.length; bar++) {
-    for (const length of PATTERNS[bar]) {
+  for (let bar = 0; step * rateBeats < 16; bar++) {
+    for (const length of PATTERNS[bar % PATTERNS.length]) {
       const start = step * sixteenth;
       const duration = length * sixteenth;
       const pulse = step + bar * 3;
@@ -39,16 +40,18 @@ export function buildStutterPattern(bpm, sampleRate = 8000) {
   return samples;
 }
 
-export function buildSequencedPatterns(bpm, activeVoices, seed = 1956, voiceCount = 7) {
-  const base = buildStutterPattern(bpm);
+export function buildSequencedPatterns(bpm, activeVoices, seed = 1956, voiceCount = 7, rateBeats = .25) {
+  const base = buildStutterPattern(bpm,8000,rateBeats);
   const result = Array.from({ length: voiceCount }, () => new Float32Array(base.length).fill(.035));
   const active = [...new Set(activeVoices)].filter(index => Number.isInteger(index) && index >= 0 && index < voiceCount);
   if (!active.length) return result;
   let state = seed >>> 0;
   const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
   let bag = [], previous = -1, step = 0;
-  const sixteenth = 60 / bpm / 4;
-  for (const bar of PATTERNS) {
+  if(!Number.isFinite(rateBeats)||rateBeats<.125||rateBeats>4)throw new RangeError('Invalid stutter division');
+  const sixteenth = 60 / bpm * rateBeats;
+  for (let b=0;step*rateBeats<16;b++) {
+    const bar=PATTERNS[b%PATTERNS.length];
     for (const length of bar) {
       if (!bag.length) {
         bag = [...active];
@@ -59,7 +62,7 @@ export function buildSequencedPatterns(bpm, activeVoices, seed = 1956, voiceCoun
         if (bag.length > 1 && bag[bag.length - 1] === previous) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
       }
       const voice = bag.pop();
-      const start = Math.round(step * sixteenth * 8000);
+      const start = Math.min(base.length,Math.round(step * sixteenth * 8000));
       const end = Math.min(base.length, Math.round((step + length) * sixteenth * 8000));
       result[voice].set(base.subarray(start, end), start);
       previous = voice;
@@ -79,11 +82,14 @@ export function createStutter(context, initialBpm = 120, voiceCount = 7) {
     input.connect(gates[index]); gates[index].connect(effectMix); input.connect(bypassMix);
   });
   effectMix.connect(output); bypassMix.connect(output);
+  const taps=inputs.map((input,i)=>{const tap=context.createGain(),wet=context.createGain(),dry=context.createGain();wet.gain.value=1;dry.gain.value=0;gates[i].connect(wet);input.connect(dry);wet.connect(tap);dry.connect(tap);return {tap,wet,dry}});
+  let rateBeats=.25;
   let current, bpm = initialBpm, randomMode = false, activeVoices = [], seed = 1956, queued = false;
-  function setTempo(nextBpm) {
-    const when = context.currentTime + .005;
-    const beat = current ? current.beat + (when - current.start) * bpm / 60 : 0;
-    const patterns = randomMode ? buildSequencedPatterns(nextBpm, activeVoices, seed, voiceCount) : Array(voiceCount).fill(buildStutterPattern(nextBpm));
+  function setTempo(nextBpm,at,phase) {
+    const pending=current&&current.start>context.currentTime+.005;
+    const when = at??(pending?current.start:context.currentTime + .005);
+    const beat = phase??(pending?current.beat:undefined)??(current ? current.beat + (when - current.start) * bpm / 60 : 0);
+    const patterns = randomMode ? buildSequencedPatterns(nextBpm, activeVoices, seed, voiceCount,rateBeats) : Array(voiceCount).fill(buildStutterPattern(nextBpm,8000,rateBeats));
     const buffers = new Map();
     const channels = patterns.map((data, index) => {
       if (!buffers.has(data)) {
@@ -112,7 +118,7 @@ export function createStutter(context, initialBpm = 120, voiceCount = 7) {
   }
   function setEnabled(enabled) {
     const now = context.currentTime;
-    for (const [mix, value] of [[effectMix, enabled ? 1 : 0], [bypassMix, enabled ? 0 : 1]]) {
+    for (const [mix, value] of [[effectMix, enabled ? 1 : 0], [bypassMix, enabled ? 0 : 1],...taps.flatMap(t=>[[t.wet,enabled?1:0],[t.dry,enabled?0:1]])]) {
       holdParameter(mix.gain, now); mix.gain.linearRampToValueAtTime(value, now + .03);
     }
   }
@@ -147,6 +153,6 @@ export function createStutter(context, initialBpm = 120, voiceCount = 7) {
     return value;
   }
   setTempo(initialBpm);
-  return { inputs, output, setTempo, setEnabled, setRandom, setActiveVoices,
+  return { inputs, output, taps:taps.map(t=>t.tap), setTempo, setRate(beats){if(!Number.isFinite(beats)||beats<.125||beats>4)throw new RangeError("Invalid stutter division");rateBeats=beats;setTempo(bpm)}, setEnabled, setRandom, setActiveVoices,
     getEnvelope: (index, at = context.currentTime) => Math.max(0, (envelope(current, index, at) - .035) / .965) };
 }
