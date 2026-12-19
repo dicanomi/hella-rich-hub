@@ -67,3 +67,27 @@ body:has(.hr-video-hero) .hella-chat{display:none}
 @keyframes hr-tracking-drift{from{background-position:0 110%}to{background-position:0 -110%}}
 @keyframes hr-film-weave{0%,94%,100%{transform:scale(1.006) translateX(0)}95%{transform:scale(1.006) translateX(.6px)}97%{transform:scale(1.006) translateX(-.5px)}}
 @media(prefers-reduced-motion:reduce){.hr-video-hero video,.hr-film-drift{animation:none}.hr-film-drift{display:none}}
+
+.hr-film-grain{opacity:.78;background-size:112px 112px}
+.hr-film-scanlines{opacity:.4;background:repeating-linear-gradient(0deg,#0006 0 1px,transparent 1px 3px)}
+.hr-film-drift{opacity:.85}
+.hr-video-hero .hr-center-sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:68px;height:68px;padding:0;border-radius:50%;background:#171b1bd9;color:#f4f1e9;z-index:3;border:1px solid #ffffff28;box-shadow:0 4px 24px #0003;animation:hr-sound-arrive .25s ease both}
+@keyframes hr-sound-arrive{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hr-video-hero .hr-center-sound{animation:none}}
+
+.hr-video-hero .hr-center-sound{animation:none;transition:opacity .28s ease,visibility .28s ease}
+.hr-video-hero .hr-center-sound.is-visible{opacity:1;visibility:visible}
+.hr-video-hero .hr-center-sound.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.hr-video-hero .hr-sound-tube{color:#fff8df;text-shadow:0 0 3px #fff8dfee,0 0 10px #f3d99b88;animation:hr-tube-glow 2.8s ease-in-out infinite}
+@keyframes hr-tube-glow{0%,100%{text-shadow:0 0 3px #fff8dfee,0 0 10px #f3d99b88;opacity:1}50%{text-shadow:0 0 1px #fff8df88,0 0 4px #f3d99b44;opacity:.66}}
+@media(prefers-reduced-motion:reduce){.hr-video-hero .hr-sound-tube{animation:none}.hr-video-hero .hr-center-sound{transition:none}}
+
+/* Footer navigation and wordmark occupy separate rows. */
+.hr-site-footer-2027{align-items:flex-start!important;min-height:0;padding-bottom:0!important;row-gap:0!important}
+.hr-footer-wordmark{position:relative;left:auto;bottom:auto;display:block;flex:0 0 112vw;width:112vw;height:.88em;line-height:1.12;margin-top:clamp(48px,5vw,72px);margin-left:calc(-1 * clamp(24px,5vw,72px) - 3.18vw)}
+@media(max-width:600px){.hr-site-footer-2027{min-height:0}.hr-footer-wordmark{bottom:auto;margin-top:48px}}
+
+.hr-film-depth{position:absolute;inset:50% 0 0;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);mask-image:linear-gradient(to top,#0008,transparent);-webkit-mask-image:linear-gradient(to top,#0008,transparent)}
+/* Override the old chat-clearance padding at every breakpoint. */
+.hr-site-footer.hr-site-footer-2027{padding-bottom:0!important}
+.hr-site-footer-2027 .hr-footer-wordmark{margin-bottom:0;height:.88em;overflow:hidden}

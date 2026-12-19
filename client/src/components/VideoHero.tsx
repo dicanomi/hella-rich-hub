@@ -1,16 +1,23 @@
+import { FilmQueue } from './filmQueue';
 import { useCallback, useEffect, useRef, useState } from 'react';
 const base = `${import.meta.env.BASE_URL}hero-2027/`;
 export function VideoHero() {
   const video = useRef<HTMLVideoElement>(null);
   const section = useRef<HTMLElement>(null);
   const staticCanvas = useRef<HTMLCanvasElement>(null);
+  const queue=useRef<FilmQueue|null>(null);
   const [films, setFilms] = useState([{src:'film-1.mp4'}]);
   const [film, setFilm] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [volume, setVolume] = useState(.1);
   const [paused, setPaused] = useState(false);
   const [hint, setHint] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [hasPlayed,setHasPlayed]=useState(false);
+  const handingOff=useRef(false);
+  const frameCallback=useRef<number|null>(null);
+  const frameFallback=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const [transitioning, setTransitioning] = useState(false);
   const [timecode, setTimecode] = useState('00:00:00:00');
   const manualPause = useRef(false), entered = useRef(false), inView = useRef(true);
@@ -42,12 +49,21 @@ export function VideoHero() {
     if(!mutedRef.current && sound.current?.state==='suspended')sound.current.resume().catch(()=>{});
     v.play().catch(()=>setPaused(true));
   }, []);
+  const suppressGestureClick=useRef(false);
   const touch = useRef<{x:number;y:number} | null>(null);
   const finish = useCallback(() => {
-    if (!minimumPassed.current || !mediaReady.current) return;
-    busy.current=false; setTransitioning(false);
-    resumePlayback();
-  }, [resumePlayback]);
+    if (!minimumPassed.current || !mediaReady.current || !busy.current || handingOff.current) return;
+    handingOff.current=true;
+    const v=video.current!;
+    const reveal=()=>{clearTimeout(frameFallback.current);if(frameCallback.current!==null)v.cancelVideoFrameCallback?.(frameCallback.current);frameCallback.current=null;busy.current=false;handingOff.current=false;setTransitioning(false);};
+    if(manualPause.current||!entered.current||!inView.current||document.hidden){frameFallback.current=setTimeout(reveal,0);return;}
+    v.muted=mutedRef.current;
+    if(!mutedRef.current&&sound.current?.state==='suspended')sound.current.resume().catch(()=>{});
+    if(typeof v.requestVideoFrameCallback==='function'){
+      frameCallback.current=v.requestVideoFrameCallback(reveal);
+      v.play().then(()=>{if(busy.current)frameFallback.current=setTimeout(()=>{if(v.readyState>=2)reveal();},125);}).catch(()=>{setPaused(true);reveal();});
+    }else{v.play().then(()=>{frameFallback.current=setTimeout(reveal,50);}).catch(()=>{setPaused(true);reveal();});}
+  }, []);
   const tapeSound = () => {
     const ctx=sound.current;
     if(muted || volume<=0 || !ctx || (ctx && ctx.state!=='running')) return;
@@ -60,11 +76,14 @@ export function VideoHero() {
   };
   const switchFilm = (direction:number) => {
     if(busy.current || films.length<2) return;
-    const v=video.current!; busy.current=true;minimumPassed.current=false;mediaReady.current=false;
+    if(!queue.current||queue.current.count!==films.length)queue.current=new FilmQueue(films.length);
+    const nextIndex=direction>0?queue.current.next():queue.current.previous();
+    if(nextIndex===sequence.current)return;
+    const v=video.current!; busy.current=true;handingOff.current=false;minimumPassed.current=false;mediaReady.current=false;v.removeAttribute('poster');
     const seconds=Math.floor(v.currentTime||0), frames=Math.floor(((v.currentTime||0)%1)*30);
     setTimecode([Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60,frames].map(n=>String(n).padStart(2,'0')).join(':'));
     v.pause();tapeSound();setTransitioning(true);setFailed(false);
-    sequence.current=(sequence.current+direction+films.length)%films.length;setFilm(sequence.current);
+    sequence.current=nextIndex;setFilm(sequence.current);
     v.src=base+films[sequence.current].src;v.load();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     transitionTimer.current=setTimeout(()=>{minimumPassed.current=true;finish();},reduced?0:1000);
@@ -74,13 +93,14 @@ export function VideoHero() {
     let hintTimer:ReturnType<typeof setTimeout>;
     let disposed=false;
     const v=video.current!;
+    if(!v.getAttribute('src'))v.src=base+'film-1.mp4';
     manualPause.current=matchMedia('(prefers-reduced-motion: reduce)').matches;
     setPaused(manualPause.current);
     const play=resumePlayback;
     const enter=()=>{
       entered.current=true;setHint(true);hintTimer=setTimeout(()=>setHint(false),8000);
       if(manualPause.current){v.muted=true;setMuted(true);return;}
-      const fallback=()=>{if(disposed)return;v.muted=true;mutedRef.current=true;setMuted(true);if(inView.current&&!document.hidden)v.play().catch(()=>setPaused(true));};
+      const fallback=()=>{if(disposed)return;v.muted=true;mutedRef.current=true;setMuted(true);setAutoplayBlocked(true);if(inView.current&&!document.hidden)v.play().catch(()=>setPaused(true));};
       try{
         const ctx=prepareFilmAudio();v.muted=false;mutedRef.current=false;
         // Tape effects are optional; their audio context must not gate film audio.
@@ -92,7 +112,7 @@ export function VideoHero() {
         });
       }catch{fallback();}
     };
-    const visibility=()=>document.hidden?v.pause():play();
+    const visibility=()=>{if(document.hidden)v.pause();else if(busy.current&&handingOff.current&&!manualPause.current)v.play().catch(()=>setPaused(true));else play();};
     const chatVisibility=()=>{document.documentElement.classList.toggle('hr-catalog-reached',section.current!.getBoundingClientRect().bottom<=1);};
     chatVisibility();window.addEventListener('scroll',chatVisibility,{passive:true});window.addEventListener('resize',chatVisibility);
     const observer=new IntersectionObserver(([entry])=>{inView.current=entry.isIntersecting;document.documentElement.classList.toggle('hr-hero-visible',entry.isIntersecting);if(!entry.isIntersecting)v.pause();else play();},{threshold:.15});
@@ -105,7 +125,7 @@ export function VideoHero() {
     window.addEventListener('keydown',key);window.addEventListener('hella:intro-complete',enter);document.addEventListener('visibilitychange',visibility);
     if(!document.querySelector('[aria-label="Welcome to hella.rich"]'))enter();
     const abort=new AbortController();fetch(base+'films.json',{signal:abort.signal}).then(r=>r.json()).then(setFilms).catch(()=>{});
-    return()=>{disposed=true;window.removeEventListener('scroll',chatVisibility);window.removeEventListener('resize',chatVisibility);document.documentElement.classList.remove('hr-catalog-reached');document.documentElement.classList.remove('hr-hero-visible');abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
+    return()=>{disposed=true;window.removeEventListener('scroll',chatVisibility);window.removeEventListener('resize',chatVisibility);document.documentElement.classList.remove('hr-catalog-reached');document.documentElement.classList.remove('hr-hero-visible');clearTimeout(frameFallback.current);if(frameCallback.current!==null)v.cancelVideoFrameCallback?.(frameCallback.current);abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
   }, []);
   useEffect(()=>{
     if(!transitioning || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -122,32 +142,52 @@ export function VideoHero() {
       }frame=requestAnimationFrame(paint);
     };frame=requestAnimationFrame(paint);return()=>cancelAnimationFrame(frame);
   },[transitioning]);
+  const enableSound=()=>{
+    if(busy.current)return;
+    const v=video.current!;
+    try{
+      const ctx=prepareFilmAudio();const resumed=ctx?.resume();prepareAudio().resume().catch(()=>{});
+      v.muted=false;mutedRef.current=false;manualPause.current=false;setMuted(false);
+      Promise.all([v.play(),resumed]).then(()=>{setHint(false);}).catch((error)=>{
+        v.muted=true;mutedRef.current=true;setMuted(true);setAutoplayBlocked(true);
+        v.play().catch(()=>setPaused(true));
+      });
+    }catch(error){setAutoplayBlocked(true);}
+  };
+  useEffect(()=>{
+    if(!autoplayBlocked||muted)return;
+    const timer=setTimeout(()=>setAutoplayBlocked(false),300);
+    return()=>clearTimeout(timer);
+  },[autoplayBlocked,muted]);
   const toggleSound=()=>{
-    if(muted){prepareFilmAudio()?.resume().catch(()=>{});prepareAudio().resume().catch(()=>{});}
-    const next=!muted;mutedRef.current=next;video.current!.muted=next;setMuted(next);setHint(false);
+    if(muted){enableSound();return;}
+    mutedRef.current=true;video.current!.muted=true;setMuted(true);setHint(false);
   };
   const changeVolume=(delta:number)=>{const next=Math.max(0,Math.min(1,Math.round((volume+delta)*10)/10));if(filmGain.current)filmGain.current.gain.value=next;else video.current!.volume=next;setVolume(next);};
   const togglePause=()=>{const v=video.current!;if(busy.current){manualPause.current=!manualPause.current;setPaused(manualPause.current);return;}if(v.paused){manualPause.current=false;if(!busy.current)v.play().catch(()=>setFailed(true));}else{manualPause.current=true;v.pause();}};
   return <section ref={section} className="hr-video-hero" aria-label="hella.rich film"
-    onPointerDown={e=>{if(!e.isPrimary||(e.target as HTMLElement).closest('button,a'))return;touch.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}}
-    onPointerCancel={()=>{touch.current=null;}} onPointerUp={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)switchFilm(dx<0?1:-1);}}>
+    onClick={e=>{if((e.target as HTMLElement).closest('button,a'))return;if(suppressGestureClick.current){suppressGestureClick.current=false;return;}if(mutedRef.current)enableSound();}}
+    onPointerDown={e=>{if(!e.isPrimary||(e.target as HTMLElement).closest('button,a'))return;suppressGestureClick.current=false;touch.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}}
+    onPointerCancel={()=>{touch.current=null;}} onPointerUp={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){suppressGestureClick.current=true;switchFilm(dx<0?1:-1);}else if(Math.abs(dx)>=12||Math.abs(dy)>=12)suppressGestureClick.current=true;}}>
     <h1 className="hr-sr-only">hella.rich</h1>
-    <video ref={video} src={base+'film-1.mp4'} poster={base+'poster.jpg'} muted={muted} playsInline preload="metadata" aria-label="hella.rich campaign film"
+    <video ref={video} poster={hasPlayed?undefined:base+'poster.jpg'} muted={muted} playsInline preload="metadata" aria-label="hella.rich campaign film"
       onLoadedMetadata={()=>{video.current!.volume=filmGain.current?1:volume;}}
       onCanPlay={()=>{mediaReady.current=true;finish();}}
-      onEnded={()=>switchFilm(1)} onPlaying={()=>setPaused(false)} onPause={()=>{if(!busy.current)setPaused(true);}}
-      onError={()=>{busy.current=false;clearTimeout(transitionTimer.current);setTransitioning(false);setFailed(true);setPaused(true);}}/>
+      onEnded={()=>switchFilm(1)} onPlaying={()=>{setHasPlayed(true);setPaused(false);}} onPause={()=>{if(!busy.current)setPaused(true);}}
+      onError={()=>{handingOff.current=false;busy.current=false;clearTimeout(transitionTimer.current);setTransitioning(false);setFailed(true);setPaused(true);}}/>
     <svg width="0" height="0" aria-hidden="true" focusable="false" style={{position:'absolute'}}><defs><filter id="hr-vhs-color" x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/><feOffset in="red" dx="1.25" result="red-shift"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red-shift" in2="cyan" mode="screen"/></filter></defs></svg>
+    <div className="hr-film-depth" aria-hidden="true" />
     <div className="hr-film-grain" aria-hidden="true" />
     <div className="hr-film-scanlines" aria-hidden="true" />
     <div className="hr-film-drift" aria-hidden="true" />
     <div className={`hr-vhs ${transitioning?'is-active':''}`} aria-hidden="true"><canvas ref={staticCanvas} width="240" height="160" className="hr-vhs-static"/><div className="hr-vhs-status">PLAY ▷<br/>SP</div><div className="hr-vhs-code">{timecode}</div><div className="hr-vhs-tracking"/></div>
+    {autoplayBlocked&&<button className={`hr-center-sound ${muted?'is-visible':'is-hidden'}`} onClick={enableSound} aria-label="Enable video sound" aria-hidden={!muted} tabIndex={muted?0:-1} disabled={transitioning||!muted}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>}
     <a className="hr-hero-patch" href={import.meta.env.BASE_URL} aria-label="Refresh hella.rich homepage"><img src={base+'brand-patch.png'} alt="hella.rich. We want control. San Francisco, CA" /></a>
     <div className="hr-film-controls" role="group" aria-label="Film playback">
       <button className="hr-pause" onClick={togglePause} aria-label={paused?'Play film':'Pause film'}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">{paused?<path d="M5 3 13 8 5 13Z" fill="currentColor"/>:<path d="M4 3h3v10H4zm5 0h3v10H9z" fill="currentColor"/>}</svg></button>
       <button onClick={()=>switchFilm(-1)} aria-label="Play previous film" disabled={transitioning||films.length<2}>PREV</button>
       <button onClick={()=>switchFilm(1)} aria-label="Play next film" disabled={transitioning||films.length<2}>NEXT</button>
-      <button className={hint&&!muted?'hr-sound-hint':''} aria-label={muted?'Turn sound on':'Turn sound off'} aria-pressed={!muted} onClick={toggleSound}>SOUND {muted?'ON':'OFF'}</button>
+      <button className={muted?'hr-sound-tube':hint?'hr-sound-hint':''} aria-label={muted?'Turn sound on':'Turn sound off'} aria-pressed={!muted} onClick={toggleSound}>SOUND {muted?'ON':'OFF'}</button>
       <button onClick={()=>changeVolume(-.1)} aria-label="Decrease film volume" disabled={volume===0}>−</button>
       <output aria-label="Film volume">{Math.round(volume*100)}%</output>
       <button onClick={()=>changeVolume(.1)} aria-label="Increase film volume" disabled={volume===1}>+</button>
