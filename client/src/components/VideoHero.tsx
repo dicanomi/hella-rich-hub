@@ -3,6 +3,7 @@ const base = `${import.meta.env.BASE_URL}hero-2027/`;
 export function VideoHero() {
   const video = useRef<HTMLVideoElement>(null);
   const section = useRef<HTMLElement>(null);
+  const staticCanvas = useRef<HTMLCanvasElement>(null);
   const [films, setFilms] = useState([{src:'film-1.mp4'}]);
   const [film, setFilm] = useState(0);
   const [muted, setMuted] = useState(true);
@@ -16,6 +17,7 @@ export function VideoHero() {
   const busy = useRef(false), sequence = useRef(0), minimumPassed = useRef(false), mediaReady = useRef(false);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const sound = useRef<AudioContext | null>(null);
+  const filmGain = useRef<GainNode | null>(null);
   const touch = useRef<{x:number;y:number} | null>(null);
   const finish = useCallback(() => {
     if (!minimumPassed.current || !mediaReady.current) return;
@@ -41,7 +43,7 @@ export function VideoHero() {
     sequence.current=(sequence.current+direction+films.length)%films.length;setFilm(sequence.current);
     v.src=base+films[sequence.current].src;v.load();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    transitionTimer.current=setTimeout(()=>{minimumPassed.current=true;finish();},reduced?0:600);
+    transitionTimer.current=setTimeout(()=>{minimumPassed.current=true;finish();},reduced?0:1000);
   };
   const switchRef=useRef(switchFilm);switchRef.current=switchFilm;
   useEffect(() => {
@@ -52,7 +54,7 @@ export function VideoHero() {
     const play=()=>{if(entered.current&&!manualPause.current&&!document.hidden&&inView.current&&!busy.current)v.play().catch(()=>setPaused(true));};
     const enter=()=>{entered.current=true;play();setHint(true);hintTimer=setTimeout(()=>setHint(false),2600);};
     const visibility=()=>document.hidden?v.pause():play();
-    const observer=new IntersectionObserver(([entry])=>{inView.current=entry.isIntersecting;if(!entry.isIntersecting)v.pause();else play();},{threshold:.15});
+    const observer=new IntersectionObserver(([entry])=>{inView.current=entry.isIntersecting;document.documentElement.classList.toggle('hr-hero-visible',entry.isIntersecting);if(!entry.isIntersecting)v.pause();else play();},{threshold:.15});
     observer.observe(section.current!);
     const key=(e:KeyboardEvent)=>{
       const target=e.target as HTMLElement;
@@ -62,25 +64,43 @@ export function VideoHero() {
     window.addEventListener('keydown',key);window.addEventListener('hella:intro-complete',enter);document.addEventListener('visibilitychange',visibility);
     if(!document.querySelector('[aria-label="Welcome to hella.rich"]'))enter();
     const abort=new AbortController();fetch(base+'films.json',{signal:abort.signal}).then(r=>r.json()).then(setFilms).catch(()=>{});
-    return()=>{abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
+    return()=>{document.documentElement.classList.remove('hr-hero-visible');abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
   }, []);
+  useEffect(()=>{
+    if(!transitioning || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const canvas=staticCanvas.current!, ctx=canvas.getContext('2d');if(!ctx)return;
+    canvas.width=Math.min(640,Math.max(160,Math.round(section.current!.clientWidth/2)));canvas.height=Math.min(720,Math.max(160,Math.round(section.current!.clientHeight/2)));
+    const w=canvas.width,h=canvas.height;let frame=0,last=0;const start=performance.now();
+    const paint=(now:number)=>{
+      if(now-last>40){last=now;const t=(now-start)/1000;const image=ctx.createImageData(w,h);
+        for(let y=0;y<h;y++){
+          const ripple=Math.sin(y*.11-t*18)*Math.sin(y*.037+t*7);
+          const band=Math.max(0,1-Math.abs(y-((t*h*.8)%(h+30)-15))/12);
+          for(let x=0;x<w;x++){const i=(y*w+x)*4;const grit=Math.random();const value=Math.min(175,grit*48+band*grit*100+(Math.sin(x*.12+ripple*9)> .8?12:0));image.data[i]=image.data[i+1]=image.data[i+2]=value;image.data[i+3]=255;}
+        }ctx.putImageData(image,0,0);
+      }frame=requestAnimationFrame(paint);
+    };frame=requestAnimationFrame(paint);return()=>cancelAnimationFrame(frame);
+  },[transitioning]);
   const toggleSound=()=>{
-    if(muted){sound.current??=new AudioContext();sound.current.resume().catch(()=>{});}
+    if(muted){
+      if(!sound.current){const ctx=new AudioContext();sound.current=ctx;const source=ctx.createMediaElementSource(video.current!);filmGain.current=ctx.createGain();filmGain.current.gain.value=volume;source.connect(filmGain.current).connect(ctx.destination);video.current!.volume=1;}
+      sound.current.resume().catch(()=>{});
+    }
     const next=!muted;video.current!.muted=next;setMuted(next);setHint(false);
   };
-  const changeVolume=(delta:number)=>{const next=Math.max(0,Math.min(1,Math.round((volume+delta)*10)/10));video.current!.volume=next;setVolume(next);};
+  const changeVolume=(delta:number)=>{const next=Math.max(0,Math.min(1,Math.round((volume+delta)*10)/10));if(filmGain.current)filmGain.current.gain.value=next;else video.current!.volume=next;setVolume(next);};
   const togglePause=()=>{const v=video.current!;if(busy.current){manualPause.current=!manualPause.current;setPaused(manualPause.current);return;}if(v.paused){manualPause.current=false;if(!busy.current)v.play().catch(()=>setFailed(true));}else{manualPause.current=true;v.pause();}};
   return <section ref={section} className="hr-video-hero" aria-label="hella.rich film"
-    onTouchStart={e=>{if((e.target as HTMLElement).closest('button,a'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}}
-    onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)switchFilm(dx<0?1:-1);}}>
+    onPointerDown={e=>{if(!e.isPrimary||(e.target as HTMLElement).closest('button,a'))return;touch.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}}
+    onPointerCancel={()=>{touch.current=null;}} onPointerUp={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)switchFilm(dx<0?1:-1);}}>
     <h1 className="hr-sr-only">hella.rich</h1>
     <video ref={video} src={base+'film-1.mp4'} poster={base+'poster.jpg'} muted={muted} playsInline preload="metadata" aria-label="hella.rich campaign film"
-      onLoadedMetadata={()=>{video.current!.volume=volume;}}
+      onLoadedMetadata={()=>{video.current!.volume=filmGain.current?1:volume;}}
       onCanPlay={()=>{mediaReady.current=true;finish();}}
       onEnded={()=>switchFilm(1)} onPlaying={()=>setPaused(false)} onPause={()=>{if(!busy.current)setPaused(true);}}
       onError={()=>{busy.current=false;clearTimeout(transitionTimer.current);setTransitioning(false);setFailed(true);setPaused(true);}}/>
-    <div className={`hr-vhs ${transitioning?'is-active':''}`} aria-hidden="true"><div className="hr-vhs-status">PLAY ▷<br/>SP</div><div className="hr-vhs-code">{timecode}</div><div className="hr-vhs-tracking"/></div>
-    <img className="hr-hero-patch" src={base+'brand-patch.png'} alt="hella.rich. We want control. San Francisco, CA" />
+    <div className={`hr-vhs ${transitioning?'is-active':''}`} aria-hidden="true"><canvas ref={staticCanvas} width="240" height="160" className="hr-vhs-static"/><div className="hr-vhs-status">PLAY ▷<br/>SP</div><div className="hr-vhs-code">{timecode}</div><div className="hr-vhs-tracking"/></div>
+    <a className="hr-hero-patch" href={import.meta.env.BASE_URL} aria-label="Refresh hella.rich homepage"><img src={base+'brand-patch.png'} alt="hella.rich. We want control. San Francisco, CA" /></a>
     <div className="hr-film-controls" role="group" aria-label="Film playback">
       <button className="hr-pause" onClick={togglePause} aria-label={paused?'Play film':'Pause film'}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">{paused?<path d="M5 3 13 8 5 13Z" fill="currentColor"/>:<path d="M4 3h3v10H4zm5 0h3v10H9z" fill="currentColor"/>}</svg></button>
       <button onClick={()=>switchFilm(-1)} aria-label="Play previous film" disabled={transitioning||films.length<2}>PREV</button>

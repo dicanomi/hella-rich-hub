@@ -1,4 +1,4 @@
-.hr-video-hero{position:relative;width:100%;height:100vh;height:100svh;overflow:hidden;background:#0a0908;touch-action:pan-y}
+.hr-video-hero{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#0a0908;touch-action:pan-y}
 .hr-video-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .hr-hero-patch{position:absolute;top:-10px;left:clamp(24px,5vw,72px);width:clamp(130px,13.5vw,195px);height:auto}
 .hr-film-controls{position:absolute;left:clamp(24px,5vw,72px);bottom:clamp(88px,12vh,120px);display:flex;gap:2px;align-items:center;padding:6px;border-radius:999px;background:#171b1b;box-shadow:0 4px 24px #0004;color:#f1f0ec;font:10px/1.5 'DM Mono',monospace;max-width:calc(100% - 48px);z-index:3}
@@ -9,8 +9,8 @@
 .hr-film-controls output{width:4ch;text-align:center;font-variant-numeric:tabular-nums}
 .hr-sound-hint{animation:hr-sound-pulse .85s ease-in-out 3}
 @keyframes hr-sound-pulse{50%{background:#ffffff28}}
-.hr-scroll-cue{position:absolute;bottom:-1px;left:clamp(24px,5vw,72px);display:flex;align-items:end;min-height:44px;width:clamp(130px,13.33vw,192px);z-index:2}
-.hr-scroll-cue img{width:100%;height:auto}
+.hr-scroll-cue{position:absolute;bottom:0;left:clamp(24px,5vw,72px);display:flex;align-items:end;min-height:44px;width:clamp(130px,13.33vw,192px);z-index:2}
+.hr-scroll-cue img{display:block;width:100%;height:auto}
 .hr-video-hero button:focus-visible,.hr-scroll-cue:focus-visible{outline:2px solid white;outline-offset:2px}
 .hr-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #products:focus{outline:none}
@@ -30,3 +30,19 @@
 @media(max-width:600px){.hr-site-footer-2027{min-height:240px}.hr-footer-wordmark{bottom:0}}
 
 @media(max-width:380px){.hr-film-controls{font-size:8px}.hr-video-hero button{padding:6px;min-width:28px}.hr-film-controls .hr-pause{width:36px;height:40px}}
+
+.hr-hero-patch img{display:block;width:100%;height:auto}.hr-hero-patch:focus-visible{outline:2px solid white;outline-offset:4px}
+.hr-vhs-static{position:absolute;inset:0;width:100%;height:100%;opacity:.65;image-rendering:pixelated;filter:contrast(1.3);animation:hr-tape-roll 1s steps(8) both}
+.hr-vhs.is-active .hr-vhs-tracking{animation:hr-tracking 1s steps(8) both;height:8%;background:repeating-linear-gradient(0deg,#ddd5 0 1px,transparent 1px 4px);filter:blur(.5px)}
+@keyframes hr-tape-roll{0%{transform:scaleX(1.08) skewX(-3deg) translateY(-5%)}25%{transform:scaleX(1.12) skewX(5deg) translateY(3%)}60%{transform:scaleX(1.08) skewX(-4deg) translateY(-2%)}100%{transform:scaleX(1.05) skewX(0)}}
+@media(max-width:640px){
+ .hr-hero-visible .hella-chat:not(.hella-chat--open){left:auto;width:min(200px,calc(100vw - 168px))}
+ .hr-hero-visible .hella-chat-closed{height:48px;grid-template-columns:20px 1fr 24px;gap:6px;padding:6px 8px}
+ .hr-hero-visible .hella-chat-closed .hella-chat-mark{width:20px;height:20px}
+ .hr-hero-visible .hella-chat-closed span:not(.hella-chat-toggle){font-size:10px}
+ .hr-hero-visible .hella-chat-toggle{width:24px;height:30px}
+ .hr-hero-visible .hella-chat--open{bottom:72px}
+ .hr-hero-visible .hella-chat-panel{height:min(420px,45dvh)}
+ .hr-hero-visible body:has(.hella-chat--open) .hr-film-controls{bottom:calc(min(420px,45dvh) + 92px)}
+}
+@media(prefers-reduced-motion:reduce){.hr-vhs-static{display:none;animation:none}.hr-vhs.is-active .hr-vhs-tracking{display:none;animation:none}}

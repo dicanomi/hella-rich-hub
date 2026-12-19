@@ -20,3 +20,12 @@ Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloud
 - 600ms black VHS transition with PLAY/SP, outgoing film timecode, subtle tracking line; quiet synthesized tape noise only when sound enabled. Film load readiness can extend black hold on a slow connection. Reduced motion bypasses the 600ms effect.
 - Removed footer divider and catalog focus outline; all card borders preserved. Added Figma-style cropped footer wordmark with existing footer actions unchanged.
 - Browser verified transparent assets, VHS overlay, next and arrow-right navigation, volume change, Contact modal. Real mobile swipe, Safari/iPhone and subjective tape-sound review remain user QA items.
+
+## Safari and responsive QA, revision 3
+- Actual macOS Safari: muted reload, sound enable/disable, 70→60% volume, sequential films and post-transition audio activity confirmed via Safari audio indicator. Subjective listening not claimed.
+- Safari Responsive Design Mode at 390×844: pointer drag left advances film 2→3; right returns 3→2; paused state retained. This is desktop WebKit pointer testing, not physical iPhone touch testing. Xcode/iOS Simulator not installed; no attached inspectable iPhone.
+- Logo refresh confirmed returns to / and reloads film 1 without intro. Exact SVG from Figma 1:2060; 100dvh hero, block SVG, bottom:0. Bottom measured within 0.34 CSS pixel due browser scaling/rounding.
+- Phone 390×844 and 320×568: no horizontal overflow; arrow and pill clear expanded chat, pill inside viewport. Temporary responsive settings restored. Hero-only compact chat launcher and panel clearance added; user subsequently requests hiding mobile hero chat entirely.
+- One-second generated static/ripple transition, animation only while active; no video pixel changes. Reduced-motion bypass remains.
+- Film volume now uses a gain node after sound opt-in, avoiding reliance on iOS media-element volume setters. Safari sound activity rechecked across film change. Physical iPhone sound remains unverified.
+- TypeScript, production Vite build and diff whitespace checks passed. No push/deploy.
