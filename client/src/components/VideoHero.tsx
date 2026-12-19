@@ -1,6 +1,12 @@
 import { FilmQueue } from "./filmQueue";
 import { flushSync } from "react-dom";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 const base = `${import.meta.env.BASE_URL}hero-2027/`;
 export function VideoHero() {
   const video = useRef<HTMLVideoElement>(null);
@@ -18,6 +24,7 @@ export function VideoHero() {
   const [hasPlayed, setHasPlayed] = useState(false);
   const handingOff = useRef(false);
   const frameCallback = useRef<number | null>(null);
+  const sourceFrame = useRef<number | null>(null);
   const frameFallback = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
@@ -241,7 +248,10 @@ export function VideoHero() {
         .map(n => String(n).padStart(2, "0"))
         .join(":")
     );
-    // Hide synchronously before replacing src; React's cover commits afterwards.
+    // Start from an empty black cover, never the last transition's canvas.
+    const canvas = staticCanvas.current;
+    if (canvas)
+      canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     flushSync(() => {
       setTransitioning(true);
       setFailed(false);
@@ -251,8 +261,15 @@ export function VideoHero() {
     tapeSound();
     sequence.current = nextIndex;
     setFilm(sequence.current);
-    v.src = base + films[sequence.current].src;
-    v.load();
+    // Safari's media compositor can outpace a DOM commit. Give the opaque cover
+    // a complete paint before touching the decoder's source.
+    sourceFrame.current = requestAnimationFrame(() => {
+      sourceFrame.current = requestAnimationFrame(() => {
+        sourceFrame.current = null;
+        v.src = base + films[nextIndex].src;
+        v.load();
+      });
+    });
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     transitionTimer.current = setTimeout(
       () => {
@@ -395,6 +412,8 @@ export function VideoHero() {
       document.documentElement.classList.remove("hr-catalog-reached");
       document.documentElement.classList.remove("hr-hero-visible");
       clearTimeout(frameFallback.current);
+      if (sourceFrame.current !== null)
+        cancelAnimationFrame(sourceFrame.current);
       if (frameCallback.current !== null)
         v.cancelVideoFrameCallback?.(frameCallback.current);
       abort.abort();
@@ -408,7 +427,7 @@ export function VideoHero() {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (
       !transitioning ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -428,7 +447,7 @@ export function VideoHero() {
     const w = canvas.width,
       h = canvas.height;
     let frame = 0,
-      last = 0;
+      last = -Infinity;
     const start = performance.now();
     const image = ctx.createImageData(w, h);
     const paint = (now: number) => {
@@ -459,7 +478,7 @@ export function VideoHero() {
       }
       frame = requestAnimationFrame(paint);
     };
-    frame = requestAnimationFrame(paint);
+    paint(start);
     return () => cancelAnimationFrame(frame);
   }, [transitioning]);
   const enableSound = () => {
@@ -593,6 +612,9 @@ export function VideoHero() {
         }}
         onError={() => {
           const v = video.current!;
+          if (sourceFrame.current !== null)
+            cancelAnimationFrame(sourceFrame.current);
+          sourceFrame.current = null;
           clearTimeout(frameFallback.current);
           if (frameCallback.current !== null)
             v.cancelVideoFrameCallback?.(frameCallback.current);

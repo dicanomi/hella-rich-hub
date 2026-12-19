@@ -6,11 +6,11 @@ The package started at 1.0.0. This additive homepage release is 1.1.0, tagged `h
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
 
-## 1.1.0, 2026-12-19, release candidate
+## 1.1.0, 2026-12-19, approved release
 
 Full-viewport shuffled video hero with 10% requested audio, browser-blocked autoplay fallback, tap-to-enable sound, thumb controls, keyboard/swipe navigation, one-second VHS transitions and live CRT overlays. Refined catalog switches and separate footer navigation/edge-cropped wordmark. Chat appears after the hero has fully scrolled away.
 
-Review fixes: cover commits before source changes to prevent the intermediate flash; frame/error callbacks cancel cleanly; audible playback rejection on later films restores the sound prompt; intro timers clean up; transition noise reuses its pixel buffer. Homepage card WebGL initializes when its host reaches view. Existing sculpture code, animation settings, app source and original media are preserved.
+Review fixes: opaque cover commits and paints before source changes; stale static buffers are cleared and the screen-roll transform is removed to prevent the intermediate flash; frame/error callbacks cancel cleanly; audible playback rejection on later films restores the sound prompt; intro timers clean up; transition noise reuses its pixel buffer. Homepage card WebGL initializes when its host reaches view. Existing sculpture code, animation settings, app source and original media are preserved. A 280ms scroll audio envelope fades to silence before offscreen pause and back to the chosen level on return; manual mute/pause respond immediately.
 
 ### Validation and limits
 
@@ -18,7 +18,7 @@ Review fixes: cover commits before source changes to prevent the intermediate fl
 - Production dependency audit: zero known findings on 2026-12-19. No dependency upgrades.
 - Lighthouse 13.6.0, local production preview, default mobile throttling: initial candidate performance 43, LCP 5.0s, TBT 5,900ms; revised candidate performance 75, LCP 4.4s, TBT 400ms, CLS 0.001. Untouched production-source baseline: performance 80, LCP 1.4s, TBT 860ms. Restored mobile intro and video startup remain a loading tradeoff.
 - Desktop lab: performance 99, LCP 0.9s, TBT 60ms, CLS 0. Best practices 100; accessibility 91 mobile/92 desktop. Existing catalog contrast/accessible-name and shared mobile zoom restrictions remain; this is not blanket accessibility compliance or field Core Web Vitals evidence.
-- Safari/mobile: user confirmed the transition flash gone on both after the synchronous cover fix. Full rotation and remaining interaction signoff pending at record creation. See `HOMEPAGE-2027-QA.md` for history.
+- Safari/mobile: user confirmed the transition flash gone on both after the synchronous cover fix. User approved publishing after confirming the final flash fix and scroll fade in Safari/mobile. Prior reports identified no separate Safari sound issue. This is user QA, not an automated native full-loop certification. See `HOMEPAGE-2027-QA.md` for history.
 - Film delivery is progressive MP4, one source at a time, not adaptive streaming. The full playlist is 161.4 MB. First-visit sound is browser-policy dependent. Tap-to-play on mobile is an optional future bandwidth/performance decision, not part of this release.
 
 ### Build and source
