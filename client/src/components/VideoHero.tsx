@@ -175,11 +175,17 @@ export function VideoHero() {
       onCanPlay={()=>{mediaReady.current=true;finish();}}
       onEnded={()=>switchFilm(1)} onPlaying={()=>{setHasPlayed(true);setPaused(false);}} onPause={()=>{if(!busy.current)setPaused(true);}}
       onError={()=>{handingOff.current=false;busy.current=false;clearTimeout(transitionTimer.current);setTransitioning(false);setFailed(true);setPaused(true);}}/>
-    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{position:'absolute'}}><defs><filter id="hr-vhs-color" x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/><feOffset in="red" dx="1.25" result="red-shift"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red-shift" in2="cyan" mode="screen"/></filter></defs></svg>
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{position:'absolute'}}><defs><filter id="hr-vhs-color" x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/><feOffset in="red" dx="1.25" result="red-shift"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red-shift" in2="cyan" mode="screen" result="crt"/>
+      <feComponentTransfer in="crt" result="highlights"><feFuncR type="linear" slope="2.5" intercept="-1.5"/><feFuncG type="linear" slope="2.5" intercept="-1.5"/><feFuncB type="linear" slope="2.5" intercept="-1.5"/></feComponentTransfer>
+      <feGaussianBlur in="highlights" stdDeviation="2.6" result="bloom"/>
+      <feComponentTransfer in="bloom" result="soft-bloom"><feFuncR type="linear" slope=".18"/><feFuncG type="linear" slope=".18"/><feFuncB type="linear" slope=".18"/></feComponentTransfer>
+      <feBlend in="crt" in2="soft-bloom" mode="screen"/></filter></defs></svg>
     <div className="hr-film-depth" aria-hidden="true" />
     <div className="hr-film-grain" aria-hidden="true" />
     <div className="hr-film-scanlines" aria-hidden="true" />
     <div className="hr-film-drift" aria-hidden="true" />
+    <div className="hr-film-grille" aria-hidden="true" />
+    <div className="hr-film-corners" aria-hidden="true" />
     <div className={`hr-vhs ${transitioning?'is-active':''}`} aria-hidden="true"><canvas ref={staticCanvas} width="240" height="160" className="hr-vhs-static"/><div className="hr-vhs-status">PLAY ▷<br/>SP</div><div className="hr-vhs-code">{timecode}</div><div className="hr-vhs-tracking"/></div>
     {autoplayBlocked&&<button className={`hr-center-sound ${muted?'is-visible':'is-hidden'}`} onClick={enableSound} aria-label="Enable video sound" aria-hidden={!muted} tabIndex={muted?0:-1} disabled={transitioning||!muted}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>}
     <a className="hr-hero-patch" href={import.meta.env.BASE_URL} aria-label="Refresh hella.rich homepage"><img src={base+'brand-patch.png'} alt="hella.rich. We want control. San Francisco, CA" /></a>

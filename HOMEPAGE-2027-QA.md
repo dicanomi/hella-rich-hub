@@ -64,3 +64,8 @@ Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloud
 - Final cross-browser QA remains incomplete after the frame-handoff/queue changes. Chrome progressed with enabled audio during earlier runs, but the final QA tab was replaced/closed while monitoring (active tab changed to HELLA Machine); this is not evidence of a successful final full loop. Safari automation could read live pages and operate menus but page clicks did not reach handlers. Temporary hidden diagnostic output was removed. No all-browser pass claimed.
 - Final transition spot checks in in-app Chromium: source poster absent after first playback and during switching; transition cover active while loading, then readyState 4 and playing on the next source. Footer layout and sound icon activation verified. Pixel-by-pixel proof of no intermittent flash remains a manual QA item.
 - Final build, TypeScript and queue tests passed. No files in any app bundle, original media, or deployed site modified. No push/deploy.
+
+## CRT glass visual pass
+- Added highlight-only soft bloom, faint RGB grille, radial corner falloff, and wider 5px scanline spacing as live browser effects. Video files unchanged.
+- Local in-app browser preview confirmed active playback and rendered layers with clear hero controls. TypeScript and production build passed. This visual spot check does not complete the outstanding native Safari/Chrome full-loop QA.
+- Preview: http://127.0.0.1:3027/?review=crt-glass . No push or deployment.
