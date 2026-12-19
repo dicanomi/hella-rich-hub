@@ -1601,12 +1601,12 @@ export default function Landing() {
         </main>
 
         {/* ── Footer ── */}
-        <footer className="hr-site-footer" style={{
+        <footer className="hr-site-footer hr-site-footer-2027" style={{
           padding: 'clamp(24px,4vh,40px) clamp(24px,5vw,72px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderTop: '1px solid rgba(255,255,255,0.06)',
+
           gap: '16px',
           flexWrap: 'wrap',
         }}>
@@ -1737,6 +1737,7 @@ export default function Landing() {
           }}>
             © {new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }).format(new Date())} hella.rich
           </div>
+          <span className="hr-footer-wordmark" aria-hidden="true">hella.rich</span>
         </footer>
       </div>
       <Suspense fallback={null}>

@@ -12,3 +12,11 @@ Validation: TypeScript and Cloudflare Vite build passed. Existing bundle-size wa
 QA: open fresh session for START, verify sound opt-in and pause, then scroll to products and switch grid/stacked/list and image/sculpture toggle. Check crop on phone and wide desktop. Test Safari/iPhone, low-power mode and slower connections. Existing Vite dev dependency scan attempts to scan embedded standalone apps and reports an unresolved emotion dependency; production build succeeds. Do not modify those apps to resolve a preview-only scan warning.
 
 Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloudflare.ts --host 127.0.0.1 --port 3027. Shared installed dependencies are linked to original workspace node_modules.
+
+## Revision 2
+- Transparent isolated Figma logo export; exact down button from node 1:2047 exported as transparent SVG. No raster regeneration.
+- Dark rounded playback pill at lower left, above mobile chat: circular pause/play, previous/next, sound toggle, volume minus/plus and percentage.
+- Sequential playback, wrapping playlist; keyboard left/right when hero visible, horizontal mobile swipe with vertical-scroll discrimination.
+- 600ms black VHS transition with PLAY/SP, outgoing film timecode, subtle tracking line; quiet synthesized tape noise only when sound enabled. Film load readiness can extend black hold on a slow connection. Reduced motion bypasses the 600ms effect.
+- Removed footer divider and catalog focus outline; all card borders preserved. Added Figma-style cropped footer wordmark with existing footer actions unchanged.
+- Browser verified transparent assets, VHS overlay, next and arrow-right navigation, volume change, Contact modal. Real mobile swipe, Safari/iPhone and subjective tape-sound review remain user QA items.
