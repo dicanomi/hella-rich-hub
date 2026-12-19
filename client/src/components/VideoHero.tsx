@@ -99,6 +99,7 @@ export function VideoHero() {
       onCanPlay={()=>{mediaReady.current=true;finish();}}
       onEnded={()=>switchFilm(1)} onPlaying={()=>setPaused(false)} onPause={()=>{if(!busy.current)setPaused(true);}}
       onError={()=>{busy.current=false;clearTimeout(transitionTimer.current);setTransitioning(false);setFailed(true);setPaused(true);}}/>
+    <div className="hr-film-grain" aria-hidden="true" />
     <div className={`hr-vhs ${transitioning?'is-active':''}`} aria-hidden="true"><canvas ref={staticCanvas} width="240" height="160" className="hr-vhs-static"/><div className="hr-vhs-status">PLAY ▷<br/>SP</div><div className="hr-vhs-code">{timecode}</div><div className="hr-vhs-tracking"/></div>
     <a className="hr-hero-patch" href={import.meta.env.BASE_URL} aria-label="Refresh hella.rich homepage"><img src={base+'brand-patch.png'} alt="hella.rich. We want control. San Francisco, CA" /></a>
     <div className="hr-film-controls" role="group" aria-label="Film playback">

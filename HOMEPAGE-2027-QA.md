@@ -29,3 +29,10 @@ Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloud
 - One-second generated static/ripple transition, animation only while active; no video pixel changes. Reduced-motion bypass remains.
 - Film volume now uses a gain node after sound opt-in, avoiding reliance on iOS media-element volume setters. Safari sound activity rechecked across film change. Physical iPhone sound remains unverified.
 - TypeScript, production Vite build and diff whitespace checks passed. No push/deploy.
+
+## Revision 4: director edits
+- Logo placement follows latest Figma: 67.57px left and 52px top at 1440px reference width, responsive minimum 24px. Logo remains a native home refresh link.
+- Mobile chat hidden while hero intersects viewport, returns fixed at bottom below hero. Confirmed display:none on hero and display:block/position:fixed after down-arrow navigation.
+- Mobile pill centered, one row: 44px+ touch widths and 48px height; previous action and percentage readout visually hidden. Reverse navigation remains via swipe. Small-width variant permits SOUND/OFF wrapping and keeps the same buttons.
+- Noticeable monochrome soft-light grain via procedural SVG/CSS overlay; no video source mutation or re-encoding. Grain motion disabled for reduced-motion preference.
+- Safari desktop and 390×844 responsive checks from revision 3 remain documented above. Latest mobile DOM checks confirm centered controls, hidden chat, new logo inset and viewport-flush arrow; actual physical iPhone remains untested.
