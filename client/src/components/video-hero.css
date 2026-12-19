@@ -54,3 +54,16 @@
 .hr-sound-hint{animation:hr-sound-calm 2.6s ease-in-out 3}
 @keyframes hr-sound-calm{0%,100%{opacity:1}50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.hr-sound-hint{animation:none}}
+
+/* The chat enters only once the whole hero has scrolled above the viewport. */
+body:has(.hr-video-hero) .hella-chat{display:none}
+.hr-catalog-reached body:has(.hr-video-hero) .hella-chat{display:block}
+
+/* Live VHS treatment; the source films are never altered. */
+.hr-video-hero video{filter:url(#hr-vhs-color) saturate(.88) contrast(1.06) blur(.22px);animation:hr-film-weave 9s steps(1) infinite;transform:scale(1.006)}
+.hr-film-grain{mix-blend-mode:overlay;opacity:.62;background-size:128px 128px}
+.hr-film-scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0005 0 1px,transparent 1px 3px);opacity:.29}
+.hr-film-drift{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 44%,#d6d5c510 47%,#00000018 50%,transparent 55%);background-size:100% 230%;animation:hr-tracking-drift 11s linear infinite;opacity:.7}
+@keyframes hr-tracking-drift{from{background-position:0 110%}to{background-position:0 -110%}}
+@keyframes hr-film-weave{0%,94%,100%{transform:scale(1.006) translateX(0)}95%{transform:scale(1.006) translateX(.6px)}97%{transform:scale(1.006) translateX(-.5px)}}
+@media(prefers-reduced-motion:reduce){.hr-video-hero video,.hr-film-drift{animation:none}.hr-film-drift{display:none}}

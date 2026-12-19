@@ -43,3 +43,11 @@ Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloud
 - Browser QA: fresh tab displayed intro with no START, advanced automatically, then played video with 10% readout. Browser blocked audible autoplay; clicking SOUND ON unmuted with SOUND OFF action and 10% retained. Safari reload independently confirmed muted fallback at 10%. No browser autoplay settings changed.
 - New logo group exported losslessly from Figma 1:2075 inside requested 1:2074. Group extends to 119.44px versus 112px frame; isolated group export is 194×120px with complete top/bottom edge. Visually checked source and rendered homepage.
 - TypeScript, production build and diff checks passed. Local only.
+
+## Revision 6: persistent film audio, live VHS and chat below hero
+- Audited all ten files: each has an AAC stereo track with non-silent mean/max levels. Film 1 uses 32kHz; remaining films use 44.1kHz. No video/audio assets changed.
+- Removed desktop film audio's dependency on a running Web Audio context. Native volume used where supported; gain routing retained only when the media volume setter is unsupported. Tape-effect audio context no longer gates film autoplay. Playback after canplay, wrap and visibility return reapplies the current mute choice and resumes the optional context.
+- Safari clean reload still blocks first-visit audible autoplay under its current policy; muted playback fallback is intentional. After SOUND ON, observed native automatic progression with audio indicator enabled: film 1, 4, 6, wrap to 1, and subsequent film 2. Mute choice and 10% retained. UI/audio indicator verification only, not subjective listening or a guarantee across all devices. Original intermittent dropout not independently reproduced before the change.
+- Continuous live effects: stronger monochrome grain, scanlines, red/cyan channel offset, mild softness/saturation/contrast, subtle weave and tracking band. Verified visible in Safari and in-app browser; source MP4s unchanged. Reduced-motion disables moving effects.
+- Chat hidden on desktop and mobile until hero bottom <=1 CSS px; appears fixed below hero, and hides when scrolling back into hero. Desktop and phone layout checks passed.
+- TypeScript, production build and diff checks passed. No push/deployment.

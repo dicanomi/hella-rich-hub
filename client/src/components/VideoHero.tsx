@@ -19,18 +19,38 @@ export function VideoHero() {
   const sound = useRef<AudioContext | null>(null);
   const filmGain = useRef<GainNode | null>(null);
   const prepareAudio = () => {
-    if(!sound.current){const ctx=new AudioContext();sound.current=ctx;const source=ctx.createMediaElementSource(video.current!);filmGain.current=ctx.createGain();filmGain.current.gain.value=volume;source.connect(filmGain.current).connect(ctx.destination);video.current!.volume=1;}
+    sound.current ??= new AudioContext();
     return sound.current;
   };
+  // Native media volume avoids routing desktop Safari films through an extra
+  // resampler. Use gain routing only where the volume setter is unsupported.
+  const prepareFilmAudio = () => {
+    const v=video.current!;
+    if(filmGain.current)return sound.current;
+    v.volume=volume;
+    if(Math.abs(v.volume-volume)<.01)return null;
+    const ctx=prepareAudio(),source=ctx.createMediaElementSource(v);
+    filmGain.current=ctx.createGain();filmGain.current.gain.value=volume;
+    source.connect(filmGain.current).connect(ctx.destination);v.volume=1;
+    return ctx;
+  };
+  const mutedRef=useRef(muted);mutedRef.current=muted;
+  const resumePlayback = useCallback(() => {
+    const v=video.current;
+    if(!v || manualPause.current || !entered.current || !inView.current || document.hidden || busy.current)return;
+    v.muted=mutedRef.current;
+    if(!mutedRef.current && sound.current?.state==='suspended')sound.current.resume().catch(()=>{});
+    v.play().catch(()=>setPaused(true));
+  }, []);
   const touch = useRef<{x:number;y:number} | null>(null);
   const finish = useCallback(() => {
     if (!minimumPassed.current || !mediaReady.current) return;
     busy.current=false; setTransitioning(false);
-    if (!manualPause.current && entered.current && inView.current && !document.hidden) video.current?.play().catch(()=>setPaused(true));
-  }, []);
+    resumePlayback();
+  }, [resumePlayback]);
   const tapeSound = () => {
     const ctx=sound.current;
-    if(muted || volume<=0 || !ctx || ctx.state!=='running') return;
+    if(muted || volume<=0 || !ctx || (ctx && ctx.state!=='running')) return;
     const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.24),ctx.sampleRate), data=buffer.getChannelData(0);
     for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*.065;
     const source=ctx.createBufferSource(), gain=ctx.createGain(), filter=ctx.createBiquadFilter();
@@ -56,21 +76,25 @@ export function VideoHero() {
     const v=video.current!;
     manualPause.current=matchMedia('(prefers-reduced-motion: reduce)').matches;
     setPaused(manualPause.current);
-    const play=()=>{if(entered.current&&!manualPause.current&&!document.hidden&&inView.current&&!busy.current)v.play().catch(()=>setPaused(true));};
+    const play=resumePlayback;
     const enter=()=>{
       entered.current=true;setHint(true);hintTimer=setTimeout(()=>setHint(false),8000);
       if(manualPause.current){v.muted=true;setMuted(true);return;}
-      const fallback=()=>{if(disposed)return;v.muted=true;setMuted(true);if(inView.current&&!document.hidden)v.play().catch(()=>setPaused(true));};
+      const fallback=()=>{if(disposed)return;v.muted=true;mutedRef.current=true;setMuted(true);if(inView.current&&!document.hidden)v.play().catch(()=>setPaused(true));};
       try{
-        const ctx=prepareAudio();v.muted=false;
-        const resume=ctx.resume().catch(()=>{});
+        const ctx=prepareFilmAudio();v.muted=false;mutedRef.current=false;
+        // Tape effects are optional; their audio context must not gate film audio.
+        prepareAudio().resume().catch(()=>{});
+        const resume=ctx?.resume().catch(()=>{});
         Promise.allSettled([v.play(),Promise.race([resume,new Promise(resolve=>setTimeout(resolve,350))])]).then(([result])=>{
           if(disposed)return;
-          if(result.status==='rejected'||ctx.state!=='running')fallback();else setMuted(false);
+          if(result.status==='rejected'||(ctx && ctx.state!=='running'))fallback();else setMuted(false);
         });
       }catch{fallback();}
     };
     const visibility=()=>document.hidden?v.pause():play();
+    const chatVisibility=()=>{document.documentElement.classList.toggle('hr-catalog-reached',section.current!.getBoundingClientRect().bottom<=1);};
+    chatVisibility();window.addEventListener('scroll',chatVisibility,{passive:true});window.addEventListener('resize',chatVisibility);
     const observer=new IntersectionObserver(([entry])=>{inView.current=entry.isIntersecting;document.documentElement.classList.toggle('hr-hero-visible',entry.isIntersecting);if(!entry.isIntersecting)v.pause();else play();},{threshold:.15});
     observer.observe(section.current!);
     const key=(e:KeyboardEvent)=>{
@@ -81,7 +105,7 @@ export function VideoHero() {
     window.addEventListener('keydown',key);window.addEventListener('hella:intro-complete',enter);document.addEventListener('visibilitychange',visibility);
     if(!document.querySelector('[aria-label="Welcome to hella.rich"]'))enter();
     const abort=new AbortController();fetch(base+'films.json',{signal:abort.signal}).then(r=>r.json()).then(setFilms).catch(()=>{});
-    return()=>{disposed=true;document.documentElement.classList.remove('hr-hero-visible');abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
+    return()=>{disposed=true;window.removeEventListener('scroll',chatVisibility);window.removeEventListener('resize',chatVisibility);document.documentElement.classList.remove('hr-catalog-reached');document.documentElement.classList.remove('hr-hero-visible');abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
   }, []);
   useEffect(()=>{
     if(!transitioning || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -99,8 +123,8 @@ export function VideoHero() {
     };frame=requestAnimationFrame(paint);return()=>cancelAnimationFrame(frame);
   },[transitioning]);
   const toggleSound=()=>{
-    if(muted){prepareAudio().resume().catch(()=>{});}
-    const next=!muted;video.current!.muted=next;setMuted(next);setHint(false);
+    if(muted){prepareFilmAudio()?.resume().catch(()=>{});prepareAudio().resume().catch(()=>{});}
+    const next=!muted;mutedRef.current=next;video.current!.muted=next;setMuted(next);setHint(false);
   };
   const changeVolume=(delta:number)=>{const next=Math.max(0,Math.min(1,Math.round((volume+delta)*10)/10));if(filmGain.current)filmGain.current.gain.value=next;else video.current!.volume=next;setVolume(next);};
   const togglePause=()=>{const v=video.current!;if(busy.current){manualPause.current=!manualPause.current;setPaused(manualPause.current);return;}if(v.paused){manualPause.current=false;if(!busy.current)v.play().catch(()=>setFailed(true));}else{manualPause.current=true;v.pause();}};
@@ -113,7 +137,10 @@ export function VideoHero() {
       onCanPlay={()=>{mediaReady.current=true;finish();}}
       onEnded={()=>switchFilm(1)} onPlaying={()=>setPaused(false)} onPause={()=>{if(!busy.current)setPaused(true);}}
       onError={()=>{busy.current=false;clearTimeout(transitionTimer.current);setTransitioning(false);setFailed(true);setPaused(true);}}/>
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style={{position:'absolute'}}><defs><filter id="hr-vhs-color" x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/><feOffset in="red" dx="1.25" result="red-shift"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cyan"/><feBlend in="red-shift" in2="cyan" mode="screen"/></filter></defs></svg>
     <div className="hr-film-grain" aria-hidden="true" />
+    <div className="hr-film-scanlines" aria-hidden="true" />
+    <div className="hr-film-drift" aria-hidden="true" />
     <div className={`hr-vhs ${transitioning?'is-active':''}`} aria-hidden="true"><canvas ref={staticCanvas} width="240" height="160" className="hr-vhs-static"/><div className="hr-vhs-status">PLAY ▷<br/>SP</div><div className="hr-vhs-code">{timecode}</div><div className="hr-vhs-tracking"/></div>
     <a className="hr-hero-patch" href={import.meta.env.BASE_URL} aria-label="Refresh hella.rich homepage"><img src={base+'brand-patch.png'} alt="hella.rich. We want control. San Francisco, CA" /></a>
     <div className="hr-film-controls" role="group" aria-label="Film playback">
