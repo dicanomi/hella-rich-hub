@@ -1,3 +1,5 @@
+import { VideoHero } from '../components/VideoHero';
+import '../components/video-hero.css';
 /**
  * hella.rich — Landing Page (Hub)
  * Design: Cinematic Product Lab — A24 × Braun × late-night test pattern
@@ -1420,60 +1422,11 @@ export default function Landing() {
         position: 'relative',
         zIndex: 1,
       }}>
-        {/* ── Header ── */}
-        <header style={{
-          padding: 'clamp(28px,5vh,52px) clamp(24px,5vw,72px)',
-          display: 'grid',
-          gridTemplateColumns: 'auto 1fr auto',
-          alignItems: 'start',
-          gap: '0 clamp(16px,2vw,32px)',
-        }}>
-          <div style={{
-            fontFamily: "'DM Mono', monospace",
-            fontSize: 'clamp(10px,1.1vw,12px)',
-            letterSpacing: '0.22em',
-            color: 'rgba(255,255,255,0.38)',
-            textTransform: 'uppercase',
-            paddingTop: '2px',
-            whiteSpace: 'nowrap',
-          }}>
-            hella.rich
-          </div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflow: 'hidden', paddingTop: '2px' }}>
-            <HeaderTicker />
-          </div>
-          <div style={{
-            fontFamily: "'DM Mono', monospace",
-            fontSize: 'clamp(9px,0.9vw,11px)',
-            color: 'rgba(255,255,255,0.18)',
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            paddingTop: '4px',
-            whiteSpace: 'nowrap',
-          }}>
-            1956
-          </div>
-        </header>
-
-        {/* ── Hero ── */}
-        <div style={{ padding: '0 clamp(24px,5vw,72px) clamp(48px,7vh,80px)' }}>
-          <h1 style={{
-            fontSize: 'clamp(32px,6vw,88px)',
-            fontWeight: 600,
-            color: 'rgba(255,255,255,0.92)',
-            letterSpacing: '-0.025em',
-            lineHeight: 1.05,
-            margin: 0,
-            maxWidth: '900px',
-          }}>
-            <HellaRichH1 />
-          </h1>
-
-        </div>
+        <VideoHero />
 
         {/* ── Media + View toggles ── */}
         <div style={{
-          padding: '0 clamp(24px,5vw,72px)',
+          padding: 'clamp(32px,4.45vw,64px) clamp(24px,5vw,72px) 0',
           display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: 'clamp(14px,1.6vw,22px)',
         }}>
           <button
@@ -1483,8 +1436,8 @@ export default function Landing() {
             aria-pressed={mediaMode === 'line'}
             title={mediaMode === 'line' ? 'Show product images' : 'Show 3D line sculptures'}
             style={{
-              width: 42,
-              height: 22,
+              width: 74,
+              height: 37,
               borderRadius: 999,
               border: '1px solid rgba(255,255,255,0.24)',
               background: mediaMode === 'line' ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.015)',
@@ -1492,27 +1445,25 @@ export default function Landing() {
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: mediaMode === 'line' ? 'flex-end' : 'flex-start',
+              justifyContent: mediaMode === 'line' ? 'flex-start' : 'flex-end',
               transition: 'background 0.24s ease, border-color 0.24s ease',
             }}
           >
             <span
               aria-hidden="true"
               style={{
-                width: 14,
-                height: 14,
+                width: 25,
+                height: 25,
                 borderRadius: '50%',
                 background: mediaMode === 'line' ? '#f4f0e8' : 'rgba(255,255,255,0.42)',
-                boxShadow: mediaMode === 'line'
-                  ? '0 0 12px rgba(45,253,255,0.45), -3px 0 7px rgba(255,48,79,0.42)'
-                  : 'none',
+                boxShadow: 'none',
                 transition: 'background 0.24s ease, box-shadow 0.24s ease',
               }}
             />
           </button>
           <div role="tablist" aria-label="Catalog view" style={{
             display: 'inline-flex', alignItems: 'center', gap: '2px',
-            border: '1px solid rgba(255,255,255,0.12)', borderRadius: '2px',
+            border: '1px solid rgba(255,255,255,0.12)', borderRadius: '30px',
             padding: '2px', background: 'rgba(255,255,255,0.02)',
           }}>
             {([['featured','▦','GRID'],['gallery','◫','STACKED'],['archive','☰','LIST']] as const).map(([mode, glyph, label]) => {
@@ -1538,7 +1489,7 @@ export default function Landing() {
                   onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.85)'; }}
                   onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)'; }}
                 >
-                  <span aria-hidden="true" style={{ fontSize: '1.05em', lineHeight: 1 }}>{glyph}</span>
+
                   {label}
                 </button>
               );
@@ -1547,7 +1498,7 @@ export default function Landing() {
         </div>
 
         {/* ── Products: GRID, STACKED cards, or LIST ── */}
-        <main style={{
+        <main id="products" tabIndex={-1} style={{
           padding: '0 clamp(24px,5vw,72px) clamp(64px,10vh,100px)',
           display: 'flex',
           flexDirection: 'column',

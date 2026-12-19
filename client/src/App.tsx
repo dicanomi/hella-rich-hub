@@ -61,24 +61,19 @@ function PageFallback() {
 const ROUTER_BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function AppRoutes() {
-  // Mobile must show the hub immediately. Besides eliminating the perceived
-  // delay, this avoids invoking the session-storage-backed intro path in
-  // Safari Private Browsing. Desktop keeps the existing once-per-session intro.
-  const [introActive, setIntroActive] = useState(() => {
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
-      return false;
-    }
-    return shouldShowIntro();
-  });
+  const [introActive, setIntroActive] = useState(() => shouldShowIntro());
 
   const handleIntroComplete = () => {
     markIntroSeen();
+    window.scrollTo(0, 0);
     setIntroActive(false);
+    window.dispatchEvent(new Event("hella:intro-complete"));
   };
 
   return (
     <>
       {introActive && <IntroSplash onComplete={handleIntroComplete} />}
+      <div inert={introActive || undefined}>
       <Suspense fallback={<PageFallback />}>
         <Switch>
           <Route path="/" component={Landing} />
@@ -109,6 +104,7 @@ function AppRoutes() {
           <Route component={NotFound} />
         </Switch>
       </Suspense>
+      </div>
     </>
   );
 }

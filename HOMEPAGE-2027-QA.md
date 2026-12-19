@@ -1,0 +1,14 @@
+# Homepage 2027 local preview
+
+Local URL: http://127.0.0.1:3027/
+Branch: homepage-2027. Separate clone of the current workspace, based on feab77a (includes GitHub release 033fb5a). Original checkout untouched. No push or deployment.
+
+Changes: homepage hero, existing intro START button, catalog control styling. App bundles, card imagery, routes and product behavior unchanged. Mobile now receives the once-per-session START intro too. Original intro artwork retained. Reduced motion leaves the film paused. Sound defaults off each mount. Offscreen/hidden film pauses; explicit pause is preserved. Film selection is deliberate via NEXT FILM, not automatic. Playlist loops the selected film. Only selected video is requested, with metadata preload.
+
+Video: ten original films transcoded to H.264 yuv420p + AAC 128k, CRF23, up to 1920px width, MP4 faststart. Sources left intact. Manifest records originals and sizes. First film 36.4 MB to 5.8 MB; total 469.1 MB to 161.4 MB; largest 23.2 MB, below Pages 25 MiB per-file limit. Progressive MP4 is used for this preview, not adaptive streaming. Cloudflare Stream is the recommended production option for an extensive playlist if traffic warrants its delivery costs. No cloud resources created.
+
+Validation: TypeScript and Cloudflare Vite build passed. Existing bundle-size warning remains. Browser verified first-video playback muted, sound toggles, next film and list/grid switches; narrow viewport had no horizontal overflow. Existing chat overlays lower-right hero at mobile sizes, so film controls sit above it. No app integration or backend changes tested/claimed. No subjective listening/compression assessment or real Safari/iPhone testing yet.
+
+QA: open fresh session for START, verify sound opt-in and pause, then scroll to products and switch grid/stacked/list and image/sculpture toggle. Check crop on phone and wide desktop. Test Safari/iPhone, low-power mode and slower connections. Existing Vite dev dependency scan attempts to scan embedded standalone apps and reports an unresolved emotion dependency; production build succeeds. Do not modify those apps to resolve a preview-only scan warning.
+
+Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloudflare.ts --host 127.0.0.1 --port 3027. Shared installed dependencies are linked to original workspace node_modules.

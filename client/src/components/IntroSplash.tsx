@@ -62,10 +62,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
 
     if (reduced) {
       setDisplayed(TEXT);
-      timerRef.current = setTimeout(() => {
-        setExiting(true);
-        setTimeout(onComplete, FADE_DURATION);
-      }, 700);
+
       return;
     }
 
@@ -90,13 +87,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
         timerRef.current = setTimeout(type, CHAR_DELAY + (Math.random() * 14 - 7));
       } else {
         if (codeIntervalRef.current) clearInterval(codeIntervalRef.current);
-        timerRef.current = setTimeout(() => {
-          setShowCursor(false);
-          timerRef.current = setTimeout(() => {
-            setExiting(true);
-            setTimeout(onComplete, FADE_DURATION);
-          }, HOLD_AFTER);
-        }, 180);
+        setShowCursor(false);
       }
     };
 
@@ -136,7 +127,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       `}</style>
 
       <div
-        aria-hidden="true"
+        role="dialog" aria-modal="true" aria-label="Welcome to hella.rich"
         style={{
           position: 'fixed',
           inset: 0,
@@ -256,6 +247,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
           </div>
         </div>
 
+        <button autoFocus type="button" onClick={onComplete} style={{position:'relative', marginTop:32, padding:'12px 0', background:'none', border:0, borderBottom:'1px solid currentColor', color:'#d8ded8', fontFamily:"'DM Mono', monospace", fontSize:12, letterSpacing:'0.18em', cursor:'pointer'}}>START</button>
         {/* Bottom status bar */}
         <div style={{
           position: 'absolute',

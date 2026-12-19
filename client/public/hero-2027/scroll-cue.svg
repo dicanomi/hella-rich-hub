@@ -1,0 +1,52 @@
+<svg width="192" height="51" viewBox="0 0 192 51" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<rect width="192" height="51" fill="#F5F5F5"/>
+<g id="hella.rich home">
+<g id="Frame 4" clip-path="url(#clip0_0_1)">
+<rect width="1440" height="1080" transform="translate(-58.0996 -1029.47)" fill="#0A0908"/>
+<g id="image">
+<rect width="1920" height="1080" transform="translate(-264.739 -1029.47)"/>
+<g id="Group 43">
+<g id="Component 15" clip-path="url(#clip1_0_1)">
+<path id="Vector" opacity="0.999992" d="M95.95 61.144C95.95 61.144 117.87 58.4596 138.7 55.7753C159.529 53.0909 179.366 50.4065 175.002 50.4065C153.478 50.4065 141.179 37.78 130.467 25.1535C119.755 12.5271 110.828 0 95.95 0C81.0719 0 72.0459 12.6265 61.3337 25.253C50.6215 37.8795 38.4215 50.5059 16.898 50.5059C12.6329 50.5059 10.4508 50.5059 20.3695 51.7984C30.2882 53.0909 52.2085 55.7753 95.95 61.144Z" fill="#0A0908"/>
+<g id="Group 44">
+<g id="Group 42">
+<g id="Group 46">
+<g id="Group 91">
+<g id="Group 95">
+<g id="Rectangle 2">
+<use xlink:href="#stroke0_0_1" fill="#AFAFAE"/>
+<mask id="stroke1_0_1" maskUnits="userSpaceOnUse" x="82.8502" y="23.2478" width="15.5563" height="15.5563" fill="black">
+<rect fill="white" x="82.8502" y="23.2478" width="15.5563" height="15.5563"/>
+<use xlink:href="#stroke0_0_1"/>
+</mask>
+<path d="M96.1138 35.7828L86.4715 26.1405C86.1756 25.8447 85.696 25.8447 85.4001 26.1405V26.1405C85.1043 26.4364 85.1043 26.916 85.4001 27.2119L95.0424 36.8542C95.3383 37.1501 95.818 37.1501 96.1138 36.8542V36.8542C96.4097 36.5584 96.4097 36.0787 96.1138 35.7828Z" stroke-width="2" stroke="#AFAFAE" mask="url(#stroke1_0_1)"/>
+</g>
+<g id="Rectangle 3">
+<use xlink:href="#stroke2_0_1" fill="#AFAFAE"/>
+<mask id="stroke3_0_1" maskUnits="userSpaceOnUse" x="92.2348" y="23.7391" width="15.5563" height="15.5563" fill="black">
+<rect fill="white" x="92.2348" y="23.7391" width="15.5563" height="15.5563"/>
+<use xlink:href="#stroke2_0_1"/>
+</mask>
+<path d="M104.77 26.0318L95.1276 35.6741C94.8317 35.97 94.8317 36.4497 95.1276 36.7455V36.7455C95.4234 37.0414 95.9031 37.0414 96.1989 36.7455L105.841 27.1032C106.137 26.8073 106.137 26.3277 105.841 26.0318V26.0318C105.545 25.736 105.066 25.736 104.77 26.0318Z" stroke-width="2" stroke="#AFAFAE" mask="url(#stroke3_0_1)"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1">
+<rect width="1440" height="1080" fill="white" transform="translate(-58.0996 -1029.47)"/>
+</clipPath>
+<clipPath id="clip1_0_1">
+<rect width="192" height="61.144" fill="white"/>
+</clipPath>
+<path id="stroke0_0_1" d="M96.1138 36.8542C95.818 37.1501 95.3383 37.1501 95.0424 36.8542L85.4001 27.2119C85.1043 26.916 85.1043 26.4364 85.4001 26.1405V26.1405C85.696 25.8447 86.1756 25.8447 86.4715 26.1405L96.1138 35.7828C96.4097 36.0787 96.4097 36.5584 96.1138 36.8542V36.8542Z"/>
+<path id="stroke2_0_1" d="M105.841 26.0318C106.137 26.3277 106.137 26.8073 105.841 27.1032L96.1989 36.7455C95.9031 37.0414 95.4234 37.0414 95.1276 36.7455V36.7455C94.8317 36.4497 94.8317 35.97 95.1276 35.6741L104.77 26.0318C105.066 25.736 105.545 25.736 105.841 26.0318V26.0318Z"/>
+</defs>
+</svg>
