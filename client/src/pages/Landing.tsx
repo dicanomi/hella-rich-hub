@@ -25,6 +25,23 @@ const VOX_TITLE_STYLE = {
 const ProductLineSculpture = lazy(() =>
   import('../components/ProductLineSculpture').then((module) => ({ default: module.ProductLineSculpture })),
 );
+// Keep below-the-fold WebGL initialization out of the hero's loading path.
+// The existing sculpture owns its rendering, animation and disposal unchanged.
+function HomepageSculpture(props: { slug: string; active: boolean; hovered?: boolean; featured?: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [reached, setReached] = useState(false);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) { setReached(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setReached(true); observer.disconnect(); }
+    });
+    observer.observe(host.current!);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={host} style={{position:'absolute',inset:0,pointerEvents:'none'}} aria-hidden="true">
+    {reached && <Suspense fallback={null}><ProductLineSculpture {...props} /></Suspense>}
+  </div>;
+}
 const HellaChat = lazy(() =>
   import('../components/HellaChat').then((module) => ({ default: module.HellaChat })),
 );
@@ -880,7 +897,7 @@ function ProjectCard({ slug, title, tagline, image, index, live = true, cta, fea
       }}>
         {mediaMode === 'line' ? (
           <Suspense fallback={null}>
-            <ProductLineSculpture slug={slug} active hovered={hovered} />
+            <HomepageSculpture slug={slug} active hovered={hovered} />
           </Suspense>
         ) : null}
       </div>
@@ -1069,7 +1086,7 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
         }}>
           {mediaMode === 'line' ? (
             <Suspense fallback={null}>
-              <ProductLineSculpture slug={slug} active hovered={hovered} />
+              <HomepageSculpture slug={slug} active hovered={hovered} />
             </Suspense>
           ) : null}
         </div>
@@ -1127,7 +1144,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 
     >
       {mediaMode === 'line' ? (
         <Suspense fallback={null}>
-          <ProductLineSculpture slug={slug} active hovered={hovered} featured />
+          <HomepageSculpture slug={slug} active hovered={hovered} featured />
         </Suspense>
       ) : <img
         className="hr-grid-hero__image"
@@ -1219,7 +1236,7 @@ function ArchiveRow({ slug, n, title, desc, img, mediaMode = 'image' }: { slug: 
         }}>
           {mediaMode === 'line' ? (
             <Suspense fallback={null}>
-              <ProductLineSculpture slug={slug} active hovered={hovered} />
+              <HomepageSculpture slug={slug} active hovered={hovered} />
             </Suspense>
           ) : null}
         </span>

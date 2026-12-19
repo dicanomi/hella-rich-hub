@@ -64,9 +64,9 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
       setDisplayed(TEXT);
       timerRef.current = setTimeout(() => {
         setExiting(true);
-        setTimeout(onComplete, FADE_DURATION);
+        timerRef.current = setTimeout(onComplete, FADE_DURATION);
       }, 700);
-      return;
+      return () => { if (timerRef.current) clearTimeout(timerRef.current); };
     }
 
     // Animate code fragments — randomly swap lines
@@ -94,7 +94,7 @@ export function IntroSplash({ onComplete }: IntroSplashProps) {
           setShowCursor(false);
           timerRef.current = setTimeout(() => {
             setExiting(true);
-            setTimeout(onComplete, FADE_DURATION);
+            timerRef.current = setTimeout(onComplete, FADE_DURATION);
           }, HOLD_AFTER);
         }, 180);
       }

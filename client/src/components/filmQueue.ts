@@ -3,8 +3,12 @@ export class FilmQueue {
   private pool: number[] = [];
   private history = [0];
   private cursor = 0;
-  constructor(public readonly count: number, private random: () => number = Math.random) {
-    if (!Number.isInteger(count) || count < 1) throw new RangeError('At least one film is required');
+  constructor(
+    public readonly count: number,
+    private random: () => number = Math.random
+  ) {
+    if (!Number.isInteger(count) || count < 1)
+      throw new RangeError("At least one film is required");
     this.shuffle();
   }
   private shuffle() {
@@ -15,12 +19,15 @@ export class FilmQueue {
     }
   }
   next() {
-    if (this.cursor + 1 < this.history.length) return this.history[++this.cursor];
+    if (this.cursor + 1 < this.history.length)
+      return this.history[++this.cursor];
     const next = this.pool.shift() ?? 0;
     if (next === 0) this.shuffle();
     this.history.push(next);
     this.cursor++;
     return next;
   }
-  previous() { return this.history[this.cursor = Math.max(0, this.cursor - 1)]; }
+  previous() {
+    return this.history[(this.cursor = Math.max(0, this.cursor - 1))];
+  }
 }

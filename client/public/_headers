@@ -1,6 +1,9 @@
 
 
 # Static Cloudflare Pages policy. No credentials or telemetry endpoints.
+/homepage-version.json
+  Cache-Control: no-cache
+
 /ratioclub/website/*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff

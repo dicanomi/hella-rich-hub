@@ -8,8 +8,8 @@
  */
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch, Router as WouterRouter } from "wouter";
-import { Suspense, lazy, useState } from "react";
+import { Route, Switch, Router as WouterRouter, useLocation } from "wouter";
+import { Fragment, Suspense, lazy, useState } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { HellaRichNav } from "./components/HellaRichNav";
 import { IntroSplash, shouldShowIntro, markIntroSeen } from "./components/IntroSplash";
@@ -61,7 +61,10 @@ function PageFallback() {
 const ROUTER_BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function AppRoutes() {
+  const [location] = useLocation();
   const [introActive, setIntroActive] = useState(() => shouldShowIntro());
+  const Container = location === '/' ? 'div' : Fragment;
+  const containerProps = location === '/' ? { inert: introActive || undefined } : {};
 
   const handleIntroComplete = () => {
     markIntroSeen();
@@ -73,7 +76,7 @@ function AppRoutes() {
   return (
     <>
       {introActive && <IntroSplash onComplete={handleIntroComplete} />}
-      <div inert={introActive || undefined}>
+      <Container {...containerProps}>
       <Suspense fallback={<PageFallback />}>
         <Switch>
           <Route path="/" component={Landing} />
@@ -104,7 +107,7 @@ function AppRoutes() {
           <Route component={NotFound} />
         </Switch>
       </Suspense>
-      </div>
+      </Container>
     </>
   );
 }
