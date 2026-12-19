@@ -36,3 +36,10 @@ Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloud
 - Mobile pill centered, one row: 44px+ touch widths and 48px height; previous action and percentage readout visually hidden. Reverse navigation remains via swipe. Small-width variant permits SOUND/OFF wrapping and keeps the same buttons.
 - Noticeable monochrome soft-light grain via procedural SVG/CSS overlay; no video source mutation or re-encoding. Grain motion disabled for reduced-motion preference.
 - Safari desktop and 390×844 responsive checks from revision 3 remain documented above. Latest mobile DOM checks confirm centered controls, hidden chat, new logo inset and viewport-flush arrow; actual physical iPhone remains untested.
+
+## Revision 5: automatic intro, quiet autoplay, complete logo
+- Restored original IntroSplash typing, 180ms cursor settling, 600ms hold, 220ms fade; removed START. Reduced-motion path retains original 700ms hold. Once-per-session logic unchanged.
+- Default film gain 10%. Attempts audible autoplay using the same gain-controlled audio path. Browser rejection or suspended context falls back to muted video and truthful SOUND ON action; successful audible playback offers SOUND OFF with a calm three-cycle pulse. Reduced-motion disables pulse.
+- Browser QA: fresh tab displayed intro with no START, advanced automatically, then played video with 10% readout. Browser blocked audible autoplay; clicking SOUND ON unmuted with SOUND OFF action and 10% retained. Safari reload independently confirmed muted fallback at 10%. No browser autoplay settings changed.
+- New logo group exported losslessly from Figma 1:2075 inside requested 1:2074. Group extends to 119.44px versus 112px frame; isolated group export is 194×120px with complete top/bottom edge. Visually checked source and rendered homepage.
+- TypeScript, production build and diff checks passed. Local only.

@@ -6,8 +6,8 @@ export function VideoHero() {
   const staticCanvas = useRef<HTMLCanvasElement>(null);
   const [films, setFilms] = useState([{src:'film-1.mp4'}]);
   const [film, setFilm] = useState(0);
-  const [muted, setMuted] = useState(true);
-  const [volume, setVolume] = useState(.7);
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(.1);
   const [paused, setPaused] = useState(false);
   const [hint, setHint] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -18,6 +18,10 @@ export function VideoHero() {
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const sound = useRef<AudioContext | null>(null);
   const filmGain = useRef<GainNode | null>(null);
+  const prepareAudio = () => {
+    if(!sound.current){const ctx=new AudioContext();sound.current=ctx;const source=ctx.createMediaElementSource(video.current!);filmGain.current=ctx.createGain();filmGain.current.gain.value=volume;source.connect(filmGain.current).connect(ctx.destination);video.current!.volume=1;}
+    return sound.current;
+  };
   const touch = useRef<{x:number;y:number} | null>(null);
   const finish = useCallback(() => {
     if (!minimumPassed.current || !mediaReady.current) return;
@@ -48,11 +52,24 @@ export function VideoHero() {
   const switchRef=useRef(switchFilm);switchRef.current=switchFilm;
   useEffect(() => {
     let hintTimer:ReturnType<typeof setTimeout>;
+    let disposed=false;
     const v=video.current!;
     manualPause.current=matchMedia('(prefers-reduced-motion: reduce)').matches;
     setPaused(manualPause.current);
     const play=()=>{if(entered.current&&!manualPause.current&&!document.hidden&&inView.current&&!busy.current)v.play().catch(()=>setPaused(true));};
-    const enter=()=>{entered.current=true;play();setHint(true);hintTimer=setTimeout(()=>setHint(false),2600);};
+    const enter=()=>{
+      entered.current=true;setHint(true);hintTimer=setTimeout(()=>setHint(false),8000);
+      if(manualPause.current){v.muted=true;setMuted(true);return;}
+      const fallback=()=>{if(disposed)return;v.muted=true;setMuted(true);if(inView.current&&!document.hidden)v.play().catch(()=>setPaused(true));};
+      try{
+        const ctx=prepareAudio();v.muted=false;
+        const resume=ctx.resume().catch(()=>{});
+        Promise.allSettled([v.play(),Promise.race([resume,new Promise(resolve=>setTimeout(resolve,350))])]).then(([result])=>{
+          if(disposed)return;
+          if(result.status==='rejected'||ctx.state!=='running')fallback();else setMuted(false);
+        });
+      }catch{fallback();}
+    };
     const visibility=()=>document.hidden?v.pause():play();
     const observer=new IntersectionObserver(([entry])=>{inView.current=entry.isIntersecting;document.documentElement.classList.toggle('hr-hero-visible',entry.isIntersecting);if(!entry.isIntersecting)v.pause();else play();},{threshold:.15});
     observer.observe(section.current!);
@@ -64,7 +81,7 @@ export function VideoHero() {
     window.addEventListener('keydown',key);window.addEventListener('hella:intro-complete',enter);document.addEventListener('visibilitychange',visibility);
     if(!document.querySelector('[aria-label="Welcome to hella.rich"]'))enter();
     const abort=new AbortController();fetch(base+'films.json',{signal:abort.signal}).then(r=>r.json()).then(setFilms).catch(()=>{});
-    return()=>{document.documentElement.classList.remove('hr-hero-visible');abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
+    return()=>{disposed=true;document.documentElement.classList.remove('hr-hero-visible');abort.abort();clearTimeout(hintTimer);clearTimeout(transitionTimer.current);observer.disconnect();v.pause();sound.current?.close();window.removeEventListener('keydown',key);window.removeEventListener('hella:intro-complete',enter);document.removeEventListener('visibilitychange',visibility);};
   }, []);
   useEffect(()=>{
     if(!transitioning || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -82,10 +99,7 @@ export function VideoHero() {
     };frame=requestAnimationFrame(paint);return()=>cancelAnimationFrame(frame);
   },[transitioning]);
   const toggleSound=()=>{
-    if(muted){
-      if(!sound.current){const ctx=new AudioContext();sound.current=ctx;const source=ctx.createMediaElementSource(video.current!);filmGain.current=ctx.createGain();filmGain.current.gain.value=volume;source.connect(filmGain.current).connect(ctx.destination);video.current!.volume=1;}
-      sound.current.resume().catch(()=>{});
-    }
+    if(muted){prepareAudio().resume().catch(()=>{});}
     const next=!muted;video.current!.muted=next;setMuted(next);setHint(false);
   };
   const changeVolume=(delta:number)=>{const next=Math.max(0,Math.min(1,Math.round((volume+delta)*10)/10));if(filmGain.current)filmGain.current.gain.value=next;else video.current!.volume=next;setVolume(next);};
@@ -106,7 +120,7 @@ export function VideoHero() {
       <button className="hr-pause" onClick={togglePause} aria-label={paused?'Play film':'Pause film'}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">{paused?<path d="M5 3 13 8 5 13Z" fill="currentColor"/>:<path d="M4 3h3v10H4zm5 0h3v10H9z" fill="currentColor"/>}</svg></button>
       <button onClick={()=>switchFilm(-1)} aria-label="Play previous film" disabled={transitioning||films.length<2}>PREV</button>
       <button onClick={()=>switchFilm(1)} aria-label="Play next film" disabled={transitioning||films.length<2}>NEXT</button>
-      <button className={hint?'hr-sound-hint':''} aria-label={muted?'Turn sound on':'Turn sound off'} aria-pressed={!muted} onClick={toggleSound}>SOUND {muted?'OFF':'ON'}</button>
+      <button className={hint&&!muted?'hr-sound-hint':''} aria-label={muted?'Turn sound on':'Turn sound off'} aria-pressed={!muted} onClick={toggleSound}>SOUND {muted?'ON':'OFF'}</button>
       <button onClick={()=>changeVolume(-.1)} aria-label="Decrease film volume" disabled={volume===0}>−</button>
       <output aria-label="Film volume">{Math.round(volume*100)}%</output>
       <button onClick={()=>changeVolume(.1)} aria-label="Increase film volume" disabled={volume===1}>+</button>

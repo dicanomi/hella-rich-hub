@@ -49,3 +49,8 @@
 }
 @media(prefers-reduced-motion:reduce){.hr-film-grain{animation:none}}
 @media(max-width:350px){.hr-film-controls{width:calc(100% - 16px);grid-template-columns:44px 44px minmax(52px,1fr) 44px 44px;gap:1px;padding:4px}.hr-film-controls button{font-size:9px;padding:4px;letter-spacing:.06em}}
+
+/* Sound control names the available action; pulse gently while audio starts. */
+.hr-sound-hint{animation:hr-sound-calm 2.6s ease-in-out 3}
+@keyframes hr-sound-calm{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.hr-sound-hint{animation:none}}
