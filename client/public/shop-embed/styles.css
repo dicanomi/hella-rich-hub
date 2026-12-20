@@ -20,3 +20,15 @@
 @media(prefers-reduced-motion:reduce){.product-image .garment-turntable{display:none;transition:none}}
 
 .casting-filter{display:flex;align-items:center;gap:10px;font-size:12px;white-space:nowrap}.casting-filter select{background:transparent;border:1px solid var(--line);padding:8px 24px 8px 10px;min-height:40px}#filters{flex-wrap:wrap}.casting-filter:focus-within{color:var(--red)}
+
+.search-area{position:relative;flex:1;min-width:0;max-width:400px}
+.search-area .search{max-width:none;min-height:58px}
+.search-suggestion{position:absolute;z-index:8;left:0;right:auto;top:100%;width:min(400px,calc(100vw - 32px));border:1px solid var(--line);background:var(--paper);padding:12px}
+.search-suggestion-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:var(--ink);min-height:80px}
+.search-suggestion-image{flex:none;width:64px;height:80px;aspect-ratio:auto}
+.search-suggestion-image>img{width:100%;height:100%;object-fit:contain;padding:4px}
+.search-suggestion-copy{display:grid;gap:6px;min-width:0}
+.search-suggestion-label{font-size:10px;color:var(--muted)}
+.search-suggestion-name{font-size:14px}
+.search-suggestion-meta{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.search-area{max-width:none}}

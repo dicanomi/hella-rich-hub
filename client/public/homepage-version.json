@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.3.2",
-  "tag": "homepage-v1.3.2",
+  "version": "1.4.0",
+  "tag": "homepage-v1.4.0",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "91a5815f0c228cb017f2c6878494e3f1d4d065fd",
-  "scope": "Shop-first highlighted navigation with Labs secondary; all six rotating shop headlines in Katakana. New hover generation is pending."
+  "previousSourceCommit": "633d5a9c5f91dad463421f609894730724eb392c",
+  "scope": "All 41 product-card video hovers; six complete outfit videos with independent sizes, add-all and 10% complete-look discount; search previews and nonempty suggestions. Shop-first navigation and Katakana headlines retained."
 }

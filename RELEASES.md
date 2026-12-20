@@ -2,9 +2,21 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.3.2, tagged `homepage-v1.3.2`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.0, tagged `homepage-v1.4.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.0, 2026-12-20
+
+Deploy the approved local shop update: all 41 product cards have video hovers; 24 new clothing, footwear and accessory loops complete coverage. Six new four-piece outfit videos form a Shop the look section below the collection. Each look has independent size selectors and one atomic add-all action. The user selected a 10% complete-look discount; it applies only to complete groups, survives bag restoration, and is removed from incomplete sets. Fractional prices display cents. Availability requests retain the item sizes, look names and applicable savings. Search prioritizes names and words, shows a product preview, and offers a clearly labeled suggested piece when no exact match exists. Shop-first navigation and all six Katakana rotating headlines are retained.
+
+30 new generated-video sources are retained outside the repository with generation receipts and contact-sheet review; public forward-and-return derivatives are H.264/yuv420p, muted, faststart and under 2.5 MB per file. All fully decode. Videos use cover sizing, with bottom-center footwear positioning. Hovers load on pointer/keyboard focus, pause on leaving/offscreen, and respect reduced motion. The outfit dialog provides play/pause. Product-detail photos and bag thumbnails retain their existing static-image behavior.
+
+Validation: seven complete-look tests cover categories, required sizes, atomic quantity limits, exact discount cents, partial sets, separate groups, restoration and availability totals. Browser QA checked C/D/Z and unmatched search, keyboard selection, all 41 video mappings, six loaded outfit posters, readyState-4 playback, missing-size rejection, four-piece add-all, $795 less $79.50 equals $715.50, savings removal after removing a piece, and mobile containment. No real availability message was sent. Native Safari playback and size-selection checks passed. Frozen Node 24.24.0/pnpm 10.34.10 installation, three queue tests, seven look tests, typecheck, build and retained-app checks passed; receipts are in the release backup directory. Existing optional conversion chunk warning persists; no new performance score is claimed.
+
+No checkout, Apple Pay, supplier qualification, manufacturing commitment or sample order is enabled by this release. Generated imagery is not pixel-identical production photography. Production prices remain concept display prices pending verified landed manufacturing costs.
+
+Rollback: successful deployment a14c4240-89a4-4065-920c-2519f564768f, https://a14c4240.hella-rich-hub.pages.dev, source 633d5a9c5f91dad463421f609894730724eb392c, tag homepage-v1.3.2. Prior source/deployment records are preserved in sibling hella-rich-release-backups/homepage-v1.4.0 and earlier backup directories. Retain all deployments and immutable tags; restore the prior deployment for a material regression, then issue a new patch.
 
 ## 1.3.2, 2026-12-20
 
