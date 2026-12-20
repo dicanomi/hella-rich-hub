@@ -108,3 +108,8 @@ Restart: from this clone run ./node_modules/.bin/vite --config vite.config.cloud
 - Optimized H.264 High 4.1, yuv420p, CRF22 slow, original 720x1280/30fps, AAC stream copied unchanged, MP4 faststart. 33047346 -> 8651632 bytes (73.8% smaller), below Pages 25MiB. Full decode showed no frame errors. Audio packet hashes match original exactly.
 - Original Downloads file untouched and copied to sibling hella-rich-preview-reviews/mobile-tap/original-media. First ten encoded films unchanged. Manifest has 11 unique entries. Queue test now covers both 10- and 11-film libraries over 100 cycles, with each short once before opener.
 - TypeScript, production build, queue tests and diff checks passed. Final director Safari/mobile QA is still required before publishing this candidate. Live/Desktop release remains 1.1.0; no push/deploy.
+
+## Homepage 1.2.0 release approval
+- User confirmed final QA and authorized GitHub release, exact Desktop synchronization and live deployment, preserving current live for rollback and leaving apps untouched.
+- Release version 1.2.0 / homepage-v1.2.0 includes mobile tap-to-play, fixed-stage rendering and optimized film 11. Current live baseline is 1.1.0, commit 0f69ee14a775156b8db199786f1a201a7e6cfcde, successful Cloudflare deployment c4f6a352-7825-4816-aab9-0d705006caae.
+- Previous release records remain intact. Final hosted verification receipt will be attached to the GitHub release and saved outside Git in hella-rich-release-backups/homepage-v1.2.0.

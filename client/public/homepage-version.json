@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.1.0",
-  "tag": "homepage-v1.1.0",
+  "version": "1.2.0",
+  "tag": "homepage-v1.2.0",
   "releaseDate": "2026-12-19",
-  "previousSourceCommit": "033fb5aa11417cad0062f12b57c21a6381c042fe",
-  "scope": "Homepage hero, playback controls, catalog switches, intro and footer. Product versions unchanged."
+  "previousSourceCommit": "0f69ee14a775156b8db199786f1a201a7e6cfcde",
+  "scope": "Homepage mobile tap-to-play, stable video-stage sizing and 11-film shuffled playlist. Product versions unchanged."
 }

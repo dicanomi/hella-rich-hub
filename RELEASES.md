@@ -2,9 +2,37 @@
 
 ## Version convention
 
-The package started at 1.0.0. This additive homepage release is 1.1.0, tagged `homepage-v1.1.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest approved homepage release is 1.2.0, tagged `homepage-v1.2.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.2.0, 2026-12-19, approved release
+
+Mobile starts on the existing poster with one Play button for video and sound at 10%. No MP4 is requested until interaction. Desktop keeps autoplay with its existing browser-policy fallback. Playback controls, scroll fades, keyboard/swipes, chat gating and the opener/shuffle cycle are preserved.
+
+Native video sizing is pinned to the hero's layout dimensions; CRT filtering and weave run on a fixed viewport wrapper. New sources are sized and painted behind the transition cover before revealing. Original video files and effect parameters are preserved.
+
+Film 11 adds a 14.4-second 720x1280 portrait clip to the ten existing films. It has no baked bars; cover fit fills the hero. Its upper object position (50% 25%) keeps the face visible on desktop. Optimized from 33047346 to 8651632 bytes (73.8% smaller), H.264 High 4.1/yuv420p/30fps with faststart and original AAC packets copied exactly. The original is backed up outside the repository. Existing ten movies and all app assets are unchanged.
+
+### Validation
+
+- User confirmed final QA and explicitly approved GitHub, Desktop and live release.
+- TypeScript, three queue tests (including both 10/11-film libraries across 100 rotations), full media decode, faststart/per-file size checks and production build passed during preparation. Independent frozen-lockfile Desktop release checks are required before publishing.
+- Native Chrome capture: desktop handoffs plus a complete 390x844 mobile-emulated playlist. Opener returns at 150.65s in the recorded run; its first visible frames fill the hero. This is native Chrome device emulation, not an automated real-iPhone/Safari certification.
+- Three-run mobile Lighthouse medians: autoplay 75, tap-to-play 75; TBT 408ms versus 391ms; no pre-interaction MP4 requests in all tap runs. The measured initial score gain is negligible; the main benefit is deferring video delivery/playback until interaction. Intro remains unchanged. Raw summary: `qa/mobile-tap-performance.json`.
+- No dependency upgrades, app-engine changes, route changes, data migrations or hosting-variable changes.
+
+### 1.2.0 rollback
+
+Previous release: `homepage-v1.1.0`, source `0f69ee14a775156b8db199786f1a201a7e6cfcde`. Previous successful production deployment: `c4f6a352-7825-4816-aab9-0d705006caae`, https://c4f6a352.hella-rich-hub.pages.dev . Its deployment, source tag, local source/build/media backups are retained. New release backup receipts are outside the repo in the project workspace's `hella-rich-release-backups/homepage-v1.2.0/` directory.
+
+For a material regression, restore that successful deployment in Cloudflare Pages, or use the authenticated Pages API:
+
+```text
+POST /accounts/7aaab26ae34a6a9bb476665209335159/pages/projects/hella-rich-hub/deployments/c4f6a352-7825-4816-aab9-0d705006caae/rollback
+```
+
+Verify the old homepage marker (1.1.0) and unchanged VOX marker (1.0.0). Retain the failed release and follow up with a revert/new release so a later push cannot reintroduce the regression. Never overwrite published tags or delete old deployments.
 
 ## 1.1.0, 2026-12-19, approved release
 
