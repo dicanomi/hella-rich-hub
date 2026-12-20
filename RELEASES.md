@@ -2,9 +2,19 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.4, tagged `homepage-v1.4.4`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.5, tagged `homepage-v1.4.5`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.5, 2026-12-20
+
+User authorized disabling Notify me/email collection, preserving the shopping preview, updating policies and live publication. Remove the email form, request/fallback handlers and loaded Formspree helper. Retire the legacy helper to reject calls without network access. Preserve collection search/filtering, motion, selectable US sizing, a visible bag and any existing local selections. Use Issue 01 · Unavailable, subtle diagonal size-box strokes, disabled individual/complete-look Add to bag controls and disabled checkout, including when the bag is empty. Remove addition handlers so scripted form submissions cannot add pieces. Explain the design showcase in About, the bag and policies; remove Preview only from product pages. Prices and calculations remain illustrative, and no sales-history or demand claim is made.
+
+Public shop policies now use HELLA.RICH and a JMW project credit without asserting a registered legal entity. They explain that the current preview does not submit a bag, collect sign-ups or take orders/payments. Voluntary email contact and earlier Formspree submissions remain covered, including the existing 12-month active-record retention rule. The Gmail/Google Calendar checklist is independent of LLMs; no automatic deletion service was activated. Historical copies and the shared non-shop Formspree form are retained.
+
+Release gates: frozen pnpm 10.34.10 install, typecheck, existing queue/shop tests, three new no-intake/legacy-endpoint/policy checks, Cloudflare build, preserved-media/app checks, desktop/mobile and Safari preview QA, and live verification. No new performance score or blanket legal compliance certification is claimed.
+
+Rollback: successful 1.4.4 deployment da830741-4b89-4813-8a08-c92444eba8a1, source 4adac2dabe9b5a9edae1d3b22ef1a51866763030, immutable homepage-v1.4.4. Prior source and deployment receipts retained in sibling hella-rich-release-backups/homepage-v1.4.5. A rollback would restore the old intake UI, so prefer a forward fix for a cosmetic issue.
 
 ## 1.4.4, 2026-12-20
 

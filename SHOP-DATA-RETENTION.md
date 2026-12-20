@@ -3,9 +3,11 @@
 Owner: Jeffrey Willis, California. Contact: hello@hella.rich.
 Approved retention: 12 calendar months from receipt for shop availability requests and customer-care messages. Effective December 20, 2026.
 
-## Scheduled review
+## Current preview and review process
 
-Device-local Codex heartbeat `25aae84f-351d-4588-9ae3-09e1f827872e` runs weekly on Sundays at 7 AM America/Los_Angeles. It reviews and flags records for supervised deletion. It does not guarantee unattended deletion. This computer must be available; catch up at the next run if a run is missed. Jeffrey remains responsible for completing cleanup. Formspree currently requires administrator sign-in; automated provider deletion is not configured.
+As of homepage-v1.4.5 the shop has no email form or availability submission workflow. Earlier requests and voluntary emails retain their existing 12-month rule. No new automated deletion backend was activated.
+
+An ordinary private Google Calendar reminder runs Sundays at 7 AM America/Los_Angeles, beginning December 27, 2026. Its description contains the complete deletion checklist, so this process is independent of Codex or any LLM. The earlier Codex automation was deleted. Deletion itself remains a manual administrator task; the Formspree archive requires administrator sign-in. The portable calendar file and current process notes are in the project workspace output/shop-retention/.
 
 ## Scope and classification
 
@@ -26,7 +28,7 @@ Device-local Codex heartbeat `25aae84f-351d-4588-9ae3-09e1f827872e` runs weekly 
 
 ## Current status
 
-- Supervised weekly review: active.
+- Google Calendar weekly review reminder: active; no LLM automation.
 - Gmail classification labels: created and verified.
 - Formspree unattended deletion: not configured; administrator access is required for cleanup.
 - No customer messages were deleted during setup.

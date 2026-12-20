@@ -1,0 +1,7 @@
+.sizes label span{position:relative;isolation:isolate;overflow:hidden}
+.sizes label span::after{content:"";position:absolute;inset:1px;background:linear-gradient(150deg,transparent calc(50% - .4px),currentColor 50%,transparent calc(50% + .4px));opacity:.2;pointer-events:none;z-index:-1}
+.sizes input:checked+span::after{opacity:.3}
+.unavailable-action:disabled,.preview-checkout:disabled{opacity:1;background:#e9e9e6;color:#686868;border:1px solid var(--line);cursor:not-allowed}
+
+
+.bag-content>.preview-checkout{margin-top:24px;width:100%}

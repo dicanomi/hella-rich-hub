@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.4",
-  "tag": "homepage-v1.4.4",
+  "version": "1.4.5",
+  "tag": "homepage-v1.4.5",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "2d143b32a87af5bff3e05841783d9890e99c0514",
-  "scope": "Publish approved shop customer care, terms, privacy and cookies pages with footer links and saved-bag clearing."
+  "previousSourceCommit": "4adac2dabe9b5a9edae1d3b22ef1a51866763030",
+  "scope": "Use Issue 01 \u00b7 Unavailable, selectable sizes, disabled Add to bag and checkout, no email intake, and updated shop policies with JMW project credit."
 }

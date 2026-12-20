@@ -145,14 +145,8 @@
     $('product-dialog').querySelector('details').open=false;
     openDialog($('product-dialog'));
   }
-  $('add-form').addEventListener('submit',event=>{
-    event.preventDefault();const size=new FormData(event.currentTarget).get('size');
-    if(!activeProduct||!activeProduct.sizes.includes(size)){$('size-error').textContent='Choose a size to add this piece.';$('sizes').querySelector('input')?.focus();return;}
-    const existing=bag.find(i=>i.id===activeProduct.id&&i.size===size&&!i.lookId);
-    if(existing){if(existing.qty>=9){$('size-error').textContent='Your bag already has 9 of this piece in this size.';return;}existing.qty++;}
-    else bag.push({id:activeProduct.id,size,qty:1});
-    saveBag();openBag();
-  });
+  // Purchasing is closed, including scripted/keyboard form submissions.
+  $('add-form').addEventListener('submit',event=>event.preventDefault());
   function saveBag(){try{localStorage.setItem(STORAGE,JSON.stringify(bag));}catch{} updateBagCount();}
   function updateBagCount(){const count=bag.reduce((n,i)=>n+i.qty,0);$('bag-count').textContent=`(${count})`;$('bag-heading-count').textContent=`(${count})`;}
   function renderBag(){
@@ -160,11 +154,11 @@
     const fragment=document.createDocumentFragment();
     bag.forEach(item=>{
       const p=productMap.get(item.id);const row=el('article','bag-item');const box=el('div','bag-item-image product-image');box.tabIndex=0;box.setAttribute('role','img');box.setAttribute('aria-label',`Preview ${p.name} in motion`);const img=el('img');img.src=p.thumb;img.alt=p.name;img.width=92;img.height=115;box.append(img);if(window.GARMENT_HOVERS?.[p.id]?.src)attachTurntable(box,box,window.GARMENT_HOVERS[p.id].src,p.category==='Footwear');
-      const copy=el('div');const titleButton=button(p.name,`View ${p.name}`,()=>openProduct(p));const heading=el('h3');heading.append(titleButton);copy.append(heading,el('p','item-meta',`${p.color} / ${item.size==='One size'?'One size':`Size ${item.size}`}`),el('p','item-status','Sold out'));
+      const copy=el('div');const titleButton=button(p.name,`View ${p.name}`,()=>openProduct(p));const heading=el('h3');heading.append(titleButton);copy.append(heading,el('p','item-meta',`${p.color} / ${item.size==='One size'?'One size':`Size ${item.size}`}`),el('p','item-status','Unavailable'));
       if(item.lookId&&lookMap.has(item.lookId))copy.append(el('p','bag-look-label',`Look: ${lookMap.get(item.lookId).name}`));
       const bottom=el('div','bag-item-bottom');const qty=el('div','quantity');
       const adjust=delta=>{const index=bag.indexOf(item);item.qty+=delta;if(item.qty<=0)bag.splice(index,1);saveBag();renderBag();};
-      const minus=button('−',`Decrease quantity of ${p.name}, size ${item.size}`,()=>adjust(-1));const plus=button('+',`Increase quantity of ${p.name}, size ${item.size}`,()=>adjust(1));plus.disabled=item.qty>=9;
+      const minus=button('−',`Decrease quantity of ${p.name}, size ${item.size}`,()=>adjust(-1));const plus=button('+',`Increase quantity of ${p.name}, size ${item.size}`,()=>adjust(1));plus.disabled=true;
       qty.append(minus,el('span',null,String(item.qty)),plus);
       bottom.append(qty,button('Remove',`Remove ${p.name}, size ${item.size}`,()=>{bag.splice(bag.indexOf(item),1);saveBag();renderBag();},'remove-item'),el('span','item-price',currency(p.price*item.qty)));
       copy.append(bottom);row.append(box,copy);fragment.append(row);
@@ -176,7 +170,7 @@
     $('bag-total').textContent=currency(price.totalCents/100);
     $('bag-discount').textContent=`−${currency(price.discountCents/100)}`;
     $('bag-look-savings').hidden=price.discountCents===0;
-    if(!notifyPending){notifyButton.disabled=false;notifyButton.textContent='Notify me';$('notify-status').textContent='';}$('email-fallback').hidden=true;$('request-fallback').hidden=true;updateBagCount();
+    updateBagCount();
     if(focused){
       const next=[...$('bag-items').querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===focused&&!b.disabled);
       (next||$('bag-dialog').querySelector('[data-close]')).focus();
@@ -194,7 +188,7 @@
       const card=el('article','look-card'),preview=button('',`View the ${look.name} complete look`,()=>openLook(look),'look-preview');
       const imageBox=el('div','product-image look-image'),poster=el('img');poster.src=look.poster;poster.alt=`${look.name}: ${look.itemIds.map(id=>productMap.get(id).name).join(', ')}`;poster.width=540;poster.height=720;poster.loading='lazy';poster.decoding='async';imageBox.append(poster);attachTurntable(preview,imageBox,look.video);
       preview.append(imageBox);const caption=el('div','look-caption'),title=el('h3',null,look.name),price=el('div','look-prices');fillLookPrice(price,look);caption.append(title,price);
-      card.append(preview,caption,el('p','look-description',look.description),el('p','look-piece-count','4 pieces / 10% off'),button('Shop the look',`Choose sizes for ${look.name}`,()=>openLook(look),'look-shop'));host.append(card);
+      card.append(preview,caption,el('p','look-description',look.description),el('p','look-piece-count','4 pieces / Unavailable'),button('Shop the look',`Choose sizes for ${look.name}`,()=>openLook(look),'look-shop'));host.append(card);
     }
   }
   function openLook(look){
@@ -212,39 +206,10 @@
   $('look-playback').addEventListener('click',()=>{const player=$('look-player');if(player.paused)player.play().catch(()=>{});else player.pause();});
   for(const event of ['play','pause'])$('look-player').addEventListener(event,()=>{const paused=$('look-player').paused;$('look-playback').textContent=paused?'Play':'Pause';$('look-playback').setAttribute('aria-label',`${paused?'Play':'Pause'} outfit video`);});
   $('look-dialog').addEventListener('close',()=>{$('look-player').pause();$('look-pieces').querySelectorAll('.garment-turntable').forEach(v=>{v.pause();v.parentElement.classList.remove('is-playing');});});
-  $('look-form').addEventListener('submit',event=>{
-    event.preventDefault();if(!activeLook)return;const selections=Object.fromEntries(new FormData(event.currentTarget));
-    try{bag=ShopLogic.addLook(bag,activeLook,selections,products);saveBag();openBag();}
-    catch(error){$('look-error').textContent=error.message;const missing=[...$('look-pieces').querySelectorAll('select')].find(select=>!select.value);missing?.focus();}
-  });
+  $('look-form').addEventListener('submit',event=>event.preventDefault());
 
   function openBag(){renderBag();openDialog($('bag-dialog'));}
   $('bag-open').addEventListener('click',openBag);
-  let notifyPending=false;
-  const notifyButton=$('notify-form').querySelector('button[type="submit"]');
-  $('notify-email').addEventListener('input',()=>{if(!notifyPending){notifyButton.disabled=false;notifyButton.textContent='Notify me';$('notify-status').textContent='';}});
-  $('notify-form').addEventListener('submit',async event=>{
-    event.preventDefault();if(!bag.length||notifyPending)return;
-    const email=$('notify-email').value.trim();if(!$('notify-email').reportValidity())return;
-    const {href,body}=ShopLogic.availabilityRequest(bag,products,email,looks,discountPercent);
-    const snapshot=JSON.stringify(bag);
-    notifyPending=true;notifyButton.disabled=true;notifyButton.textContent='Sending…';
-    $('notify-email').readOnly=true;$('notify-form').setAttribute('aria-busy','true');
-    $('email-fallback').hidden=true;$('request-fallback').hidden=true;$('notify-status').textContent='';
-    try{
-      await ShopNotify.send(email,body);
-      $('notify-status').textContent='Request received. We’ll email you if these pieces become available.';
-      notifyButton.textContent='Request received';
-      if(JSON.stringify(bag)!==snapshot){notifyButton.disabled=false;notifyButton.textContent='Notify me';$('notify-status').textContent='Your previous selection was received. Submit again for your updated bag.';}
-    }catch{
-      $('notify-status').textContent='We couldn’t confirm your request. Please try again, or email it to us below.';
-      $('email-fallback').href=href;$('email-fallback').hidden=false;
-      $('request-body').value=body;$('request-fallback').hidden=false;
-      notifyButton.disabled=false;notifyButton.textContent='Try again';
-    }finally{
-      notifyPending=false;$('notify-email').readOnly=false;$('notify-form').removeAttribute('aria-busy');
-    }
-  });
   $('about-open').addEventListener('click',()=>openDialog($('about-dialog')));$('footer-about').addEventListener('click',()=>openDialog($('about-dialog')));
   renderCatalog();renderLooks();updateBagCount();
 })();
