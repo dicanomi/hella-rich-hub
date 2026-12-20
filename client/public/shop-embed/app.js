@@ -98,7 +98,6 @@
     const src=activeProduct&&window.GARMENT_HOVERS?.[activeProduct.id]?.src;if(!src||reduceMotion.matches)return;
     cancelDetailReveal();clearTimeout(detailPause);detailPause=null;hoverPlayer.stopAll();detailVideo.poster=$('detail-image').currentSrc||$('detail-image').src;if(!detailHasFrame)detailSurface.classList.add('is-loading');detailVideo.muted=true;
     if(detailVideo.getAttribute('src')!==src){detailVideo.src=src;detailVideo.load();}
-    detailVideo.style.objectPosition=activeProduct.category==='Footwear'?'50% 100%':'50% 35%';
     const request=++detailRequest;
     detailVideo.play().then(()=>{if(request!==detailRequest)return;if($('product-dialog').open&&!detailVideo.paused){cancelDetailReveal=ShopHoverPlayer.afterFirstFrame(detailVideo,()=>{if(request!==detailRequest||!$('product-dialog').open||detailVideo.paused)return;detailHasFrame=true;detailSurface.classList.remove('is-loading');detailSurface.classList.add('is-playing');detailSurface.setAttribute('aria-pressed','true');});}else stopDetail();}).catch(()=>{if(request===detailRequest)stopDetail();});
   };

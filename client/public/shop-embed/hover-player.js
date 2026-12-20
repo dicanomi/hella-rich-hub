@@ -1,4 +1,4 @@
-/* One shared, muted preview player. Original clips and still images are unchanged. */
+/* Bounded preview players: one incoming and one outgoing fade. Original media is unchanged. */
 (function(root){
   'use strict';
   // Wait for a presented frame, not just a resolved play() request.
@@ -15,80 +15,71 @@
   function create(options={}){
     const doc=options.document||document,motion=options.motion||matchMedia('(prefers-reduced-motion: reduce)');
     const later=options.setTimeout||setTimeout,cancel=options.clearTimeout||clearTimeout;
-    const entries=new WeakMap();let video=null,intent=null,active=null,generation=0,startTimer=null,releaseTimer=null,pauseTimer=null,displayed=null,cancelReveal=()=>{};
-    const clearTimers=()=>{cancel(startTimer);cancel(releaseTimer);startTimer=releaseTimer=null;};
-    const clearClasses=entry=>{if(entry)entry.box.classList.remove('is-loading','is-playing');};
-    function release(){
-      cancelReveal();cancelReveal=()=>{};cancel(pauseTimer);pauseTimer=null;displayed=null;
-      cancel(releaseTimer);releaseTimer=null;
-      if(!video)return;
-      video.pause();clearClasses(active);active=null;
-      if(video.getAttribute('src')){video.removeAttribute('src');video.load();}
-      video.remove();
+    const entries=new WeakMap(),players=[];let intent=null,active=null,retiring=null;
+    const clearClasses=entry=>entry?.box.classList.remove('is-loading','is-playing');
+    const clearTimers=p=>{cancel(p.pauseTimer);cancel(p.releaseTimer);p.pauseTimer=p.releaseTimer=null;p.cancelReveal();p.cancelReveal=()=>{};};
+    function release(p){
+      if(!p)return;
+      clearTimers(p);p.version++;p.video.pause();clearClasses(p.entry);
+      if(p.video.getAttribute('src')){p.video.removeAttribute('src');p.video.load();}
+      p.video.remove();p.entry=null;p.shown=false;
+      if(active===p)active=null;if(retiring===p)retiring=null;
     }
     function stop(entry,immediate=false){
-      if(entry!==intent&&entry!==active)return;
-      generation++;cancelReveal();cancelReveal=()=>{};cancel(startTimer);startTimer=null;intent=null;
-      const leaving=active,visible=leaving?.box.classList.contains('is-playing');
-      clearClasses(leaving);active=null;
-      if(leaving){
-        cancel(pauseTimer);pauseTimer=null;
-        if(immediate||!visible)video?.pause();
-        else pauseTimer=later(()=>{pauseTimer=null;video?.pause();},120);
-      }
-      cancel(releaseTimer);
-      if(immediate)release();else releaseTimer=later(release,400);
+      if(intent===entry)intent=null;
+      if(active?.entry!==entry){if(immediate&&retiring?.entry===entry)release(retiring);return;}
+      const p=active;active=null;p.version++;p.cancelReveal();p.cancelReveal=()=>{};
+      clearClasses(entry);
+      if(immediate||!p.shown){release(p);return;}
+      // One outgoing fade may overlap the new incoming player, never a backlog.
+      if(retiring&&retiring!==p)release(retiring);
+      retiring=p;
+      p.pauseTimer=later(()=>{p.pauseTimer=null;p.video.pause();},120);
+      p.releaseTimer=later(()=>release(p),400);
     }
-    function stopAll(){generation++;clearTimers();intent=null;release();}
-    function ensureVideo(){
-      if(video)return video;
-      video=doc.createElement('video');video.className='garment-turntable';
-      video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='none';
-      video.setAttribute('muted','');video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');
-      video.addEventListener('error',()=>{if(video.error&&active)stop(active,true);});
-      return video;
+    function stopAll(){intent=null;players.forEach(release);}
+    function acquire(){
+      let p=players.find(p=>!p.entry);
+      if(p)return p;
+      if(players.length===2){release(retiring);return players.find(p=>!p.entry);}
+      const v=doc.createElement('video');v.className='garment-turntable';
+      v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='none';
+      v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');
+      p={video:v,entry:null,shown:false,version:0,pauseTimer:null,releaseTimer:null,cancelReveal:()=>{}};
+      v.addEventListener('error',()=>{if(v.error&&p.entry)stop(p.entry,true);});
+      players.push(p);return p;
     }
-    function begin(entry,request){
-      startTimer=null;
-      if(request!==generation||intent!==entry||doc.hidden||motion.matches||!entry.card.isConnected)return;
-      // Finish the previous tile's fade before moving the single player.
-      if(pauseTimer!==null&&displayed!==entry){startTimer=later(()=>begin(entry,request),30);return;}
-      cancel(pauseTimer);pauseTimer=null;
-      const v=ensureVideo(),resume=displayed===entry&&v.getAttribute('src')===entry.src&&v.readyState>=2;
-      clearClasses(active);active=entry;
-      if(!resume)displayed=null;
-      if(!resume)v.poster=entry.box.querySelector('img')?.currentSrc||entry.box.querySelector('img')?.src||'';
-      v.style.objectPosition=entry.footwear?'50% 100%':'50% 35%';
-      if(!resume)entry.box.append(v);
-      // Keep Safari's media surface active but nearly transparent while loading.
-      // The unmodified still remains visible until a new frame is presented.
-      if(!resume)entry.box.classList.add('is-loading');
+    function start(entry){
+      if(motion.matches||doc.hidden||!entry.card.isConnected||intent===entry)return;
+      const returning=retiring?.entry===entry?retiring:null;if(returning)retiring=null;
+      if(active)stop(active.entry);
+      intent=entry;
+      const warm=returning&&returning.video.getAttribute('src')===entry.src&&returning.video.readyState>=2;
+      if(returning&&!warm)release(returning);
+      const p=warm?returning:acquire();
+      clearTimers(p);active=p;p.entry=entry;const request=++p.version,v=p.video;
+      if(!warm){p.shown=false;v.poster=entry.box.querySelector('img')?.currentSrc||entry.box.querySelector('img')?.src||'';entry.box.append(v);}
+      // No hover timer: start loading/play immediately, reveal a presented frame.
+      if(!warm||v.paused)entry.box.classList.add('is-loading');
       v.muted=true;
       if(v.getAttribute('src')!==entry.src){v.src=entry.src;v.load();}
-      let play;
-      try{play=v.play();}catch{stop(entry,true);return;}
+      let play;try{play=v.play();}catch{stop(entry,true);return;}
       Promise.resolve(play).then(()=>{
-        if(request!==generation||intent!==entry||active!==entry)return;
+        if(request!==p.version||active!==p||intent!==entry)return;
         if(doc.hidden||motion.matches||v.paused){stop(entry,true);return;}
-        cancelReveal=afterFirstFrame(v,()=>{
-          if(request!==generation||intent!==entry||active!==entry||v.paused)return;
-          displayed=entry;entry.box.classList.remove('is-loading');entry.box.classList.add('is-playing');
+        p.cancelReveal=afterFirstFrame(v,()=>{
+          if(request!==p.version||active!==p||intent!==entry||v.paused)return;
+          p.shown=true;entry.box.classList.remove('is-loading');entry.box.classList.add('is-playing');
         });
-      }).catch(()=>{if(request===generation&&intent===entry)stop(entry,true);});
-    }
-    function start(entry,immediate){
-      if(motion.matches||doc.hidden||!entry.card.isConnected||intent===entry)return;
-      if(intent||active)stop(intent||active);
-      clearTimers();intent=entry;const request=++generation;
-      if(immediate||displayed===entry)begin(entry,request);else startTimer=later(()=>begin(entry,request),90);
+      }).catch(()=>{if(request===p.version&&active===p)stop(entry,true);});
     }
     const Observer=options.IntersectionObserver||IntersectionObserver;
     const observer=new Observer(changes=>{for(const change of changes){const e=entries.get(change.target);if(e&&!change.isIntersecting)stop(e,true);}});
-    function attach(card,box,src,footwear=false){
-      const entry={card,box,src,footwear,pointer:false};entries.set(card,entry);
-      const enter=e=>{if(e.pointerType==='touch')return;entry.pointer=true;start(entry,false);};
+    function attach(card,box,src){
+      const entry={card,box,src,pointer:false};entries.set(card,entry);
+      const enter=e=>{if(e.pointerType==='touch')return;entry.pointer=true;start(entry);};
       const leave=()=>{entry.pointer=false;if(!card.matches(':focus-visible'))stop(entry);};
-      const focus=()=>start(entry,true),blur=()=>{if(!entry.pointer)stop(entry);};
+      const focus=()=>start(entry),blur=()=>{if(!entry.pointer)stop(entry);};
       card.addEventListener('pointerenter',enter);card.addEventListener('pointerleave',leave);card.addEventListener('focus',focus);card.addEventListener('blur',blur);
       observer.observe(card);let disposed=false;
       card.stopTurntable=()=>{if(disposed)return;disposed=true;stop(entry,true);observer.unobserve(card);entries.delete(card);card.removeEventListener('pointerenter',enter);card.removeEventListener('pointerleave',leave);card.removeEventListener('focus',focus);card.removeEventListener('blur',blur);};

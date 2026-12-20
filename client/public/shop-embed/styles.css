@@ -39,3 +39,13 @@
 .detail-image.is-loading .detail-turntable{opacity:.001;transition:none}
 .detail-image.is-playing .detail-turntable{opacity:1}
 @media(prefers-reduced-motion:reduce){.detail-turntable{display:none;transition:none}}
+
+/* Both layers use the same box, inset and fit at every breakpoint. */
+.product-image{--media-padding:10%;--media-fit:contain}
+.product-image>:is(img,.garment-turntable){padding:var(--media-padding);object-fit:var(--media-fit);object-position:50% 50%}
+.product-image.bag-item-image{--media-padding:8%}
+.product-image:is(.search-suggestion-image,.look-piece-image){--media-padding:4px}
+.product-image.look-image{--media-padding:0px;--media-fit:cover}
+.detail-image{--media-padding:11%}
+.detail-image>:is(img,.detail-turntable){padding:var(--media-padding);object-fit:contain;object-position:50% 50%;max-height:none}
+@media(max-width:600px){.product-image{--media-padding:6%}.detail-image{--media-padding:8%}}

@@ -2,9 +2,19 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.9, tagged `homepage-v1.4.9`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.10, tagged `homepage-v1.4.10`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.10, 2026-12-20
+
+User chose to keep product-only photographs with a quick dissolve after review showed that the videos depict models, so their content cannot exactly match the still compositions. Give both media layers identical display bounds, padding, object-fit and centered position in collection cards, search, looks, bag thumbnails and product detail, with matched mobile rules. Preserve the original photographs and video files. This aligns their display framing, not the silhouette of a flat product photo with an on-body pose.
+
+Remove the 90ms pointer-intent timer and the wait for an outgoing fade. Start media loading/play immediately on entry. A bounded pool allows one incoming player and one outgoing fade, never more than two; old loading requests are canceled when left, and older retiring players are released under rapid traversal. Warm returns reuse the existing frame. Keep the presented-frame reveal gate, matching 120ms dissolves, reduced motion, idle/offscreen cleanup, disabled purchasing, policies and no shop email intake.
+
+Isolated-browser real pointer QA covered all 41 products: each had an attached source immediately after entry, reached playing, matched still/video element bounds, padding, fit and position, had no still transform, and faded back while moving before pausing. Cross-card inspection confirmed simultaneous outgoing playback and incoming loading. Desktop and 390px mobile product details also matched bounds and framing; US sizes and disabled purchase/bag controls passed without captured console errors. Sixteen player tests include immediate start, overlapping handoff, rapid traversal capped at two players, and warm reversal. All 29 homepage/shop tests, frozen pnpm 10.34.10 install, typecheck, Cloudflare build and retained-public-file checks are release gates. User requested isolated browser testing rather than use of their Safari session; no new native Safari or frame-rate result is claimed.
+
+Prior successful production deployment c124ebaf-02e2-4f9d-a047-ca0344e2098e, source 35b55fa4bd702319d12e8340a5df9d521ac3f9e9, immutable homepage-v1.4.9. Prior metadata and source bundle retained in sibling hella-rich-release-backups/homepage-v1.4.10 before publication.
 
 ## 1.4.9, 2026-12-20
 

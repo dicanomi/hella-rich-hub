@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.9",
-  "tag": "homepage-v1.4.9",
+  "version": "1.4.10",
+  "tag": "homepage-v1.4.10",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "e2b6ec0f2c412ecf08863e59f711884d3b4cfd00",
-  "scope": "Remove still-image hover zoom; preserve the full 120ms return fade, delay pause/player movement until fade-out completes, and reverse quick re-entry without resetting the poster."
+  "previousSourceCommit": "35b55fa4bd702319d12e8340a5df9d521ac3f9e9",
+  "scope": "Retain product-only photos with matching still/video display frames and immediate hover loading, using bounded incoming/outgoing players for uninterrupted quick dissolves."
 }
