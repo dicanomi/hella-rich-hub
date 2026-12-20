@@ -1,0 +1,22 @@
+{
+  "imageSize": [
+    1200,
+    630
+  ],
+  "originalScreenRegion": [
+    624,
+    0,
+    1200,
+    630
+  ],
+  "screenPixels": "identical to original decoded image",
+  "encoding": "lossless WebP",
+  "editedRegion": [
+    52,
+    48,
+    589,
+    487
+  ],
+  "headline": "HELLA.RICH LABS",
+  "source": "client/public/og-home.webp"
+}
