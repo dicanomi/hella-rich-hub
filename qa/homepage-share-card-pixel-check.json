@@ -22,7 +22,8 @@
   "fontFile": "TAYHellsAngles.otf",
   "fontSize": 78,
   "labsFontSize": 39,
+  "labsOpacity": 0.5,
   "source": "client/public/og-home.webp",
   "output": "client/public/og-home-labs-hells-angles.webp",
-  "bytes": 53440
+  "bytes": 53412
 }
