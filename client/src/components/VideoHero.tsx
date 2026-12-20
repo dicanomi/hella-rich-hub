@@ -9,22 +9,30 @@ import {
 } from "react";
 const base = `${import.meta.env.BASE_URL}hero-2027/`;
 export function VideoHero() {
+  const [mobileStart] = useState(
+    () =>
+      matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)")
+        .matches
+  );
+  const [awaitingPlay, setAwaitingPlay] = useState(mobileStart);
   const video = useRef<HTMLVideoElement>(null);
   const section = useRef<HTMLElement>(null);
   const staticCanvas = useRef<HTMLCanvasElement>(null);
   const queue = useRef<FilmQueue | null>(null);
   const [films, setFilms] = useState([{ src: "film-1.mp4" }]);
   const [film, setFilm] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(mobileStart);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [volume, setVolume] = useState(0.1);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(mobileStart);
   const [hint, setHint] = useState(false);
   const [failed, setFailed] = useState(false);
   const [hasPlayed, setHasPlayed] = useState(false);
   const handingOff = useRef(false);
   const frameCallback = useRef<number | null>(null);
   const sourceFrame = useRef<number | null>(null);
+  const revealFrame = useRef<number | null>(null);
+  const revealing = useRef(false);
   const frameFallback = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
@@ -144,14 +152,25 @@ export function VideoHero() {
     handingOff.current = true;
     const v = video.current!;
     const reveal = () => {
+      if (revealing.current) return;
+      revealing.current = true;
       clearTimeout(frameFallback.current);
       if (frameCallback.current !== null)
         v.cancelVideoFrameCallback?.(frameCallback.current);
       frameCallback.current = null;
       v.style.visibility = "";
-      busy.current = false;
-      handingOff.current = false;
-      setTransitioning(false);
+      // Composite the incoming film at its final cover size behind the static.
+      // A decoded frame alone does not mean Safari has sized its video layer.
+      v.getBoundingClientRect();
+      revealFrame.current = requestAnimationFrame(() => {
+        revealFrame.current = requestAnimationFrame(() => {
+          revealFrame.current = null;
+          revealing.current = false;
+          busy.current = false;
+          handingOff.current = false;
+          setTransitioning(false);
+        });
+      });
     };
     if (
       manualPause.current ||
@@ -224,7 +243,7 @@ export function VideoHero() {
     };
   };
   const switchFilm = (direction: number) => {
-    if (busy.current || films.length < 2) return;
+    if (awaitingPlay || busy.current || films.length < 2) return;
     if (!queue.current || queue.current.count !== films.length)
       queue.current = new FilmQueue(films.length);
     const nextIndex =
@@ -285,10 +304,9 @@ export function VideoHero() {
     let hintTimer: ReturnType<typeof setTimeout>;
     let disposed = false;
     const v = video.current!;
-    if (!v.getAttribute("src")) v.src = base + "film-1.mp4";
-    manualPause.current = matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    if (!mobileStart && !v.getAttribute("src")) v.src = base + "film-1.mp4";
+    manualPause.current =
+      mobileStart || matchMedia("(prefers-reduced-motion: reduce)").matches;
     setPaused(manualPause.current);
     const play = resumePlayback;
     const enter = () => {
@@ -414,6 +432,8 @@ export function VideoHero() {
       clearTimeout(frameFallback.current);
       if (sourceFrame.current !== null)
         cancelAnimationFrame(sourceFrame.current);
+      if (revealFrame.current !== null)
+        cancelAnimationFrame(revealFrame.current);
       if (frameCallback.current !== null)
         v.cancelVideoFrameCallback?.(frameCallback.current);
       abort.abort();
@@ -485,6 +505,12 @@ export function VideoHero() {
     if (busy.current) return;
     const v = video.current!;
     try {
+      if (!v.getAttribute("src")) {
+        v.src = base + films[sequence.current].src;
+        v.preload = "auto";
+        v.load();
+      }
+      setAwaitingPlay(false);
       const ctx = prepareFilmAudio();
       const resumed = ctx?.resume();
       prepareAudio()
@@ -535,6 +561,10 @@ export function VideoHero() {
     setVolume(next);
   };
   const togglePause = () => {
+    if (awaitingPlay) {
+      enableSound();
+      return;
+    }
     const v = video.current!;
     if (busy.current) {
       manualPause.current = !manualPause.current;
@@ -553,7 +583,7 @@ export function VideoHero() {
   return (
     <section
       ref={section}
-      className="hr-video-hero"
+      className={`hr-video-hero ${awaitingPlay ? "is-awaiting-play" : ""}`}
       aria-label="hella.rich film"
       onClick={e => {
         if ((e.target as HTMLElement).closest("button,a")) return;
@@ -592,7 +622,8 @@ export function VideoHero() {
         poster={hasPlayed ? undefined : base + "poster.jpg"}
         muted={muted}
         playsInline
-        preload="metadata"
+        preload={mobileStart ? "none" : "metadata"}
+        aria-hidden={awaitingPlay || undefined}
         aria-label="hella.rich campaign film"
         onLoadedMetadata={() => {
           if (filmGain.current) video.current!.volume = 1;
@@ -612,6 +643,10 @@ export function VideoHero() {
         }}
         onError={() => {
           const v = video.current!;
+          if (revealFrame.current !== null)
+            cancelAnimationFrame(revealFrame.current);
+          revealFrame.current = null;
+          revealing.current = false;
           if (sourceFrame.current !== null)
             cancelAnimationFrame(sourceFrame.current);
           sourceFrame.current = null;
@@ -696,7 +731,19 @@ export function VideoHero() {
         <div className="hr-vhs-code">{timecode}</div>
         <div className="hr-vhs-tracking" />
       </div>
-      {autoplayBlocked && (
+      {awaitingPlay && (
+        <button
+          className="hr-center-play"
+          onClick={enableSound}
+          aria-label="Play film with sound"
+          title="Play film with sound"
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 4 20 12 8 20Z" fill="currentColor" />
+          </svg>
+        </button>
+      )}
+      {!awaitingPlay && autoplayBlocked && (
         <button
           className={`hr-center-sound ${muted ? "is-visible" : "is-hidden"}`}
           onClick={enableSound}

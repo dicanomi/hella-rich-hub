@@ -1,0 +1,86 @@
+{
+  "autoplay": {
+    "runs": {
+      "performance": [
+        74,
+        75,
+        75
+      ],
+      "largest-contentful-paint": [
+        4356.75255,
+        4355.932049999999,
+        4354.4769
+      ],
+      "total-blocking-time": [
+        420,
+        408,
+        402
+      ],
+      "total-byte-weight": [
+        657273,
+        587987,
+        588679
+      ],
+      "cumulative-layout-shift": [
+        0.00040033525389355254,
+        0.0005100416775562181,
+        0.001064101009993036
+      ],
+      "MP4 requests": [
+        1,
+        1,
+        1
+      ]
+    },
+    "median": {
+      "performance": 75,
+      "largest-contentful-paint": 4355.932049999999,
+      "total-blocking-time": 408,
+      "total-byte-weight": 588679,
+      "cumulative-layout-shift": 0.0005100416775562181,
+      "MP4 requests": 1
+    }
+  },
+  "tap": {
+    "runs": {
+      "performance": [
+        75,
+        75,
+        75
+      ],
+      "largest-contentful-paint": [
+        4354.28615,
+        4354.798400000001,
+        4354.3313
+      ],
+      "total-blocking-time": [
+        402,
+        391,
+        389
+      ],
+      "total-byte-weight": [
+        587950,
+        587954,
+        587954
+      ],
+      "cumulative-layout-shift": [
+        0.0004427413575721839,
+        0.0018501760106412843,
+        0.00044876157803065036
+      ],
+      "MP4 requests": [
+        0,
+        0,
+        0
+      ]
+    },
+    "median": {
+      "performance": 75,
+      "largest-contentful-paint": 4354.3313,
+      "total-blocking-time": 391,
+      "total-byte-weight": 587954,
+      "cumulative-layout-shift": 0.00044876157803065036,
+      "MP4 requests": 0
+    }
+  }
+}
