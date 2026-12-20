@@ -24,12 +24,6 @@
     "bytes": 10551093
   },
   {
-    "src": "film-5.mp4",
-    "original": "hf_20260807_050231_2e14aa7d-19d4-4412-a881-153a65281bd5.mp4",
-    "originalBytes": 48128682,
-    "bytes": 18859791
-  },
-  {
     "src": "film-6.mp4",
     "original": "hf_20260807_050827_9e994927-4d5c-4d2b-81bb-846bebc676f7.mp4",
     "originalBytes": 50900068,
@@ -60,14 +54,30 @@
     "bytes": 20382618
   },
   {
-    "src": "film-11.mp4",
-    "original": "hf_20260807_022644_57406148-f04c-440c-9912-e2f39d7b525e.mp4",
-    "originalBytes": 33047346,
-    "bytes": 8651632,
+    "src": "film-13.mp4",
+    "original": "salsa.mov",
+    "originalBytes": 11249909,
+    "bytes": 6273399,
     "objectPosition": "50% 25%",
     "width": 720,
     "height": 1280,
-    "duration": 14.4,
+    "duration": 12,
     "crop": null
+  },
+  {
+    "src": "film-12.mp4",
+    "original": "hf_20261220_005845_86345454-1c43-4ee1-b5f5-c53b45b9f518.mp4",
+    "originalBytes": 28817165,
+    "bytes": 6666690,
+    "objectPosition": "50% 30%",
+    "width": 1080,
+    "height": 1350,
+    "duration": 12.04,
+    "crop": {
+      "x": 2,
+      "y": 56,
+      "width": 1240,
+      "height": 1550
+    }
   }
 ]
