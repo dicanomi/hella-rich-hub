@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.2.0",
-  "tag": "homepage-v1.2.0",
+  "version": "1.2.1",
+  "tag": "homepage-v1.2.1",
   "releaseDate": "2026-12-19",
-  "previousSourceCommit": "0f69ee14a775156b8db199786f1a201a7e6cfcde",
-  "scope": "Homepage mobile tap-to-play, stable video-stage sizing and 11-film shuffled playlist. Product versions unchanged."
+  "previousSourceCommit": "5e01eaf10ba8ceca528e229e21505ed4272c19ae",
+  "scope": "Homepage playlist refresh: new 4:5 film, replaced salsa clip, removed forehead-dot clip from rotation. Product versions unchanged."
 }

@@ -2,9 +2,21 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest approved homepage release is 1.2.0, tagged `homepage-v1.2.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest approved homepage release is 1.2.1, tagged `homepage-v1.2.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.2.1, 2026-12-19, approved release
+
+Homepage media refresh only. Add the new 4:5 film (film-12.mp4), replace the salsa entry with film-13.mp4, and exclude film-5.mp4 from active playback. Eleven films remain. Existing playback, mobile tap-to-play, TV effects, opener/shuffle, app source and app assets are unchanged. Excluded films and original media are retained for rollback.
+
+New film: 1240x1550 crop at x2/y56, uniformly resized to 1080x1350, 24fps; 28,817,165 to 6,666,690 bytes (76.9% smaller). Salsa: original 720x1280, 30fps; 11,249,909 to 6,273,399 bytes (44.2% smaller). Both keep full duration and unchanged AAC packets, use H.264 High 4.1/yuv420p, and have faststart metadata. See HOMEPAGE-PLAYLIST-REVIEW.md for source and crop details.
+
+User confirmed local QA and authorized GitHub/Desktop/live publication. Full decode, audio packet equality, faststart and file-size checks passed. Independent frozen-lockfile Desktop install, typecheck, queue tests, production build and retained app-asset comparison are release gates. No dependencies, Functions, hosting variables, player code or CSS changed. No new Lighthouse score is claimed for this media-only change; prior measurements and browser-policy limits remain in the 1.2.0 record.
+
+Rollback target: `homepage-v1.2.0`, source `5e01eaf10ba8ceca528e229e21505ed4272c19ae`, successful production deployment `d9eaa820-3b48-4c22-b728-5a85a0bfd098` (https://d9eaa820.hella-rich-hub.pages.dev). Its source bundle, local build archive, media and deployment metadata are preserved under the workspace sibling `hella-rich-release-backups/homepage-v1.2.1/`. Existing earlier backups are retained.
+
+For a material regression, restore that deployment in Cloudflare Pages or POST `/accounts/7aaab26ae34a6a9bb476665209335159/pages/projects/hella-rich-hub/deployments/d9eaa820-3b48-4c22-b728-5a85a0bfd098/rollback`. Verify homepage marker 1.2.0 and unchanged VOX marker. Retain the new release for diagnosis and follow with a revert/new patch; never overwrite tags or delete deployments.
 
 ## 1.2.0, 2026-12-19, approved release
 
