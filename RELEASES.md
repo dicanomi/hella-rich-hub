@@ -2,9 +2,15 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.3.1, tagged `homepage-v1.3.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.3.2, tagged `homepage-v1.3.2`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.3.2, 2026-12-20
+
+Make Shop first and visually primary in the film navigation, with Labs in the previous Shop position. Convert all six rotating shop phrases to Katakana transliterations; update the static fallback, language marker, Japanese font stack and asset cache keys. Existing rotation, visibility and reduced-motion behavior is preserved. Desktop and 390x844 mobile wrapping checked with no horizontal overflow. TypeScript and Cloudflare build passed. Existing optional conversion chunk size warning persists; no new performance score is claimed. New clothing/footwear generation is not part of this text/navigation release.
+
+Rollback: successful 1.3.1 deployment de9efbd1-7624-4474-ba0d-2056a34c2b59, source 91a5815f0c228cb017f2c6878494e3f1d4d065fd; prior source/build receipts retained in sibling backups. Product source, Functions and original media unchanged.
 
 ## 1.3.1, 2026-12-20
 

@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.3.1",
-  "tag": "homepage-v1.3.1",
+  "version": "1.3.2",
+  "tag": "homepage-v1.3.2",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "f34d558e56b01172c0db28dc24cad9eddd43011c",
-  "scope": "Film/Labs/Shop navigation, accepted garment and accessories hover clips, casting filters, bag and availability requests. Manufacturing and checkout pending."
+  "previousSourceCommit": "91a5815f0c228cb017f2c6878494e3f1d4d065fd",
+  "scope": "Shop-first highlighted navigation with Labs secondary; all six rotating shop headlines in Katakana. New hover generation is pending."
 }

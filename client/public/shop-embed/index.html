@@ -7,7 +7,7 @@
   <title>HELLA.RICH / Clothing</title>
   <link rel="icon" href="assets/hr-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=6">
-  <link rel="stylesheet" href="headline.css?v=2">
+  <link rel="stylesheet" href="headline.css?v=3">
 <style>.shop-identity{display:flex;align-items:center;gap:20px;min-width:0}.film-back{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;background:#e9e9e6;color:#181818;flex:none}.film-back:hover{background:#deded9}.film-back:focus-visible{outline:none;background:#deded9;color:#993b3d;box-shadow:none}@media(max-width:600px){.shop-identity{gap:10px}.site-header{gap:12px}.shop-identity .brand{width:100px}.site-header nav{gap:12px}}@media(max-width:360px){.shop-identity .brand{width:78px}.site-header nav{gap:9px}.site-header{padding-left:12px;padding-right:12px}}</style></head>
 <body>
   <a class="skip-link" href="#collection">Skip to collection</a>
@@ -16,7 +16,7 @@
     <nav aria-label="Main navigation"><a class="collection-link" href="#collection">Collection</a><button id="about-open" type="button">About</button><button id="bag-open" type="button">Bag <span id="bag-count">(0)</span></button></nav>
   </header>
   <main id="collection">
-    <div class="collection-heading"><h1>Clothes for being here.</h1><p>Issue 01 <span>/</span> Sold out</p></div>
+    <div class="collection-heading"><h1 lang="ja">クローズ・フォー・ビーイング・ヒア。</h1><p>Issue 01 <span>/</span> Sold out</p></div>
     <div class="catalog-tools">
       <label class="search"><span class="sr-only">Search the collection</span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="search" type="search" placeholder="Search collection" autocomplete="off"></label>
       <div class="tool-actions"><button id="filters-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters <span aria-hidden="true">+</span></button><label class="sort-label"><span class="sr-only">Sort collection</span><select id="sort"><option value="collection">Collection order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select></label><div class="density" aria-label="Product display size"><button id="density-less" type="button" aria-label="Larger product images">+</button><button id="density-more" type="button" aria-label="Smaller product images">−</button></div></div>
@@ -41,6 +41,6 @@
   <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title"><button class="dialog-close" type="button" data-close="about-dialog" aria-label="Close about">×</button><img class="about-mark" src="assets/hr-mark.svg" width="64" height="64" alt=""><h2 id="about-title">Good clothes.<br>Bad at having stock.</h2><p>HELLA.RICH is for the things we want to wear. Familiar shapes. A little noise. Our name on the label.</p><p>Issue 01 is sold out. Explore the collection, choose your size and request news of the next issue.</p><p>Availability requests are submitted securely through Formspree. For questions, email <a href="mailto:hello@hella.rich">hello@hella.rich</a>. Your bag stays in this browser. Your email and selected items are sent only when you choose Notify me.</p><p class="about-signoff">We want control.</p></dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="products.js?v=2"></script><script src="shop-logic.js"></script><script src="garment-hovers.js?v=4"></script><script src="notify-request.js?v=1"></script><script src="app.js?v=7"></script>
-<script>document.querySelector('.film-back').addEventListener('click',function(event){if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'hella:return-to-film'},window.location.origin)}});</script><script src="headline.js?v=2"></script>
+<script>document.querySelector('.film-back').addEventListener('click',function(event){if(window.parent!==window){event.preventDefault();window.parent.postMessage({type:'hella:return-to-film'},window.location.origin)}});</script><script src="headline.js?v=3"></script>
 </body>
 </html>

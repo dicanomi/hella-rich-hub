@@ -1,15 +1,16 @@
 (() => {
   const lines = [
-    'Clothes for being here.',
-    'The taste is the cut.',
-    'WTF... Why are you...',
-    'I give up, just buy and you will be amazing.',
-    'Brodog, buy the Porsche.',
-    'Holmes, get the resto Defender.'
+    'クローズ・フォー・ビーイング・ヒア。',
+    'ザ・テイスト・イズ・ザ・カット。',
+    'ワット・ザ・ファック… ワイ・アー・ユー…',
+    'アイ・ギヴ・アップ。ジャスト・バイ・アンド・ユー・ウィル・ビー・アメイジング。',
+    'ブロドッグ、バイ・ザ・ポルシェ。',
+    'ホームズ、ゲット・ザ・レスト・ディフェンダー。'
   ];
   const heading = document.querySelector('.collection-heading h1');
   if (!heading) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  heading.lang = 'ja';
   heading.classList.add('rotating-headline');
   heading.textContent = '';
   const accessible = document.createElement('span');

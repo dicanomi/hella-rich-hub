@@ -68,8 +68,8 @@ export function TwoPaths() {
     <div ref={home} className={`film-home ${path !== 'film' ? 'film-home--away' : ''}`} aria-hidden={path !== 'film' || undefined}>
       <VideoHero active={path === 'film'} />
       <nav className="path-pill" aria-label="Explore hella.rich">
+        <a className="path-primary" href="/shop" onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go('shop'); } }}>Shop</a>
         <a href="/labs" onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go('labs'); } }}>Labs</a>
-        <a href="/shop" onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); go('shop'); } }}>Shop</a>
       </nav>
     </div>
     <div ref={labs} className="labs-path" hidden={path !== 'labs'}>

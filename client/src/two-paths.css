@@ -6,6 +6,9 @@ html[data-destination="film"],html[data-destination="shop"]{overflow:hidden}
 .path-pill{position:absolute;right:clamp(20px,4.7vw,68px);top:clamp(24px,3.611vw,52px);z-index:30;display:flex;border:1px solid #ffffff30;background:#111110d9;border-radius:999px;padding:3px;backdrop-filter:blur(14px)}
 .path-pill a{display:grid;place-items:center;min-width:70px;min-height:44px;padding:0 16px;border-radius:999px;color:#f5f3ed;text-decoration:none;font:11px 'DM Mono',monospace;letter-spacing:.15em;text-transform:uppercase;transition:background .2s}
 .path-pill a:hover{background:#ffffff18}
+.path-pill a.path-primary{background:#f5f3ed;color:#111110;font-weight:600}
+.path-pill a.path-primary:hover{background:#fff}
+.path-pill a.path-primary:focus-visible{color:#111110;background:#fff}
 .path-pill a:focus-visible,.path-back:focus-visible{outline:none;background:#ffffff26;box-shadow:none;color:#f5f3ed}
 .labs-path{position:relative;z-index:2;min-height:100dvh;background:#0a0908}
 .labs-identity{position:relative;z-index:3;display:flex;align-items:center;gap:18px;padding:clamp(24px,3.6vw,52px) clamp(24px,5vw,72px) 0;color:#f5f3ed}
