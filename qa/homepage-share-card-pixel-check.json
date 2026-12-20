@@ -18,5 +18,10 @@
     487
   ],
   "headline": "HELLA.RICH LABS",
-  "source": "client/public/og-home.webp"
+  "font": "TAY Hell's Angles",
+  "fontFile": "TAYHellsAngles.otf",
+  "fontSize": 78,
+  "source": "client/public/og-home.webp",
+  "output": "client/public/og-home-labs-hells-angles.webp",
+  "bytes": 54210
 }
