@@ -2,9 +2,13 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.3.0, tagged `homepage-v1.3.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.3.1, tagged `homepage-v1.3.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.3.1, 2026-12-20
+
+Live verification of 1.3.0 found Cloudflare canonical index.html redirects sent direct /shop and /labs requests to /. Rewrite the new routes to the directory entry /, consistent with existing app rules, and load the shop iframe at /shop-embed/. Keep 1.3.0 and its deployment for diagnosis. Frozen install, typecheck, queue tests and build passed for 1.3.0; repeat typecheck/build for this routing patch. Native Safari film playback/next and Shop navigation, desktop hover cover fit, and mobile tap-to-play/Shop layout were checked. Full notification inbox delivery remains unverified. Rollback target remains the successful 1.2.3 deployment recorded below.
 
 ## 1.3.0, 2026-12-20
 

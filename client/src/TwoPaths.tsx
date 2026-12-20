@@ -79,7 +79,7 @@ export function TwoPaths() {
       </>}
     </div>
     <div ref={shop} className="shop-path" hidden={path !== 'shop'}>
-      {visitedShop && <iframe ref={shopFrame} src="/shop-embed/index.html" title="HELLA.RICH Shop" onLoad={() => {
+      {visitedShop && <iframe ref={shopFrame} src="/shop-embed/" title="HELLA.RICH Shop" onLoad={() => {
         if (path === 'shop') shopFrame.current?.contentDocument?.querySelector<HTMLAnchorElement>('.film-back')?.focus({ preventScroll: true });
       }} />}
     </div>
