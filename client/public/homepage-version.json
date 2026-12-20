@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.2.1",
-  "tag": "homepage-v1.2.1",
+  "version": "1.2.2",
+  "tag": "homepage-v1.2.2",
   "releaseDate": "2026-12-19",
-  "previousSourceCommit": "5e01eaf10ba8ceca528e229e21505ed4272c19ae",
-  "scope": "Homepage playlist refresh: new 4:5 film, replaced salsa clip, removed forehead-dot clip from rotation. Product versions unchanged."
+  "previousSourceCommit": "f9cf4ae28aa4a4771c0dfeb0b9178d0c70cb90ff",
+  "scope": "Homepage normalized film audio at 10% master volume; static logo and product versions unchanged."
 }

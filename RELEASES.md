@@ -2,9 +2,21 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest approved homepage release is 1.2.1, tagged `homepage-v1.2.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest approved homepage release is 1.2.2, tagged `homepage-v1.2.2`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.2.2, 2026-12-19, approved release
+
+Normalize the eleven active homepage film soundtracks around -17 LUFS while retaining the 10% master default. Final measured integrated loudness is -17.35 to -17.01 LUFS (0.34 LU spread); previous range was -25.62 to -15.20 LUFS. Highest encoded true peak: -2.17 dBTP. Two-pass linear normalization preserves dynamics; stereo AAC is encoded at 160 kb/s/48 kHz, with an extra 0.25 dB salsa attenuation for peak headroom. Details and measurements: HOMEPAGE-AUDIO-REVIEW.md and qa/homepage-audio-normalization.json.
+
+All eleven video packet hashes match the original films exactly. Full decodes, faststart and per-file 25 MiB checks passed. New -balanced.mp4 URLs avoid stale cached audio. Original films and source audio are retained; only audio is re-encoded. Playlist and initial desktop opener references select balanced files. No browser compressor, player behavior, CSS, app engine, Functions, dependency or hosting-setting changes. The rejected hover experiment is absent; the logo stays static with click-to-refresh.
+
+User approved the local listening QA and explicitly authorized GitHub, Desktop and live publication. Independent frozen-lockfile Desktop install, TypeScript, playlist tests, production build and retained app-asset checks are release gates. No new Lighthouse score is claimed; browser autoplay rules and prior measured performance limitations remain applicable.
+
+Rollback: homepage-v1.2.1, source `f9cf4ae28aa4a4771c0dfeb0b9178d0c70cb90ff`, successful production deployment `8492059f-0f5e-4d23-b2fb-4954eb3b84a3` (https://8492059f.hella-rich-hub.pages.dev). Source bundles, previous/new local builds, original films, normalization receipts and deployment metadata are retained in the workspace sibling `hella-rich-release-backups/homepage-v1.2.2/` and existing media-review backups.
+
+For a material regression, restore that deployment in Cloudflare Pages or POST `/accounts/7aaab26ae34a6a9bb476665209335159/pages/projects/hella-rich-hub/deployments/8492059f-0f5e-4d23-b2fb-4954eb3b84a3/rollback`. Verify homepage marker 1.2.1 and unchanged VOX marker. Retain this release and follow up with a revert/new patch; never overwrite published tags or delete deployments.
 
 ## 1.2.1, 2026-12-19, approved release
 

@@ -1,5 +1,5 @@
 {
-  "status": "local preview, pending listening QA",
+  "status": "user listening QA approved; homepage 1.2.2 release authorized",
   "targetLUFS": -17,
   "defaultVolume": 0.1,
   "maxMeasuredTruePeakDBTP": -2.17,
