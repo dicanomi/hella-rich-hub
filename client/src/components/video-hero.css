@@ -17,6 +17,14 @@
   max-height: none;
   object-fit: cover;
   object-position: 50% 50%;
+  transform: none;
+  filter: none;
+  animation: none;
+}
+.hr-film-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 .hr-video-hero .hr-center-play {
   position: absolute;
@@ -40,7 +48,7 @@
 .is-awaiting-play .hr-film-controls {
   display: none;
 }
-.hr-video-hero.is-awaiting-play video,
+.hr-video-hero.is-awaiting-play .hr-film-stage,
 .is-awaiting-play .hr-film-grain,
 .is-awaiting-play .hr-film-drift {
   animation-play-state: paused;
@@ -441,7 +449,7 @@ body:has(.hr-video-hero) .hella-chat {
 }
 
 /* Live VHS treatment; the source films are never altered. */
-.hr-video-hero video {
+.hr-film-stage {
   filter: url(#hr-vhs-color) saturate(0.88) contrast(1.06) blur(0.22px);
   animation: hr-film-weave 9s steps(1) infinite;
   transform: scale(1.006);
@@ -494,7 +502,7 @@ body:has(.hr-video-hero) .hella-chat {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hr-video-hero video,
+  .hr-film-stage,
   .hr-film-drift {
     animation: none;
   }

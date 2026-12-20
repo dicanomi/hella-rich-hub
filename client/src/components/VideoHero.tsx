@@ -53,6 +53,17 @@ export function VideoHero() {
   const selectedVolume = useRef(0.1);
   const scrollLevel = useRef(1);
   const volumeFrame = useRef<number | null>(null);
+  const sizeVideo = useCallback(() => {
+    const v = video.current,
+      hero = section.current;
+    if (!v || !hero) return;
+    const width = hero.clientWidth,
+      height = hero.clientHeight;
+    // Pin the native media layer to pixels before metadata/source changes.
+    // Its presentation box must not depend on a film's intrinsic dimensions.
+    v.style.width = `${width}px`;
+    v.style.height = `${height}px`;
+  }, []);
   const applyVolume = useCallback(() => {
     const level = selectedVolume.current * scrollLevel.current;
     if (filmGain.current) filmGain.current.gain.value = level;
@@ -158,6 +169,7 @@ export function VideoHero() {
       if (frameCallback.current !== null)
         v.cancelVideoFrameCallback?.(frameCallback.current);
       frameCallback.current = null;
+      sizeVideo();
       v.style.visibility = "";
       // Composite the incoming film at its final cover size behind the static.
       // A decoded frame alone does not mean Safari has sized its video layer.
@@ -208,7 +220,7 @@ export function VideoHero() {
           reveal();
         });
     }
-  }, [playFilm, fadeScrollAudio]);
+  }, [playFilm, fadeScrollAudio, sizeVideo]);
   const tapeSound = () => {
     const ctx = sound.current;
     if (muted || volume <= 0 || !ctx || (ctx && ctx.state !== "running"))
@@ -285,6 +297,7 @@ export function VideoHero() {
     sourceFrame.current = requestAnimationFrame(() => {
       sourceFrame.current = requestAnimationFrame(() => {
         sourceFrame.current = null;
+        sizeVideo();
         v.src = base + films[nextIndex].src;
         v.load();
       });
@@ -304,6 +317,9 @@ export function VideoHero() {
     let hintTimer: ReturnType<typeof setTimeout>;
     let disposed = false;
     const v = video.current!;
+    sizeVideo();
+    const sizeObserver = new ResizeObserver(sizeVideo);
+    sizeObserver.observe(section.current!);
     if (!mobileStart && !v.getAttribute("src")) v.src = base + "film-1.mp4";
     manualPause.current =
       mobileStart || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -423,6 +439,7 @@ export function VideoHero() {
       .catch(() => {});
     return () => {
       disposed = true;
+      sizeObserver.disconnect();
       if (volumeFrame.current !== null)
         cancelAnimationFrame(volumeFrame.current);
       window.removeEventListener("scroll", chatVisibility);
@@ -506,6 +523,7 @@ export function VideoHero() {
     const v = video.current!;
     try {
       if (!v.getAttribute("src")) {
+        sizeVideo();
         v.src = base + films[sequence.current].src;
         v.preload = "auto";
         v.load();
@@ -617,52 +635,55 @@ export function VideoHero() {
       }}
     >
       <h1 className="hr-sr-only">hella.rich</h1>
-      <video
-        ref={video}
-        poster={hasPlayed ? undefined : base + "poster.jpg"}
-        muted={muted}
-        playsInline
-        preload={mobileStart ? "none" : "metadata"}
-        aria-hidden={awaitingPlay || undefined}
-        aria-label="hella.rich campaign film"
-        onLoadedMetadata={() => {
-          if (filmGain.current) video.current!.volume = 1;
-          applyVolume();
-        }}
-        onCanPlay={() => {
-          mediaReady.current = true;
-          finish();
-        }}
-        onEnded={() => switchFilm(1)}
-        onPlaying={() => {
-          setHasPlayed(true);
-          setPaused(false);
-        }}
-        onPause={() => {
-          if (!busy.current) setPaused(true);
-        }}
-        onError={() => {
-          const v = video.current!;
-          if (revealFrame.current !== null)
-            cancelAnimationFrame(revealFrame.current);
-          revealFrame.current = null;
-          revealing.current = false;
-          if (sourceFrame.current !== null)
-            cancelAnimationFrame(sourceFrame.current);
-          sourceFrame.current = null;
-          clearTimeout(frameFallback.current);
-          if (frameCallback.current !== null)
-            v.cancelVideoFrameCallback?.(frameCallback.current);
-          frameCallback.current = null;
-          v.style.visibility = "";
-          handingOff.current = false;
-          busy.current = false;
-          clearTimeout(transitionTimer.current);
-          setTransitioning(false);
-          setFailed(true);
-          setPaused(true);
-        }}
-      />
+      <div className="hr-film-stage">
+        <video
+          ref={video}
+          poster={hasPlayed ? undefined : base + "poster.jpg"}
+          muted={muted}
+          playsInline
+          preload={mobileStart ? "none" : "metadata"}
+          aria-hidden={awaitingPlay || undefined}
+          aria-label="hella.rich campaign film"
+          onLoadedMetadata={() => {
+            sizeVideo();
+            if (filmGain.current) video.current!.volume = 1;
+            applyVolume();
+          }}
+          onCanPlay={() => {
+            mediaReady.current = true;
+            finish();
+          }}
+          onEnded={() => switchFilm(1)}
+          onPlaying={() => {
+            setHasPlayed(true);
+            setPaused(false);
+          }}
+          onPause={() => {
+            if (!busy.current) setPaused(true);
+          }}
+          onError={() => {
+            const v = video.current!;
+            if (revealFrame.current !== null)
+              cancelAnimationFrame(revealFrame.current);
+            revealFrame.current = null;
+            revealing.current = false;
+            if (sourceFrame.current !== null)
+              cancelAnimationFrame(sourceFrame.current);
+            sourceFrame.current = null;
+            clearTimeout(frameFallback.current);
+            if (frameCallback.current !== null)
+              v.cancelVideoFrameCallback?.(frameCallback.current);
+            frameCallback.current = null;
+            v.style.visibility = "";
+            handingOff.current = false;
+            busy.current = false;
+            clearTimeout(transitionTimer.current);
+            setTransitioning(false);
+            setFailed(true);
+            setPaused(true);
+          }}
+        />
+      </div>
       <svg
         width="0"
         height="0"
