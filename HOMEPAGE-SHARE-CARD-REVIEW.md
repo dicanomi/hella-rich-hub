@@ -11,3 +11,9 @@ Production build and diff checks passed. Local preview only, no push or deployme
 Latest type adjustment: HELLA.RICH stays at 78px; LABS is 39px, exactly 50% of its previous font size. Position and original screen artwork are unchanged.
 
 LABS now uses 50% opacity composited over the original background. Its 39px size and position are unchanged; HELLA.RICH remains full opacity.
+
+## Current candidate: user-edited Figma composition
+
+Use Figma frame 103:1127 as the source of truth: https://www.figma.com/design/O0pDsvCtRiF8pXqS5QVQX8/hella.rich?node-id=103-1127 . Its export is 1200x630, with the large script logo, vertical red LABS and four screens. user-edited-figma-card.png is the source export; og-home-labs-figma.webp is the 43,840-byte lossless web asset. Pixel comparison matches the Figma PNG exactly. Homepage social-image URLs and alt text now reference this version. Prior variants remain available as references; their typography notes above are historical. No Figma edits, app changes or deployment were made.
+
+Current local preview: http://127.0.0.1:4177/og-home-labs-figma.webp

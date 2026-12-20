@@ -9,3 +9,7 @@ The original six screen artworks remain unchanged PNG images, embedded in the SV
 `hella-rich-labs-editable.svg` is an additional locally authored live-text SVG. `hella-rich-labs-outlined-export.svg` is the first outlined export retained for reference, not the editable handoff.
 
 A version was saved before insertion and after completion. Existing Figma content was preserved. The website, GitHub release and Desktop release copy were not changed or deployed by this handoff task.
+
+## User-edited final composition
+
+The active local website candidate now uses the user-edited Figma frame 103:1127 in the same file. user-edited-figma-card.png is its exact 1200x630 PNG export. The live Figma frame is the editable source of truth. Earlier SVG handoffs in this directory refer to the previous two-line/six-screen design. No new deployment has been made.
