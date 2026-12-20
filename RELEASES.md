@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.0, tagged `homepage-v1.4.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.1, tagged `homepage-v1.4.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.1, 2026-12-20
+
+Complete the all-product-image hover requirement in opened product details and bag thumbnails, reusing the same mapped videos as the 41 collection cards. The product image supports hover, keyboard focus and an accessible play/pause toggle. Playback stops on leave, blur, dialog close and hidden document; stale play promises cannot re-show a paused/closed preview. Footwear uses bottom-center full-cover framing. Reduced-motion retains the still image. Bag thumbnail observers are cleaned up on rerender. Cache keys updated.
+
+Local browser checks verified Night liner detail playback, Blackout boots bag-thumbnail playback, full-cover fit, readyState 4 and cleanup of test items. Native Safari detail toggle changed to playing. No new media, dependency, hosting, app-engine, manufacturing or payment changes.
+
+Rollback: successful 1.4.0 production deployment 553b16dc-358b-41d8-92cb-88066ff6606e, source 7cc02628b9162fa50dacd6e4da6ab8ab57a35487, immutable homepage-v1.4.0. Receipts and incremental source backups remain in the sibling release backup directories.
 
 ## 1.4.0, 2026-12-20
 

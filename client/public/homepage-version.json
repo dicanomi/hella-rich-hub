@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.0",
-  "tag": "homepage-v1.4.0",
+  "version": "1.4.1",
+  "tag": "homepage-v1.4.1",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "633d5a9c5f91dad463421f609894730724eb392c",
-  "scope": "All 41 product-card video hovers; six complete outfit videos with independent sizes, add-all and 10% complete-look discount; search previews and nonempty suggestions. Shop-first navigation and Katakana headlines retained."
+  "previousSourceCommit": "7cc02628b9162fa50dacd6e4da6ab8ab57a35487",
+  "scope": "Complete 1.4.0 shop release plus video hover/toggle previews in opened product images and bag thumbnails for all products."
 }

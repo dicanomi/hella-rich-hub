@@ -112,8 +112,28 @@
   function setColumns(n){columns=Math.max(2,Math.min(5,n));$('product-grid').style.setProperty('--columns',columns);$('density-less').disabled=columns===2;$('density-more').disabled=columns===5;}
   $('density-less').addEventListener('click',()=>setColumns(columns-1));$('density-more').addEventListener('click',()=>setColumns(columns+1));
 
+  const detailSurface=$('detail-image').parentElement;
+  const detailVideo=el('video','detail-turntable');
+  detailVideo.muted=true;detailVideo.loop=true;detailVideo.playsInline=true;detailVideo.preload='none';detailVideo.setAttribute('aria-hidden','true');detailSurface.append(detailVideo);
+  detailSurface.tabIndex=0;detailSurface.setAttribute('role','button');detailSurface.setAttribute('aria-label','Animate product image');detailSurface.setAttribute('aria-pressed','false');
+  let detailRequest=0;
+  const stopDetail=()=>{detailRequest++;detailVideo.pause();detailSurface.classList.remove('is-playing');detailSurface.setAttribute('aria-pressed','false');};
+  const startDetail=()=>{
+    const src=activeProduct&&window.GARMENT_HOVERS?.[activeProduct.id]?.src;if(!src||reduceMotion.matches)return;
+    if(detailVideo.getAttribute('src')!==src)detailVideo.src=src;
+    detailVideo.style.objectPosition=activeProduct.category==='Footwear'?'50% 100%':'50% 35%';
+    const request=++detailRequest;
+    detailVideo.play().then(()=>{if(request!==detailRequest)return;if($('product-dialog').open&&!detailVideo.paused){detailSurface.classList.add('is-playing');detailSurface.setAttribute('aria-pressed','true');}else stopDetail();}).catch(()=>{if(request===detailRequest)stopDetail();});
+  };
+  detailSurface.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')startDetail();});detailSurface.addEventListener('pointerleave',stopDetail);
+  detailSurface.addEventListener('focus',startDetail);detailSurface.addEventListener('blur',stopDetail);
+  detailSurface.addEventListener('click',()=>{if(detailVideo.paused)startDetail();else stopDetail();});
+  detailSurface.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(detailVideo.paused)startDetail();else stopDetail();}});
+  detailVideo.addEventListener('error',stopDetail);$('product-dialog').addEventListener('close',stopDetail);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDetail();});
+
   function openProduct(p){
-    activeProduct=p;$('product-title').textContent=p.name;$('product-code').textContent=p.code;$('product-price').textContent=currency(p.price);$('product-description').textContent=p.description;$('product-color').textContent=p.color;
+    stopDetail();activeProduct=p;detailSurface.setAttribute('aria-label',`Animate ${p.name} image`);$('product-title').textContent=p.name;$('product-code').textContent=p.code;$('product-price').textContent=currency(p.price);$('product-description').textContent=p.description;$('product-color').textContent=p.color;
     const detailImage=$('detail-image');detailImage.hidden=true;
     detailImage.onload=()=>{detailImage.hidden=false;};detailImage.onerror=()=>{detailImage.hidden=false;};
     detailImage.src=p.image;detailImage.alt=`${p.color} ${p.name}, HELLA.RICH`;
@@ -139,7 +159,7 @@
     const focused=$('bag-items').contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
     const fragment=document.createDocumentFragment();
     bag.forEach(item=>{
-      const p=productMap.get(item.id);const row=el('article','bag-item');const box=el('div','bag-item-image');const img=el('img');img.src=p.thumb;img.alt=p.name;img.width=92;img.height=115;box.append(img);
+      const p=productMap.get(item.id);const row=el('article','bag-item');const box=el('div','bag-item-image product-image');box.tabIndex=0;box.setAttribute('role','img');box.setAttribute('aria-label',`Preview ${p.name} in motion`);const img=el('img');img.src=p.thumb;img.alt=p.name;img.width=92;img.height=115;box.append(img);if(window.GARMENT_HOVERS?.[p.id]?.src)attachTurntable(box,box,window.GARMENT_HOVERS[p.id].src,p.category==='Footwear');
       const copy=el('div');const titleButton=button(p.name,`View ${p.name}`,()=>openProduct(p));const heading=el('h3');heading.append(titleButton);copy.append(heading,el('p','item-meta',`${p.color} / ${item.size==='One size'?'One size':`Size ${item.size}`}`),el('p','item-status','Sold out'));
       if(item.lookId&&lookMap.has(item.lookId))copy.append(el('p','bag-look-label',`Look: ${lookMap.get(item.lookId).name}`));
       const bottom=el('div','bag-item-bottom');const qty=el('div','quantity');
@@ -149,6 +169,7 @@
       bottom.append(qty,button('Remove',`Remove ${p.name}, size ${item.size}`,()=>{bag.splice(bag.indexOf(item),1);saveBag();renderBag();},'remove-item'),el('span','item-price',currency(p.price*item.qty)));
       copy.append(bottom);row.append(box,copy);fragment.append(row);
     });
+    $('bag-items').querySelectorAll('.bag-item-image').forEach(box=>box.stopTurntable?.());
     $('bag-items').replaceChildren(fragment);$('bag-empty').hidden=bag.length>0;$('bag-summary').hidden=bag.length===0;
     const price=ShopLogic.priceBag(bag,products,looks,discountPercent);
     $('bag-subtotal').textContent=currency(price.subtotalCents/100);
