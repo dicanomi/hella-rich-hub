@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.2.2",
-  "tag": "homepage-v1.2.2",
+  "version": "1.2.3",
+  "tag": "homepage-v1.2.3",
   "releaseDate": "2026-12-19",
-  "previousSourceCommit": "f9cf4ae28aa4a4771c0dfeb0b9178d0c70cb90ff",
-  "scope": "Homepage normalized film audio at 10% master volume; static logo and product versions unchanged."
+  "previousSourceCommit": "52e277cf196b1b6b4c4432323c280016f04f3adc",
+  "scope": "Homepage HELLA.RICH LABS share card from approved Figma frame; social metadata updated. Product versions unchanged."
 }

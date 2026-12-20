@@ -10,5 +10,5 @@
   "encoding": "lossless WebP",
   "pixelComparison": "exact match to Figma PNG export",
   "bytes": 43840,
-  "status": "local preview only"
+  "status": "user local QA approved; homepage 1.2.3 release authorized"
 }

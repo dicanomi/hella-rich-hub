@@ -17,3 +17,7 @@ LABS now uses 50% opacity composited over the original background. Its 39px size
 Use Figma frame 103:1127 as the source of truth: https://www.figma.com/design/O0pDsvCtRiF8pXqS5QVQX8/hella.rich?node-id=103-1127 . Its export is 1200x630, with the large script logo, vertical red LABS and four screens. user-edited-figma-card.png is the source export; og-home-labs-figma.webp is the 43,840-byte lossless web asset. Pixel comparison matches the Figma PNG exactly. Homepage social-image URLs and alt text now reference this version. Prior variants remain available as references; their typography notes above are historical. No Figma edits, app changes or deployment were made.
 
 Current local preview: http://127.0.0.1:4177/og-home-labs-figma.webp
+
+## Release approval
+
+User approved the edited Figma card and authorized homepage 1.2.3 publication to GitHub, Desktop and production. See RELEASES.md for final checks and rollback. Earlier typography variants moved from public assets to design-assets/hella-rich-labs/reference-labs-arial.webp and reference-labs-hells-angles.webp; prior preview URLs above are historical. Original production og-home.webp is retained.

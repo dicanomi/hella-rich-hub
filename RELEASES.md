@@ -2,9 +2,19 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest approved homepage release is 1.2.2, tagged `homepage-v1.2.2`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest approved homepage release is 1.2.3, tagged `homepage-v1.2.3`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.2.3, 2026-12-19, approved release
+
+Replace the homepage share-card metadata with HELLA.RICH LABS and the user-edited Figma composition: script logo, vertical red LABS and four original instrument screens. Source: https://www.figma.com/design/O0pDsvCtRiF8pXqS5QVQX8/hella.rich?node-id=103-1127 . The 1200x630 PNG export is preserved in design-assets; the 43,840-byte lossless og-home-labs-figma.webp matches its pixels exactly. Open Graph, Twitter and structured-image metadata reference the new image URL. The original og-home.webp remains available. Earlier local variants and editable SVG handoffs remain in design-assets, outside public assets.
+
+User approved the local card and authorized GitHub, Desktop and production publication. Production build and pixel checks passed during preparation. Independent frozen-lockfile Desktop install, TypeScript, playlist tests, production build and existing-asset comparisons are release gates. No app code, player, static hero logo, normalized audio, video, CSS, dependencies, Functions or hosting settings changed. Page title and descriptions are preserved. This metadata/image update adds no homepage animation or runtime script. No new performance-score claim. Existing third-party messages may retain their cached previews; the new image filename differentiates the new asset.
+
+Rollback: homepage-v1.2.2, source `52e277cf196b1b6b4c4432323c280016f04f3adc`, successful production deployment `048d3ac2-0dfa-483e-8934-c12e58448a63` (https://048d3ac2.hella-rich-hub.pages.dev). Previous/new source bundles, local builds, original media and deployment receipts are retained under the workspace sibling `hella-rich-release-backups/homepage-v1.2.3/` and prior release backup directories.
+
+For a material regression, restore that deployment in Cloudflare Pages or POST `/accounts/7aaab26ae34a6a9bb476665209335159/pages/projects/hella-rich-hub/deployments/048d3ac2-0dfa-483e-8934-c12e58448a63/rollback`. Verify homepage marker 1.2.2, prior social card and unchanged VOX marker. Retain this release and follow up with a revert/new patch; never overwrite tags or delete deployments.
 
 ## 1.2.2, 2026-12-19, approved release
 
