@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.6, tagged `homepage-v1.4.6`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.7, tagged `homepage-v1.4.7`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.7, 2026-12-20
+
+Set the collection heading and footer to Issue 01 · Sold out. Replace per-card video elements with one on-demand shared hover player, a 90ms pointer-intent delay and a single intersection observer. Release inactive media after 400ms and immediately on hidden documents, offscreen cards, disposal or reduced motion. Guard playback promises so an obsolete request cannot stop the next preview. Keep the still image as a visible video poster during startup, with explicit muted/inline attributes for Safari. Product-detail and outfit media release their sources on close. Original clips, images, app engines, disabled purchasing and no shop email collection are preserved.
+
+Measured browser comparison: the live baseline created 50 video elements before interaction and retained 13 video sources after visiting 13 cards. The revised build starts with two source-free dialog video elements; traversing the same cards uses one additional shared player and one attached source, with readyState 4 and advancing playback time. Native Safari loaded the revised shop, product controls and the Control knit animation; its play toggle switched on and the video returned HTTP 206 range responses. Further native inspection was interrupted by user activity. Mobile 390px search/filter/sort, US 9 selection, disabled purchasing and bag controls passed, without horizontal overflow. Nine new player lifecycle/race tests supplement the 13 existing homepage/shop tests. No Core Web Vitals or universal Safari performance score is claimed; trace tooling was unavailable.
+
+Release gates: pnpm 10.34.10 frozen install, typecheck, 22 tests, Cloudflare build, diff/media preservation checks and live verification. Prior successful production deployment 6d16a698-3152-4f89-a098-5a60a70d2cc8, source aece2ae3f65d928abaad5d16741772b5b13d0d4a, immutable homepage-v1.4.6. Its metadata and source bundle are retained in sibling hella-rich-release-backups/homepage-v1.4.7 before publication.
 
 ## 1.4.6, 2026-12-20
 

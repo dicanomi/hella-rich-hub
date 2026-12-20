@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.6",
-  "tag": "homepage-v1.4.6",
+  "version": "1.4.7",
+  "tag": "homepage-v1.4.7",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "afffd433d36fc067d9f1119a83bcfe686a48fa7a",
-  "scope": "Restore Sold out product and bag status labels while retaining disabled purchasing, selectable sizes, no shop email intake and the showcase policies."
+  "previousSourceCommit": "aece2ae3f65d928abaad5d16741772b5b13d0d4a",
+  "scope": "Issue 01 · Sold out collection heading and shared on-demand hover playback with Safari loading posters, stale-request protection and media cleanup."
 }

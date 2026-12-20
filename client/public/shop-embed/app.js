@@ -16,38 +16,14 @@
   const el = (tag, cls, text) => { const node=document.createElement(tag); if(cls)node.className=cls; if(text!==undefined)node.textContent=text; return node; };
   const button = (text, label, action, cls) => {const b=el('button',cls,text); b.type='button'; if(label)b.setAttribute('aria-label',label); b.addEventListener('click',action); return b;};
   const dialogs = [...document.querySelectorAll('dialog')];
-  const openDialog = dialog => { dialogs.forEach(d=>{if(d.open)d.close();}); dialog.showModal(); dialog.scrollTop=0; };
+  const openDialog = dialog => { hoverPlayer.stopAll(); dialogs.forEach(d=>{if(d.open)d.close();}); dialog.showModal(); dialog.scrollTop=0; };
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
   dialogs.forEach(d=>d.addEventListener('click',event=>{if(event.target!==d)return;const r=d.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)d.close();}));
 
   document.addEventListener('visibilitychange',()=>{if(document.hidden)document.querySelectorAll('.garment-turntable').forEach(v=>{v.pause();v.parentElement.classList.remove('is-playing');});if(document.hidden)$('look-player').pause();});
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  function attachTurntable(card,imageBox,src,footwear=false){
-    const video=el('video','garment-turntable');
-    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';
-    video.setAttribute('aria-hidden','true');
-    if(footwear)video.style.objectPosition='50% 100%';
-    const stop=()=>{imageBox.classList.remove('is-playing');video.pause();};
-    const start=()=>{
-      if(reduceMotion.matches)return;
-      if(!video.src)video.src=src;
-      video.play().then(()=>{
-        if(card.matches(':hover, :focus-visible')&&!reduceMotion.matches)imageBox.classList.add('is-playing');
-        else stop();
-      }).catch(stop);
-    };
-    video.addEventListener('error',stop);
-    card.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')start();});
-    card.addEventListener('pointerleave',stop);
-    card.addEventListener('focus',start);card.addEventListener('blur',stop);
-    const observer=new IntersectionObserver((entries,observer)=>{
-      if(!card.isConnected){stop();observer.disconnect();}
-      else if(!entries[0].isIntersecting)stop();
-    });
-    observer.observe(card);
-    card.stopTurntable=()=>{stop();observer.disconnect();};
-    imageBox.append(video);
-  }
+  const hoverPlayer=ShopHoverPlayer.create({motion:reduceMotion});
+  const attachTurntable=(card,box,src,footwear=false)=>hoverPlayer.attach(card,box,src,footwear);
 
   let searchChoice=products[0],searchFallback=false;
   const searchArea=$('search').closest('.search-area');
@@ -114,26 +90,27 @@
 
   const detailSurface=$('detail-image').parentElement;
   const detailVideo=el('video','detail-turntable');
-  detailVideo.muted=true;detailVideo.loop=true;detailVideo.playsInline=true;detailVideo.preload='none';detailVideo.setAttribute('aria-hidden','true');detailSurface.append(detailVideo);
+  detailVideo.muted=true;detailVideo.defaultMuted=true;detailVideo.setAttribute('muted','');detailVideo.setAttribute('playsinline','');detailVideo.loop=true;detailVideo.playsInline=true;detailVideo.preload='none';detailVideo.setAttribute('aria-hidden','true');detailSurface.append(detailVideo);
   detailSurface.tabIndex=0;detailSurface.setAttribute('role','button');detailSurface.setAttribute('aria-label','Animate product image');detailSurface.setAttribute('aria-pressed','false');
   let detailRequest=0;
-  const stopDetail=()=>{detailRequest++;detailVideo.pause();detailSurface.classList.remove('is-playing');detailSurface.setAttribute('aria-pressed','false');};
+  const stopDetail=(release=false)=>{detailRequest++;detailVideo.pause();detailSurface.classList.remove('is-loading','is-playing');detailSurface.setAttribute('aria-pressed','false');if(release&&detailVideo.getAttribute('src')){detailVideo.removeAttribute('src');detailVideo.load();}};
   const startDetail=()=>{
     const src=activeProduct&&window.GARMENT_HOVERS?.[activeProduct.id]?.src;if(!src||reduceMotion.matches)return;
-    if(detailVideo.getAttribute('src')!==src)detailVideo.src=src;
+    hoverPlayer.stopAll();detailVideo.poster=$('detail-image').currentSrc||$('detail-image').src;detailSurface.classList.add('is-loading');detailVideo.muted=true;
+    if(detailVideo.getAttribute('src')!==src){detailVideo.src=src;detailVideo.load();}
     detailVideo.style.objectPosition=activeProduct.category==='Footwear'?'50% 100%':'50% 35%';
     const request=++detailRequest;
-    detailVideo.play().then(()=>{if(request!==detailRequest)return;if($('product-dialog').open&&!detailVideo.paused){detailSurface.classList.add('is-playing');detailSurface.setAttribute('aria-pressed','true');}else stopDetail();}).catch(()=>{if(request===detailRequest)stopDetail();});
+    detailVideo.play().then(()=>{if(request!==detailRequest)return;if($('product-dialog').open&&!detailVideo.paused){detailSurface.classList.remove('is-loading');detailSurface.classList.add('is-playing');detailSurface.setAttribute('aria-pressed','true');}else stopDetail();}).catch(()=>{if(request===detailRequest)stopDetail();});
   };
-  detailSurface.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')startDetail();});detailSurface.addEventListener('pointerleave',stopDetail);
-  detailSurface.addEventListener('focus',startDetail);detailSurface.addEventListener('blur',stopDetail);
+  detailSurface.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')startDetail();});detailSurface.addEventListener('pointerleave',()=>stopDetail());
+  detailSurface.addEventListener('focus',startDetail);detailSurface.addEventListener('blur',()=>stopDetail());
   detailSurface.addEventListener('click',()=>{if(detailVideo.paused)startDetail();else stopDetail();});
   detailSurface.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(detailVideo.paused)startDetail();else stopDetail();}});
-  detailVideo.addEventListener('error',stopDetail);$('product-dialog').addEventListener('close',stopDetail);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDetail();});
+  detailVideo.addEventListener('error',()=>stopDetail(true));$('product-dialog').addEventListener('close',()=>stopDetail(true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDetail(true);});
 
   function openProduct(p){
-    stopDetail();activeProduct=p;detailSurface.setAttribute('aria-label',`Animate ${p.name} image`);$('product-title').textContent=p.name;$('product-code').textContent=p.code;$('product-price').textContent=currency(p.price);$('product-description').textContent=p.description;$('product-color').textContent=p.color;
+    stopDetail(true);activeProduct=p;detailSurface.setAttribute('aria-label',`Animate ${p.name} image`);$('product-title').textContent=p.name;$('product-code').textContent=p.code;$('product-price').textContent=currency(p.price);$('product-description').textContent=p.description;$('product-color').textContent=p.color;
     const detailImage=$('detail-image');detailImage.hidden=true;
     detailImage.onload=()=>{detailImage.hidden=false;};detailImage.onerror=()=>{detailImage.hidden=false;};
     detailImage.src=p.image;detailImage.alt=`${p.color} ${p.name}, HELLA.RICH`;
@@ -205,7 +182,7 @@
   }
   $('look-playback').addEventListener('click',()=>{const player=$('look-player');if(player.paused)player.play().catch(()=>{});else player.pause();});
   for(const event of ['play','pause'])$('look-player').addEventListener(event,()=>{const paused=$('look-player').paused;$('look-playback').textContent=paused?'Play':'Pause';$('look-playback').setAttribute('aria-label',`${paused?'Play':'Pause'} outfit video`);});
-  $('look-dialog').addEventListener('close',()=>{$('look-player').pause();$('look-pieces').querySelectorAll('.garment-turntable').forEach(v=>{v.pause();v.parentElement.classList.remove('is-playing');});});
+  $('look-dialog').addEventListener('close',()=>{$('look-player').pause();$('look-player').removeAttribute('src');$('look-player').load();hoverPlayer.stopAll();$('look-pieces').querySelectorAll('.garment-turntable').forEach(v=>{v.pause();v.parentElement.classList.remove('is-playing');});});
   $('look-form').addEventListener('submit',event=>event.preventDefault());
 
   function openBag(){renderBag();openDialog($('bag-dialog'));}
