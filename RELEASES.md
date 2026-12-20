@@ -2,9 +2,15 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.11, tagged `homepage-v1.4.11`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.12, tagged `homepage-v1.4.12`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.12, 2026-12-20
+
+Make the product-detail video fill its panel with zero padding and object-fit cover. The prior collection-only correction left the modal's contain/inset rule in place. Preserve still-photo styling, immediate loading, 120ms fades, original media and disabled purchasing. Validate desktop/mobile modal bounds and playback in the isolated browser, as requested by the user, plus existing 29 tests, frozen pnpm 10.34.10 install, typecheck, Cloudflare build and retained public files. No fresh native Safari or performance-score claim.
+
+Prior successful production b992fb18-123e-4738-a03e-d450947399b9, source 55e2b8937f1c55f2e58cd2457aa479f36211b6f3, immutable homepage-v1.4.11. Prior receipt and source bundle retained in sibling hella-rich-release-backups/homepage-v1.4.12.
 
 ## 1.4.11, 2026-12-20
 

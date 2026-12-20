@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.11",
-  "tag": "homepage-v1.4.11",
+  "version": "1.4.12",
+  "tag": "homepage-v1.4.12",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "e6b44f1dbe4d5f04501c975e1f6a2cbf4759f038",
-  "scope": "Restore edge-to-edge collection-card videos with cover fitting and no inset while retaining immediate hover loading and smooth 120ms fades."
+  "previousSourceCommit": "55e2b8937f1c55f2e58cd2457aa479f36211b6f3",
+  "scope": "Fill the product modal video panel edge to edge while retaining immediate hover loading and smooth fades."
 }

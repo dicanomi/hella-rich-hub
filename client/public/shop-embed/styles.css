@@ -53,3 +53,6 @@
 /* Collection videos fill the card; still photographs retain their product inset. */
 .product-card .product-image>.garment-turntable{padding:0;object-fit:cover;object-position:50% 35%}
 .product-card[data-category="Footwear"] .garment-turntable{object-position:50% 100%}
+
+/* Modal motion fills the entire left panel. */
+.detail-image>.detail-turntable{padding:0;object-fit:cover;object-position:50% 35%}
