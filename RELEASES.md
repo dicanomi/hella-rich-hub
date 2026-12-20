@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.2, tagged `homepage-v1.4.2`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.3, tagged `homepage-v1.4.3`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.3, 2026-12-20
+
+User authorized fixing and publishing the Radio routing loop. The Radio wrapper now embeds /radio-embed/?hub=1. A build plugin derives that document from the existing standalone Radio source and inserts a /radio/ base URL so scripts, fonts, graphics and ticker data retain their original locations. Cloudflare clean-URL redirects can no longer send the iframe back into the public /radio wrapper. Original Radio source and audio engine are unchanged.
+
+Release gates: frozen pnpm 10.34.10 install, typecheck, homepage queue and shop tests, Cloudflare build, retained public-asset comparison, desktop/mobile browser interaction checks and live route/playback verification. No new performance score is claimed. Live station availability depends on third-party streams.
+
+Rollback: successful 1.4.2 production deployment 986662b8-285a-4d89-9d83-c10c54abc636, source 1ece2ec746ddcfc9c30e75dd0eecaadd06b843d2, immutable homepage-v1.4.2. Previous source and deployment receipts retained in sibling hella-rich-release-backups/homepage-v1.4.3.
 
 ## 1.4.2, 2026-12-20
 

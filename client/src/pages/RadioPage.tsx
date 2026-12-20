@@ -1,7 +1,7 @@
 /**
  * RadioPage - HELLA_RADIO at hella.rich/radio.
  *
- * The self-contained radio app is served from /radio/ and mounted in an
+ * The self-contained radio app is served from /radio-embed/ and mounted in an
  * isolated full-bleed iframe. Global navigation comes from the shared shell.
  */
 import { useEffect, useRef } from 'react';
@@ -11,7 +11,7 @@ type RadioFrameWindow = Window & {
 };
 
 export default function RadioPage() {
-  const src = `${import.meta.env.BASE_URL}radio/index.html?hub=1`;
+  const src = `${import.meta.env.BASE_URL}radio-embed/?hub=1`;
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   const hideEmbeddedNav = (frame: HTMLIFrameElement) => {

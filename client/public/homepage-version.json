@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.2",
-  "tag": "homepage-v1.4.2",
+  "version": "1.4.3",
+  "tag": "homepage-v1.4.3",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "571adad52a7ab2c6985d2e75a07d105dc8772e90",
-  "scope": "Use US men's shoe sizes and inset native dropdown chevrons throughout the shop."
+  "previousSourceCommit": "1ece2ec746ddcfc9c30e75dd0eecaadd06b843d2",
+  "scope": "Separate the Radio iframe document from the public Radio route to prevent recursive site loading."
 }

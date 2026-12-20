@@ -1,4 +1,5 @@
 import { voxInstrument } from './config/vox-plugin.ts';
+import { radioEmbed } from './config/radio-embed-plugin.ts';
 /**
  * vite.config.cloudflare.ts
  *
@@ -16,7 +17,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 export default defineConfig({
-  plugins: [voxInstrument(), react(), tailwindcss()],
+  plugins: [voxInstrument(), radioEmbed(), react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
