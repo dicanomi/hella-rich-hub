@@ -1,0 +1,40 @@
+/* Shared shop information pages. Uses the collection's existing type and palette. */
+.policy-links{display:flex;flex-wrap:wrap;gap:8px 30px;align-items:center}
+.policy-links a{display:inline-flex;align-items:center;min-height:44px;font-size:12px;text-decoration:none}
+.policy-links a[aria-current="page"]{color:var(--red);text-decoration:underline}
+.shop-policy-footer{grid-column:1/-1;width:100%;padding-top:24px;border-top:1px solid var(--line)}
+.site-footer{flex-wrap:wrap}
+.shop-policy-footer .policy-links{justify-content:flex-start}
+.policy-page{min-height:100vh;display:flex;flex-direction:column}
+.policy-header{min-height:112px;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px var(--gutter)}
+.policy-header .brand{width:184px}
+.policy-back{display:inline-flex;min-height:44px;align-items:center;gap:14px;text-decoration:none;font-size:13px}
+.policy-main{width:100%;max-width:744px;margin:64px auto 110px;padding:0 32px}
+.policy-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 22px}
+.policy-heading h1{font-size:clamp(38px,5vw,62px);font-weight:400;letter-spacing:-2px;line-height:1.02;margin:0}
+.policy-date{font-size:11px;color:var(--muted);margin:25px 0 0}
+.policy-heading{padding-bottom:38px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.policy-copy section{margin:0 0 30px}
+.policy-copy h2{font-size:14px;line-height:1.5;font-weight:500;margin:0 0 9px}
+.policy-copy p{font-size:14px;line-height:1.75;margin:0;color:#515151}
+.policy-copy a{color:var(--ink)}
+.policy-copy a:hover{color:var(--red)}
+.policy-footer{margin:auto var(--gutter) 0;padding:28px 0 30px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.policy-footer>p{font-size:11px;margin:0;line-height:1.7}
+.policy-footer>p span{display:block;color:var(--muted)}
+.policy-action{min-height:44px;border:1px solid var(--ink);padding:0 20px;font-size:12px;margin-top:20px}
+.policy-action:hover{border-color:var(--red)}
+.storage-action #storage-status{font-size:12px;margin-top:12px;min-height:21px}
+.policy-page a:focus-visible,.policy-page button:focus-visible,.policy-links a:focus-visible{outline:2px solid var(--red);outline-offset:4px;box-shadow:none}
+@media(max-width:600px){
+ .policy-header{min-height:90px;padding:20px;gap:20px}
+ .policy-header .brand{width:120px}
+ .policy-back{font-size:12px;gap:8px}
+ .policy-main{margin:40px auto 64px;padding:0 24px}
+ .policy-heading h1{letter-spacing:-1.3px}
+ .policy-heading{padding-bottom:30px;margin-bottom:30px}
+ .policy-copy p{font-size:14px;line-height:1.75}
+ .policy-footer{margin-left:24px;margin-right:24px;padding:24px 0;gap:16px;align-items:flex-start;flex-direction:column}
+ .policy-links{gap:2px 22px}
+ .shop-policy-footer .policy-links{gap:2px 20px}
+}

@@ -2,9 +2,19 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.3, tagged `homepage-v1.4.3`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.4, tagged `homepage-v1.4.4`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.4, 2026-12-20
+
+User approved the reviewed policy pages and authorized live publication. Adds /shop/customer-care/, /shop/terms/, /shop/privacy/ and /shop/cookies/ using the existing shop logo, Helvetica/Arial typography, white field and muted red accents. Footer links leave the shop iframe, pages link back to /shop, and the availability form links to Privacy policy. Cookies includes a saved-bag clearing control scoped to the shop's storage key with a blocked-storage fallback. No advertising/analytics consent banner is added because the current shop has no optional tracking integration.
+
+Copy identifies Jeffrey Willis in California, hello@hella.rich, the current availability-only shop, no promised reply time, and 12-month customer-request retention. A device-local weekly supervised retention review and Gmail classification labels are configured outside the repo. Formspree administrator sign-in and permanent deletion confirmation remain required; this is not an unattended purge. SHOP-DATA-RETENTION.md documents scope, legal holds, catch-up, verification and provider-access limitations. No customer information is added to Git.
+
+Validation gates: frozen pnpm 10.34.10 install, typecheck, existing homepage/shop tests, Cloudflare build, retained asset comparison, desktop/mobile page and footer navigation QA, storage-key and blocked-storage checks, and live policy/Radio/shop verification. No new performance score is claimed. Original media, Radio route fix and app engines are retained.
+
+Rollback: successful 1.4.3 deployment 9d57716b-d22e-4c8b-9b03-a629f005edd7, source 2d143b32a87af5bff3e05841783d9890e99c0514, immutable homepage-v1.4.3. Prior source and deployment receipts retained in sibling hella-rich-release-backups/homepage-v1.4.4.
 
 ## 1.4.3, 2026-12-20
 
