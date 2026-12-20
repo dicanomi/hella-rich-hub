@@ -1,3 +1,7 @@
+const tapeTimecode = (seconds: number) => {
+  const whole = Math.max(0, Math.floor(seconds));
+  return [Math.floor(whole / 3600), Math.floor(whole / 60) % 60, whole % 60].map(n => String(n).padStart(2, "0")).join(":");
+};
 import { FilmQueue } from "./filmQueue";
 import { flushSync } from "react-dom";
 import {
@@ -9,7 +13,9 @@ import {
 } from "react";
 const base = `${import.meta.env.BASE_URL}hero-2027/`;
 type HeroFilm = { src: string; objectPosition?: string };
-export function VideoHero() {
+export function VideoHero({ active = true }: { active?: boolean }) {
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const [mobileStart] = useState(
     () =>
       matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)")
@@ -38,7 +44,9 @@ export function VideoHero() {
     undefined
   );
   const [transitioning, setTransitioning] = useState(false);
-  const [timecode, setTimecode] = useState("00:00:00:00");
+  const [timecode, setTimecode] = useState("00:00:00");
+  const tapeBase = useRef(0);
+  const tapeTransition = useRef({ from: 0, started: 0, next: 0 });
   const manualPause = useRef(false),
     entered = useRef(false),
     inView = useRef(true);
@@ -121,6 +129,7 @@ export function VideoHero() {
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
   const playFilm = useCallback(async () => {
+    if (!activeRef.current) return;
     const v = video.current!;
     try {
       await v.play();
@@ -138,6 +147,7 @@ export function VideoHero() {
     const v = video.current;
     if (
       !v ||
+      !activeRef.current ||
       manualPause.current ||
       !entered.current ||
       !inView.current ||
@@ -151,6 +161,14 @@ export function VideoHero() {
       sound.current.resume().catch(() => {});
     playFilm().catch(() => setPaused(true));
   }, [playFilm, fadeScrollAudio]);
+  useEffect(() => {
+    inView.current = active;
+    if (!active) {
+      fadeScrollAudio(0, () => { if (!activeRef.current) video.current?.pause(); });
+    } else {
+      resumePlayback();
+    }
+  }, [active, fadeScrollAudio, resumePlayback]);
   const suppressGestureClick = useRef(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const finish = useCallback(() => {
@@ -181,12 +199,16 @@ export function VideoHero() {
           revealing.current = false;
           busy.current = false;
           handingOff.current = false;
+          const clock = tapeTransition.current;
+          tapeBase.current = clock.next === 0 ? 0 : clock.from + (performance.now() - clock.started) / 1000;
+          setTimecode(tapeTimecode(tapeBase.current + v.currentTime));
           setTransitioning(false);
         });
       });
     };
     if (
       manualPause.current ||
+      !activeRef.current ||
       !entered.current ||
       !inView.current ||
       document.hidden
@@ -257,6 +279,7 @@ export function VideoHero() {
   };
   const switchFilm = (direction: number) => {
     if (awaitingPlay || busy.current || films.length < 2) return;
+    if (!activeRef.current) return;
     if (!queue.current || queue.current.count !== films.length)
       queue.current = new FilmQueue(films.length);
     const nextIndex =
@@ -268,18 +291,8 @@ export function VideoHero() {
     minimumPassed.current = false;
     mediaReady.current = false;
     v.removeAttribute("poster");
-    const seconds = Math.floor(v.currentTime || 0),
-      frames = Math.floor(((v.currentTime || 0) % 1) * 30);
-    setTimecode(
-      [
-        Math.floor(seconds / 3600),
-        Math.floor(seconds / 60) % 60,
-        seconds % 60,
-        frames,
-      ]
-        .map(n => String(n).padStart(2, "0"))
-        .join(":")
-    );
+    tapeTransition.current = { from: tapeBase.current + (v.currentTime || 0), started: performance.now(), next: nextIndex };
+    setTimecode(tapeTimecode(tapeTransition.current.from));
     // Start from an empty black cover, never the last transition's canvas.
     const canvas = staticCanvas.current;
     if (canvas)
@@ -328,6 +341,7 @@ export function VideoHero() {
     const play = resumePlayback;
     const enter = () => {
       entered.current = true;
+      if (!activeRef.current) return;
       setHint(true);
       hintTimer = setTimeout(() => setHint(false), 8000);
       if (manualPause.current) {
@@ -398,7 +412,7 @@ export function VideoHero() {
     window.addEventListener("resize", chatVisibility);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const visible = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+        const visible = activeRef.current && entry.isIntersecting && entry.intersectionRatio >= 0.15;
         inView.current = visible;
         document.documentElement.classList.toggle("hr-hero-visible", visible);
         if (!visible)
@@ -492,6 +506,7 @@ export function VideoHero() {
       if (now - last > 40) {
         last = now;
         const t = (now - start) / 1000;
+        if (activeRef.current) setTimecode(tapeTimecode(tapeTransition.current.from + (now - tapeTransition.current.started) / 1000));
         for (let y = 0; y < h; y++) {
           const ripple =
             Math.sin(y * 0.11 - t * 18) * Math.sin(y * 0.037 + t * 7);
@@ -655,6 +670,9 @@ export function VideoHero() {
             mediaReady.current = true;
             finish();
           }}
+          onTimeUpdate={() => {
+            if (!busy.current) setTimecode(tapeTimecode(tapeBase.current + (video.current?.currentTime || 0)));
+          }}
           onEnded={() => switchFilm(1)}
           onPlaying={() => {
             setHasPlayed(true);
@@ -751,9 +769,9 @@ export function VideoHero() {
           PLAY ▷<br />
           SP
         </div>
-        <div className="hr-vhs-code">{timecode}</div>
         <div className="hr-vhs-tracking" />
       </div>
+      <div className="hr-running-timecode" aria-hidden="true">{timecode}</div>
       {awaitingPlay && (
         <button
           className="hr-center-play"
@@ -869,13 +887,7 @@ export function VideoHero() {
       <span className="hr-sr-only" role="status">
         Film {film + 1} of {films.length}
       </span>
-      <a
-        href="#products"
-        className="hr-scroll-cue"
-        aria-label="Explore the apps"
-      >
-        <img src={base + "scroll-cue.svg"} width="192" height="50" alt="" />
-      </a>
+
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { VideoHero } from '../components/VideoHero';
+
 import '../components/video-hero.css';
 /**
  * hella.rich — Landing Page (Hub)
@@ -8,7 +8,11 @@ import '../components/video-hero.css';
  * Featured: THE EYE — flagship product, first position, 1.4× taller
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link } from 'wouter';
+import type { AnchorHTMLAttributes } from 'react';
+function AppLink({href, ...props}: AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const appURL = new URL(href || '/', window.location.href);
+  return <a {...props} href={appURL.href} />;
+}
 import { ParticleField } from '../components/ParticleField';
 import { HeaderTicker } from '../components/HeaderTicker';
 import { ContactModal } from '../components/ContactModal';
@@ -408,7 +412,7 @@ function AboutModal({ onClose, onOpenCredits }: { onClose: () => void; onOpenCre
               { title: 'FOURCAST',    tagline: 'A weather app predicting the end of the world. Politely.',    href: '/fourcast' },
               { title: 'THE EYE',     tagline: 'A strange object that notices you.',                          href: '/the-eye' },
             ].map(p => (
-              <Link
+              <AppLink
                 key={p.title}
                 href={p.href}
                 style={{
@@ -432,7 +436,7 @@ function AboutModal({ onClose, onOpenCredits }: { onClose: () => void; onOpenCre
                   ...(p.href === '/vox' ? VOX_TITLE_STYLE : {}),
                 }}>{p.title}</span>
                 <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(12px,1.2vw,14px)', color: 'rgba(255,255,255,0.35)', fontWeight: 300 }}>{p.tagline}</span>
-              </Link>
+              </AppLink>
             ))}
           </div>
         </div>
@@ -1015,7 +1019,7 @@ function ProjectCard({ slug, title, tagline, image, index, live = true, cta, fea
   if (!live) return <div style={{ opacity: 0.35 }}>{content}</div>;
   // All routes are internal — use Link for all
 if (externalHref) return <a href={externalHref} target="_blank" rel="noopener noreferrer" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>{content}</a>;
-  return <Link href={`/${slug}`} style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>{content}</Link>;}
+  return <AppLink href={`/${slug}`} style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>{content}</AppLink>;}
 
 // ── Cross-awareness messages ──────────────────────────────────────────────
 const CROSS_AWARENESS: Record<string, string[]> = {
@@ -1041,7 +1045,7 @@ const PRODUCT_SLUGS = ['vox', 'deck', 'hella.fm', 'synth', 'tools/convert', 'too
 function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: string; title: string; desc: string; img: string; mediaMode?: 'image' | 'line' }) {
   const [hovered, setHovered] = useState(false);
   return (
-    <Link
+    <AppLink
       href={'/' + slug}
       aria-label={title + ' — ' + desc}
       onMouseEnter={() => setHovered(true)}
@@ -1128,14 +1132,14 @@ function FeaturedCard({ slug, title, desc, img, mediaMode = 'image' }: { slug: s
           transition: 'color 0.2s ease, border-color 0.2s ease',
         }}>Launch →</span>
       </div>
-    </Link>
+    </AppLink>
   );
 }
 
 function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 'image' }: { slug: string; title: string; desc: string; img: string; cta?: string; mediaMode?: 'image' | 'line' }) {
   const [hovered, setHovered] = useState(false);
   return (
-    <Link
+    <AppLink
       href={'/' + slug}
       aria-label={title + ' — ' + desc}
       className="hr-grid-hero"
@@ -1172,7 +1176,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 
           </svg>
         </span>
       </div>
-    </Link>
+    </AppLink>
   );
 }
 
@@ -1180,7 +1184,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 
 function ArchiveRow({ slug, n, title, desc, img, mediaMode = 'image' }: { slug: string; n: string; title: string; desc: string; img: string; mediaMode?: 'image' | 'line' }) {
   const [hovered, setHovered] = useState(false);
   return (
-    <Link
+    <AppLink
       href={'/' + slug}
       role="listitem"
       aria-label={title + ' — ' + desc}
@@ -1285,7 +1289,7 @@ function ArchiveRow({ slug, n, title, desc, img, mediaMode = 'image' }: { slug: 
         transition: 'opacity 0.18s ease, transform 0.18s ease',
         alignSelf: 'center',
       }}>→</span>
-    </Link>
+    </AppLink>
   );
 }
 
@@ -1439,7 +1443,7 @@ export default function Landing() {
         position: 'relative',
         zIndex: 1,
       }}>
-        <VideoHero />
+
 
         {/* ── Media + View toggles ── */}
         <div style={{

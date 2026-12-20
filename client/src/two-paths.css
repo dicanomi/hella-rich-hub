@@ -1,0 +1,28 @@
+html,body{margin:0;min-height:100%;background:#0a0908}
+html[data-destination="film"],html[data-destination="shop"]{overflow:hidden}
+[hidden]{display:none!important}
+.film-home{position:fixed;inset:0;z-index:1;background:#080808}
+.film-home--away{opacity:0;pointer-events:none}
+.path-pill{position:absolute;right:clamp(20px,4.7vw,68px);top:clamp(24px,3.611vw,52px);z-index:30;display:flex;border:1px solid #ffffff30;background:#111110d9;border-radius:999px;padding:3px;backdrop-filter:blur(14px)}
+.path-pill a{display:grid;place-items:center;min-width:70px;min-height:44px;padding:0 16px;border-radius:999px;color:#f5f3ed;text-decoration:none;font:11px 'DM Mono',monospace;letter-spacing:.15em;text-transform:uppercase;transition:background .2s}
+.path-pill a:hover{background:#ffffff18}
+.path-pill a:focus-visible,.path-back:focus-visible{outline:none;background:#ffffff26;box-shadow:none;color:#f5f3ed}
+.labs-path{position:relative;z-index:2;min-height:100dvh;background:#0a0908}
+.labs-identity{position:relative;z-index:3;display:flex;align-items:center;gap:18px;padding:clamp(24px,3.6vw,52px) clamp(24px,5vw,72px) 0;color:#f5f3ed}
+.path-back{display:grid;place-items:center;flex:none;width:48px;height:48px;border:0;border-radius:8px;background:#ffffff0c;color:inherit;cursor:pointer}
+.path-back:hover{background:#ffffff16}
+.labs-identity h1{font:500 clamp(12px,1.1vw,16px) 'DM Mono',monospace;letter-spacing:.11em;margin:0}
+.labs-identity h1 span{color:#ffffff70}
+html[data-destination="labs"] body:has(.hr-video-hero) .labs-path .hella-chat{display:block;visibility:visible;opacity:1;pointer-events:auto}
+html:not([data-destination="labs"]) .hella-chat{visibility:hidden!important;pointer-events:none!important}
+.shop-path{position:fixed;inset:0;z-index:3;background:#f4f4f1}
+.shop-path iframe{display:block;width:100%;height:100%;border:0;background:#f4f4f1}
+.path-loading{padding:48px 5vw;color:#b1afa9;font:14px 'DM Mono',monospace}
+@media(max-width:767px){.path-pill{right:20px;top:24px}.path-pill a{min-width:58px;padding:0 11px;font-size:10px}.labs-identity{gap:14px}.film-home .hr-hero-patch{width:120px}}
+@media(prefers-reduced-motion:reduce){.path-pill a{transition:none}}
+
+.hr-running-timecode{position:absolute;z-index:12;bottom:max(24px,env(safe-area-inset-bottom));right:clamp(24px,5vw,72px);font:400 clamp(16px,1.35vw,22px)/1 'DM Mono',monospace;font-variant-numeric:tabular-nums;color:#f5f3edb3;text-shadow:0 0 5px #f5f3ed33,0 1px 4px #000;pointer-events:none}
+
+html[data-destination] body :is(button,a,input,select,summary):focus-visible{outline:none!important;box-shadow:none;color:#f5f3ed}
+
+html[data-destination] body :is(button,a,[role="button"]),html[data-destination] body :is(button,a,[role="button"]):is(:hover,:focus,:focus-visible,:active){box-shadow:none!important;filter:none!important}

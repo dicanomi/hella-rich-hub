@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
+const App = lazy(() => import("./App"));
+import { TwoPaths } from "./TwoPaths";
 import "./index.css";
 
 const restoreRoute = new URLSearchParams(window.location.search).get("hrRoute");
@@ -27,6 +28,6 @@ if (!root) {
 createRoot(root).render(
   <>
     <BootLayerRemover />
-    <App />
+    <Suspense fallback={null}>{["/", "/labs", "/labs/", "/shop", "/shop/"].includes(window.location.pathname) ? <TwoPaths /> : <App />}</Suspense>
   </>
 );

@@ -1,0 +1,49 @@
+{
+  "films": [
+    {
+      "src": "film-1-balanced.mp4",
+      "seconds": 15.07
+    },
+    {
+      "src": "film-2-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-3-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-4-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-6-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-7-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-8-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-9-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-10-balanced.mp4",
+      "seconds": 12.05
+    },
+    {
+      "src": "film-13-balanced.mp4",
+      "seconds": 12.03
+    },
+    {
+      "src": "film-12-balanced.mp4",
+      "seconds": 12.05
+    }
+  ],
+  "totalSeconds": 135.55
+}

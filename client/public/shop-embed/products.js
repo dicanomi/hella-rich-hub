@@ -1,0 +1,50 @@
+/* Concept names, descriptions and display prices. Source photographs are retained separately. */
+window.PRODUCTS = [
+  [32,'Control knit','Knitwear',180,'Ecru','A familiar sweater with our name across it. For keeping warm and taking up space.'],
+  [34,'After-hours parka','Outerwear',340,'Rust','A hood, too many pockets, and a color that refuses to disappear.'],
+  [56,'Night shift jacket','Outerwear',240,'Washed charcoal','A straight-up work jacket for work you may or may not be doing.'],
+  [65,'Low frequency jeans','Trousers',165,'Faded teal','A washed-out blue-green. A little less ordinary from the waist down.'],
+  [33,'Control knit','Knitwear',180,'Sage','The same loud name, in a quieter color. Make yourself comfortable.'],
+  [60,'Signal tee','Tops',65,'Black','A small signal on an everyday tee. You know where it came from.'],
+  [63,'Last call boots','Footwear',290,'Brown','Heavy-looking boots for light plans. Or no plans at all.'],
+  [62,'Day trip frames','Eyewear',110,'Olive / amber','A softer view of whatever is happening out there.'],
+  [36,'Off-duty overshirt','Tops',155,'Tobacco','One layer between a shirt and an excuse to leave the house.'],
+  [59,'No agenda jacket','Outerwear',210,'Black','A simple black jacket. A complicated relationship with schedules.'],
+  [61,'High signal jacket','Outerwear',230,'Charcoal','Collar up, volume down. Built around a clean, easy shape.'],
+  [64,'Fuzzy logic knit','Knitwear',210,'Dark brown','A fuzzy surface and a very clear point of view.'],
+  [66,'Closed caption shirt','Tops',125,'Midnight','Contrast stitching. Short sleeves. Enough said.'],
+  [67,'Stay-in zip knit','Knitwear',225,'Oat','A patterned hooded knit for ambitious plans to do nothing.'],
+  [68,'Utility trousers','Trousers',155,'Olive','Room to move. Pockets for things you insist on carrying.'],
+  [69,'Quiet mock neck','Knitwear',145,'Coal','A high neck and a low profile. Keep the rest simple.'],
+  [70,'Dead air puffer','Outerwear',320,'Ink','A little extra volume when the temperature drops.'],
+  [71,'Control crew knit','Knitwear',185,'Fatigue','A lived-in crew neck with our own mark on the front.'],
+  [72,'Archive field jacket','Outerwear',265,'Faded black','Pockets upon pockets. For an organized kind of chaos.'],
+  [73,'Hook-up jacket','Outerwear',380,'Slate','Unusual closures. Familiar shape. A good reason to look twice.'],
+  [74,'Night liner','Outerwear',235,'Navy','A quilted layer for staying out a little longer.'],
+  [75,'Long weekend knit','Knitwear',245,'Ochre','Long, shaggy, and not in a hurry.'],
+  [84,'Low light jacket','Outerwear',390,'Black','A close zip, a clean collar, and no need to dress it up.'],
+  [85,'Wrap session cardigan','Knitwear',215,'Black / ecru','An open layer with a couple of things to say.'],
+  [86,'Late exit jacket','Outerwear',410,'Black','A tall collar for the part of the night that runs late.'],
+  [87,'Blackout boots','Footwear',310,'Black','Lace up. Head out. Figure out the rest later.'],
+  [90,'Worn-in long sleeve','Tops',85,'Washed coal','Already looks like an old favorite. You take it from here.'],
+  [91,'Dial-up zip knit','Knitwear',165,'Black','A ribbed layer with the volume kept low.'],
+  [92,'Broadcast tee','Tops',70,'Off-white','A white tee carrying a message from HELLA.RICH.'],
+  [93,'Soft landing hat','Headwear',80,'Black','A soft brim for days without a particular direction.'],
+  [94,'Mixed signals cap','Headwear',75,'Black','A familiar cap with a change of texture.'],
+  [95,'Double take cap','Headwear',85,'Charcoal','Short brim. Two buttons. One less decision in the morning.'],
+  [97,'After-dark shoes','Footwear',255,'Oxblood','Somewhere between dressed up and out too late.'],
+  [98,'Off-white trainers','Footwear',145,'Chalk','An everyday pair with a little less polish.'],
+  [99,'Amber hour frames','Eyewear',115,'Tortoise / amber','For looking at the world through a warmer filter.'],
+  [100,'Floor noise trainers','Footwear',155,'Black','Low, dark, and ready to get less pristine.'],
+  [102,'Red channel frames','Eyewear',95,'Red','A small pair of frames with absolutely no interest in blending in.'],
+  [103,'Low tide hood knit','Knitwear',230,'Moss','A generous hood and a shape to disappear into.'],
+  [104,'White noise shell','Outerwear',235,'White','A clean outer layer with a collar that means business.'],
+  [105,'Cuff notes jeans','Trousers',175,'Dark indigo','Dark denim. Turned-up hems. A dependable starting point.'],
+  [106,'Static work jeans','Trousers',180,'Washed black','An everyday pair with a little evidence of life.'],
+  [107,'Straight signal jeans','Trousers',165,'Indigo','Straight lines. Dark blue. Keep going.']
+].map(([id,name,category,price,color,description],i)=>({id:String(id),code:`HR-${String(i+1).padStart(3,'0')}`,name,category,price,color,description,image:`assets/product-${id}${id===98?"-v2":""}.webp?v=1`,thumb:`assets/thumb-${id}${id===98?"-v2":""}.webp?v=1`,sizes:category==='Footwear'?['38','39','40','41','42','43','44','45']:['Eyewear','Headwear'].includes(category)?['One size']:category==='Trousers'?['28','30','32','34','36']:['XS','S','M','L','XL']})).filter(product => product.id !== '67');
+// Product 67 retired from the concept: chest patches still resembled BAPE heads.
+// Filter after assigning codes to preserve every remaining product code. Originals and derivatives retained.
+
+// Local stitched image revisions; source assets preserved.
+window.PRODUCTS.forEach(p => { if ([75, 34, 36, 56, 59, 61, 65, 66, 68, 69, 70, 71, 72, 73, 74, 84, 86, 90, 91, 93, 94, 95, 103, 104, 105, 106, 107, 98].includes(Number(p.id))) { p.image = `label-assets-v2/product-${p.id}.webp?v=4`; p.thumb = `label-assets-v2/thumb-${p.id}.webp?v=4`; } });

@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest approved homepage release is 1.2.3, tagged `homepage-v1.2.3`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.3.0, tagged `homepage-v1.3.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.3.0, 2026-12-20
+
+User authorized deployment of the current Film/Labs/Shop work. Adds a persistent film player with playback timecode, Labs/Shop navigation, the 41-item concept shop, local bag, casting filters, accepted stepping/model/accessories hover clips and full-cover video sizing. Labs links use production routes. Availability requests submit to the existing Formspree endpoint and show success only after acceptance. Manufacturing, final landed-cost pricing, Apple Pay and checkout remain pending supplier qualification; no purchases or inventory commitments are enabled.
+
+Release prepared from published 1.2.3 source f34d558e56b01172c0db28dc24cad9eddd43011c in an isolated checkout. Existing public source assets outside the homepage marker and redirects match byte-for-byte. Original films, app source, Functions, dependencies and hosting configuration are preserved. Shop symlinks are materialized for deployment. All assets fit Pages 25 MiB limits. Frozen pnpm 10.34.10 installation, TypeScript, three film queue tests and Cloudflare production build passed. Existing large optional conversion chunk warning remains. No new performance score is claimed. Native Safari and real-device certification and end-to-end notification inbox delivery have not been performed in this release.
+
+Rollback: successful deployment 199a7142-fdb8-4733-a48b-ff829a79218e, https://199a7142.hella-rich-hub.pages.dev, source f34d558e56b01172c0db28dc24cad9eddd43011c, tag homepage-v1.2.3. Prior source/build/deployment receipts remain in the sibling hella-rich-release-backups/homepage-v1.2.3 directory. Restore that deployment for a material regression; retain release history and follow with a new patch.
 
 ## 1.2.3, 2026-12-19, approved release
 
