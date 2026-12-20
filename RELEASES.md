@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.7, tagged `homepage-v1.4.7`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.8, tagged `homepage-v1.4.8`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.8, 2026-12-20
+
+Remove the visible loading-poster handoff that could flash or change image framing before video decoding. Keep the still image underneath a nearly transparent Safari media surface while loading. Reveal the video only after requestVideoFrameCallback confirms a presented frame, then fade in over 120ms. Browsers without that API use two animation frames after play resolves. Reset loading opacity without a transition when the shared player moves to another product, and cancel stale frame callbacks on leave or switching. Apply the same first-frame gate to opened product images. Keep media originals, source cleanup, reduced motion, disabled purchasing, policies and email collection state unchanged.
+
+Native Safari 27.2 automated pointer-event QA tested all 41 collection cards on the local production build: all 41 stayed at loading opacity 0.001, reached decoded readiness, showed an interpolated mid-fade opacity, and ended at opacity 1 with a 0.12s transition. Zero sourced videos remained after idle. Mobile US sizing, disabled Add to bag and checkout controls passed, with no captured console errors. Eleven player tests include first-frame gating and canceled/stale callback protection; 24 total homepage/shop tests, frozen pnpm 10.34.10 install, typecheck, Cloudflare build and preserved public-asset checks are release gates. No new frame-rate or Core Web Vitals score is claimed for this patch.
+
+Prior successful production deployment 2b643641-0418-4f4c-9919-525408484cbe, source 0e81209057b2fb6743f56e1f8f789d488fb6054c, immutable homepage-v1.4.7. Previous metadata and source bundle retained in sibling hella-rich-release-backups/homepage-v1.4.8 before publication.
 
 ## 1.4.7, 2026-12-20
 

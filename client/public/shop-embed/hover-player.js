@@ -1,13 +1,25 @@
 /* One shared, muted preview player. Original clips and still images are unchanged. */
 (function(root){
   'use strict';
+  // Wait for a presented frame, not just a resolved play() request.
+  function afterFirstFrame(video,ready){
+    let cancelled=false,id;
+    if(video.requestVideoFrameCallback){
+      id=video.requestVideoFrameCallback(()=>{if(!cancelled)ready();});
+      return ()=>{cancelled=true;video.cancelVideoFrameCallback?.(id);};
+    }
+    const raf=typeof requestAnimationFrame==='function'?requestAnimationFrame:fn=>setTimeout(fn,16);
+    id=raf(()=>{if(!cancelled)id=raf(()=>{if(!cancelled)ready();});});
+    return ()=>{cancelled=true;};
+  }
   function create(options={}){
     const doc=options.document||document,motion=options.motion||matchMedia('(prefers-reduced-motion: reduce)');
     const later=options.setTimeout||setTimeout,cancel=options.clearTimeout||clearTimeout;
-    const entries=new WeakMap();let video=null,intent=null,active=null,generation=0,startTimer=null,releaseTimer=null;
+    const entries=new WeakMap();let video=null,intent=null,active=null,generation=0,startTimer=null,releaseTimer=null,cancelReveal=()=>{};
     const clearTimers=()=>{cancel(startTimer);cancel(releaseTimer);startTimer=releaseTimer=null;};
     const clearClasses=entry=>{if(entry)entry.box.classList.remove('is-loading','is-playing');};
     function release(){
+      cancelReveal();cancelReveal=()=>{};
       cancel(releaseTimer);releaseTimer=null;
       if(!video)return;
       video.pause();clearClasses(active);active=null;
@@ -16,7 +28,7 @@
     }
     function stop(entry,immediate=false){
       if(entry!==intent&&entry!==active)return;
-      generation++;cancel(startTimer);startTimer=null;intent=null;
+      generation++;cancelReveal();cancelReveal=()=>{};cancel(startTimer);startTimer=null;intent=null;
       if(video)video.pause();clearClasses(active);active=null;
       cancel(releaseTimer);
       if(immediate)release();else releaseTimer=later(release,400);
@@ -37,8 +49,8 @@
       v.poster=entry.box.querySelector('img')?.currentSrc||entry.box.querySelector('img')?.src||'';
       v.style.objectPosition=entry.footwear?'50% 100%':'50% 35%';
       entry.box.append(v);
-      // Safari must see a visible media surface before play(). Its poster keeps
-      // the existing still on screen while the first decoded frame is pending.
+      // Keep Safari's media surface active but nearly transparent while loading.
+      // The unmodified still remains visible until a new frame is presented.
       entry.box.classList.add('is-loading');
       v.muted=true;
       if(v.getAttribute('src')!==entry.src){v.src=entry.src;v.load();}
@@ -47,7 +59,10 @@
       Promise.resolve(play).then(()=>{
         if(request!==generation||intent!==entry||active!==entry)return;
         if(doc.hidden||motion.matches||v.paused){stop(entry,true);return;}
-        entry.box.classList.remove('is-loading');entry.box.classList.add('is-playing');
+        cancelReveal=afterFirstFrame(v,()=>{
+          if(request!==generation||intent!==entry||active!==entry||v.paused)return;
+          entry.box.classList.remove('is-loading');entry.box.classList.add('is-playing');
+        });
       }).catch(()=>{if(request===generation&&intent===entry)stop(entry,true);});
     }
     function start(entry,immediate){
@@ -71,5 +86,5 @@
     doc.addEventListener('visibilitychange',visibility);motion.addEventListener('change',reduce);
     return {attach,stopAll,destroy(){stopAll();observer.disconnect();doc.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',reduce);}};
   }
-  root.ShopHoverPlayer={create};
+  root.ShopHoverPlayer={create,afterFirstFrame};
 })(typeof window==='undefined'?globalThis:window);

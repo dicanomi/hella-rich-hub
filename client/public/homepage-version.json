@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.7",
-  "tag": "homepage-v1.4.7",
+  "version": "1.4.8",
+  "tag": "homepage-v1.4.8",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "aece2ae3f65d928abaad5d16741772b5b13d0d4a",
-  "scope": "Issue 01 · Sold out collection heading and shared on-demand hover playback with Safari loading posters, stale-request protection and media cleanup."
+  "previousSourceCommit": "0e81209057b2fb6743f56e1f8f789d488fb6054c",
+  "scope": "Keep still imagery visible until a presented video frame, then apply a quick 120ms hover fade without loading-poster flashes."
 }

@@ -92,15 +92,15 @@
   const detailVideo=el('video','detail-turntable');
   detailVideo.muted=true;detailVideo.defaultMuted=true;detailVideo.setAttribute('muted','');detailVideo.setAttribute('playsinline','');detailVideo.loop=true;detailVideo.playsInline=true;detailVideo.preload='none';detailVideo.setAttribute('aria-hidden','true');detailSurface.append(detailVideo);
   detailSurface.tabIndex=0;detailSurface.setAttribute('role','button');detailSurface.setAttribute('aria-label','Animate product image');detailSurface.setAttribute('aria-pressed','false');
-  let detailRequest=0;
-  const stopDetail=(release=false)=>{detailRequest++;detailVideo.pause();detailSurface.classList.remove('is-loading','is-playing');detailSurface.setAttribute('aria-pressed','false');if(release&&detailVideo.getAttribute('src')){detailVideo.removeAttribute('src');detailVideo.load();}};
+  let detailRequest=0,cancelDetailReveal=()=>{};
+  const stopDetail=(release=false)=>{detailRequest++;cancelDetailReveal();cancelDetailReveal=()=>{};detailVideo.pause();detailSurface.classList.remove('is-loading','is-playing');detailSurface.setAttribute('aria-pressed','false');if(release&&detailVideo.getAttribute('src')){detailVideo.removeAttribute('src');detailVideo.load();}};
   const startDetail=()=>{
     const src=activeProduct&&window.GARMENT_HOVERS?.[activeProduct.id]?.src;if(!src||reduceMotion.matches)return;
-    hoverPlayer.stopAll();detailVideo.poster=$('detail-image').currentSrc||$('detail-image').src;detailSurface.classList.add('is-loading');detailVideo.muted=true;
+    cancelDetailReveal();hoverPlayer.stopAll();detailVideo.poster=$('detail-image').currentSrc||$('detail-image').src;detailSurface.classList.add('is-loading');detailVideo.muted=true;
     if(detailVideo.getAttribute('src')!==src){detailVideo.src=src;detailVideo.load();}
     detailVideo.style.objectPosition=activeProduct.category==='Footwear'?'50% 100%':'50% 35%';
     const request=++detailRequest;
-    detailVideo.play().then(()=>{if(request!==detailRequest)return;if($('product-dialog').open&&!detailVideo.paused){detailSurface.classList.remove('is-loading');detailSurface.classList.add('is-playing');detailSurface.setAttribute('aria-pressed','true');}else stopDetail();}).catch(()=>{if(request===detailRequest)stopDetail();});
+    detailVideo.play().then(()=>{if(request!==detailRequest)return;if($('product-dialog').open&&!detailVideo.paused){cancelDetailReveal=ShopHoverPlayer.afterFirstFrame(detailVideo,()=>{if(request!==detailRequest||!$('product-dialog').open||detailVideo.paused)return;detailSurface.classList.remove('is-loading');detailSurface.classList.add('is-playing');detailSurface.setAttribute('aria-pressed','true');});}else stopDetail();}).catch(()=>{if(request===detailRequest)stopDetail();});
   };
   detailSurface.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')startDetail();});detailSurface.addEventListener('pointerleave',()=>stopDetail());
   detailSurface.addEventListener('focus',startDetail);detailSurface.addEventListener('blur',()=>stopDetail());

@@ -15,8 +15,9 @@
 
 /* Ecru Control knit: on-body turntable. */
 .product-image{position:relative}
-.product-image .garment-turntable{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .2s ease;background:var(--field)}
-.product-image:is(.is-loading,.is-playing) .garment-turntable{opacity:1}
+.product-image .garment-turntable{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .12s ease-out;background:var(--field)}
+.product-image.is-loading .garment-turntable{opacity:.001;transition:none}
+.product-image.is-playing .garment-turntable{opacity:1}
 @media(prefers-reduced-motion:reduce){.product-image .garment-turntable{display:none;transition:none}}
 
 .casting-filter{display:flex;align-items:center;gap:10px;font-size:12px;white-space:nowrap}.casting-filter select{background:transparent;border:1px solid var(--line);padding:8px 24px 8px 10px;min-height:40px}#filters{flex-wrap:wrap}.casting-filter:focus-within{color:var(--red)}
@@ -34,6 +35,7 @@
 @media(max-width:600px){.search-area{max-width:none}}
 
 .detail-image{position:relative;overflow:hidden}
-.detail-turntable{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .2s ease;background:var(--field)}
-.detail-image:is(.is-loading,.is-playing) .detail-turntable{opacity:1}
+.detail-turntable{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .12s ease-out;background:var(--field)}
+.detail-image.is-loading .detail-turntable{opacity:.001;transition:none}
+.detail-image.is-playing .detail-turntable{opacity:1}
 @media(prefers-reduced-motion:reduce){.detail-turntable{display:none;transition:none}}
