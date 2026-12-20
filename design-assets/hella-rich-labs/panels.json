@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Feedback loop",
+    "x": 624,
+    "y": 50,
+    "width": 242,
+    "height": 144,
+    "file": "design-assets/hella-rich-labs/screen-1.png"
+  },
+  {
+    "name": "Button",
+    "x": 901,
+    "y": 50,
+    "width": 237,
+    "height": 144,
+    "file": "design-assets/hella-rich-labs/screen-2.png"
+  },
+  {
+    "name": "Bitcrusher",
+    "x": 624,
+    "y": 226,
+    "width": 242,
+    "height": 145,
+    "file": "design-assets/hella-rich-labs/screen-3.png"
+  },
+  {
+    "name": "Lissajous",
+    "x": 901,
+    "y": 226,
+    "width": 237,
+    "height": 145,
+    "file": "design-assets/hella-rich-labs/screen-4.png"
+  },
+  {
+    "name": "Tape drift",
+    "x": 624,
+    "y": 402,
+    "width": 242,
+    "height": 152,
+    "file": "design-assets/hella-rich-labs/screen-5.png"
+  },
+  {
+    "name": "Text to nothing",
+    "x": 901,
+    "y": 402,
+    "width": 237,
+    "height": 152,
+    "file": "design-assets/hella-rich-labs/screen-6.png"
+  }
+]
