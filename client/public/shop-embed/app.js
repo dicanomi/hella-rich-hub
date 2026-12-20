@@ -154,7 +154,7 @@
     const fragment=document.createDocumentFragment();
     bag.forEach(item=>{
       const p=productMap.get(item.id);const row=el('article','bag-item');const box=el('div','bag-item-image product-image');box.tabIndex=0;box.setAttribute('role','img');box.setAttribute('aria-label',`Preview ${p.name} in motion`);const img=el('img');img.src=p.thumb;img.alt=p.name;img.width=92;img.height=115;box.append(img);if(window.GARMENT_HOVERS?.[p.id]?.src)attachTurntable(box,box,window.GARMENT_HOVERS[p.id].src,p.category==='Footwear');
-      const copy=el('div');const titleButton=button(p.name,`View ${p.name}`,()=>openProduct(p));const heading=el('h3');heading.append(titleButton);copy.append(heading,el('p','item-meta',`${p.color} / ${item.size==='One size'?'One size':`Size ${item.size}`}`),el('p','item-status','Unavailable'));
+      const copy=el('div');const titleButton=button(p.name,`View ${p.name}`,()=>openProduct(p));const heading=el('h3');heading.append(titleButton);copy.append(heading,el('p','item-meta',`${p.color} / ${item.size==='One size'?'One size':`Size ${item.size}`}`),el('p','item-status','Sold out'));
       if(item.lookId&&lookMap.has(item.lookId))copy.append(el('p','bag-look-label',`Look: ${lookMap.get(item.lookId).name}`));
       const bottom=el('div','bag-item-bottom');const qty=el('div','quantity');
       const adjust=delta=>{const index=bag.indexOf(item);item.qty+=delta;if(item.qty<=0)bag.splice(index,1);saveBag();renderBag();};

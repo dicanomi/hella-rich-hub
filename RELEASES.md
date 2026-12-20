@@ -2,9 +2,15 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.5, tagged `homepage-v1.4.5`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.6, tagged `homepage-v1.4.6`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.6, 2026-12-20
+
+User preferred the prior Sold out product-detail and bag status labels. Restore those two display strings and bump the shop script cache key. Keep the approved Issue 01 · Unavailable collection heading, selectable sizes and subtle diagonal size strokes, disabled individual/complete-look Add to bag and checkout controls, no shop email form or submission handler, and the current design-showcase policies with JMW project credit. This label change does not enable transactions or assert a sales volume or demand history.
+
+Validation: repeat required frozen install, typecheck, 13 homepage/shop/no-intake tests, Cloudflare build and live control checks. Original media and app assets are retained. No new performance score is claimed. Prior successful deployment metadata and source retained in sibling hella-rich-release-backups/homepage-v1.4.6 before publication. Rollback source is immutable homepage-v1.4.5 at afffd433d36fc067d9f1119a83bcfe686a48fa7a; prefer a forward cosmetic correction to restoring any earlier intake workflow.
 
 ## 1.4.5, 2026-12-20
 

@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.5",
-  "tag": "homepage-v1.4.5",
+  "version": "1.4.6",
+  "tag": "homepage-v1.4.6",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "4adac2dabe9b5a9edae1d3b22ef1a51866763030",
-  "scope": "Use Issue 01 \u00b7 Unavailable, selectable sizes, disabled Add to bag and checkout, no email intake, and updated shop policies with JMW project credit."
+  "previousSourceCommit": "afffd433d36fc067d9f1119a83bcfe686a48fa7a",
+  "scope": "Restore Sold out product and bag status labels while retaining disabled purchasing, selectable sizes, no shop email intake and the showcase policies."
 }
