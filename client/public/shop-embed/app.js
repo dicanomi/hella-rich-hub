@@ -140,7 +140,7 @@
     if(detailImage.complete&&detailImage.naturalWidth)detailImage.hidden=false;
     $('size-error').textContent='';$('add-form').reset();$('sizes').replaceChildren();
     p.sizes.forEach(size=>{const label=el('label');const input=el('input');input.type='radio';input.name='size';input.value=size;input.setAttribute('aria-label',`Size ${size}`);input.addEventListener('change',()=>{$('size-error').textContent='';});label.append(input,el('span',null,size));$('sizes').append(label);});
-    $('size-note').textContent=p.category==='Footwear'?'EU sizing.':p.category==='Trousers'?'Waist sizing.':p.sizes.length===1?'One size.':`Sizes ${p.sizes.join(' / ')}.`;
+    $('size-note').textContent=p.category==='Footwear'?"US men's sizing.":p.category==='Trousers'?'Waist sizing.':p.sizes.length===1?'One size.':`Sizes ${p.sizes.join(' / ')}.`;
     if(p.sizes.length===1)$('sizes').querySelector('input').checked=true;
     $('product-dialog').querySelector('details').open=false;
     openDialog($('product-dialog'));
@@ -204,7 +204,7 @@
       const p=productMap.get(id),row=el('div','look-piece'),imageBox=el('div','product-image look-piece-image');imageBox.tabIndex=0;imageBox.setAttribute('role','img');imageBox.setAttribute('aria-label',`Preview ${p.name} in motion`);
       const img=el('img');img.src=p.thumb;img.alt='';img.width=60;img.height=76;imageBox.append(img);if(window.GARMENT_HOVERS?.[id]?.src)attachTurntable(imageBox,imageBox,window.GARMENT_HOVERS[id].src,p.category==='Footwear');
       const copy=el('div','look-piece-copy'),name=el('p',null,p.name),detail=el('p','look-piece-meta',`${p.color} / ${currency(p.price)}`),label=el('label','sr-only',`Size for ${p.name}`),select=el('select');select.id=`look-size-${id}`;select.name=id;select.required=true;label.htmlFor=select.id;const empty=el('option',null,'Choose size');empty.value='';select.append(empty);
-      for(const size of p.sizes){const option=el('option',null,p.category==='Footwear'?`EU ${size}`:p.category==='Trousers'?`Waist ${size}`:size);option.value=size;select.append(option);}
+      for(const size of p.sizes){const option=el('option',null,p.category==='Trousers'?`Waist ${size}`:size);option.value=size;select.append(option);}
       select.addEventListener('change',()=>{$('look-error').textContent='';});copy.append(name,detail,label,select);row.append(imageBox,copy);host.append(row);
     }
     const player=$('look-player');player.pause();player.poster=look.poster;player.src=look.video;player.load();openDialog($('look-dialog'));if(!reduceMotion.matches)player.play().catch(()=>{});

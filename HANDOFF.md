@@ -11,6 +11,13 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-20 — US footwear sizes and dropdown spacing
+- Isolated checkout from 571adad preserves the unrelated unfinished shop draft in hella-rich-film-shop-release.
+- Footwear now offers explicitly labelled US men's sizes 6–13 in product details, outfits and bag data. These are concept options, not a verified manufacturer size conversion.
+- Added shared native-select chevrons with a 16px right inset, 44px text clearance and keyboard focus styles, including compact mobile sort and forced-colors fallback.
+- Seven existing shop look/bag tests passed. Chromium desktop/mobile and WebKit mobile verified US 9 selection and computed arrow spacing. Local syntax/diff checks passed.
+- User authorized publication as homepage-v1.4.2. Ten shop/queue tests, typecheck and production build passed; retained public assets verified unchanged. Release receipts and prior source are in sibling hella-rich-release-backups/homepage-v1.4.2. Existing saved EU footwear choices need reselection; no automatic fit conversion was invented.
+
 ## VOX 1.0 release checkpoint
 - User explicitly authorized saving and deploying the current instrument as VOX 1.0, followed by a separate local music-maker development phase. This supersedes the earlier local-only constraint for this release.
 - Release tag: vox-v1.0.0; public version marker: /hella-vox-app/version.json; wrapper cache key: v=1.0.0. Existing interface and synthesis behavior preserved.

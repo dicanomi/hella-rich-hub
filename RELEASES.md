@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.1, tagged `homepage-v1.4.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.2, tagged `homepage-v1.4.2`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.2, 2026-12-20
+
+User authorized live publication of the US shoe sizing and dropdown-spacing fixes. Footwear concept options now use US men's sizes 6–13 in product details, outfits and bag data; no manufacturer fit conversion is claimed. Native selects use an inset chevron, 16px right spacing, 44px text clearance, keyboard focus and forced-colors fallback. Compact mobile sort remains usable. Existing saved EU footwear choices need reselection rather than an invented fit conversion.
+
+Seven shop tests, three homepage queue tests, typecheck and the Cloudflare production build are release gates. Chromium desktop/mobile and WebKit mobile checks verified US 9 selection and dropdown spacing. Original media, app engines, payment and the separate unfinished shop draft are unchanged. No new performance score is claimed for these catalog/CSS changes.
+
+Rollback: successful 1.4.1 production deployment 644d9b11-05a8-4922-abc0-c30629456af2, source 571adad52a7ab2c6985d2e75a07d105dc8772e90, immutable homepage-v1.4.1. Previous metadata and source bundle retained in sibling hella-rich-release-backups/homepage-v1.4.2.
 
 ## 1.4.1, 2026-12-20
 

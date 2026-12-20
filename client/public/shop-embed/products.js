@@ -42,7 +42,7 @@ window.PRODUCTS = [
   [105,'Cuff notes jeans','Trousers',175,'Dark indigo','Dark denim. Turned-up hems. A dependable starting point.'],
   [106,'Static work jeans','Trousers',180,'Washed black','An everyday pair with a little evidence of life.'],
   [107,'Straight signal jeans','Trousers',165,'Indigo','Straight lines. Dark blue. Keep going.']
-].map(([id,name,category,price,color,description],i)=>({id:String(id),code:`HR-${String(i+1).padStart(3,'0')}`,name,category,price,color,description,image:`assets/product-${id}${id===98?"-v2":""}.webp?v=1`,thumb:`assets/thumb-${id}${id===98?"-v2":""}.webp?v=1`,sizes:category==='Footwear'?['38','39','40','41','42','43','44','45']:['Eyewear','Headwear'].includes(category)?['One size']:category==='Trousers'?['28','30','32','34','36']:['XS','S','M','L','XL']})).filter(product => product.id !== '67');
+].map(([id,name,category,price,color,description],i)=>({id:String(id),code:`HR-${String(i+1).padStart(3,'0')}`,name,category,price,color,description,image:`assets/product-${id}${id===98?"-v2":""}.webp?v=1`,thumb:`assets/thumb-${id}${id===98?"-v2":""}.webp?v=1`,sizes:category==='Footwear'?['US 6','US 7','US 8','US 9','US 10','US 11','US 12','US 13']:['Eyewear','Headwear'].includes(category)?['One size']:category==='Trousers'?['28','30','32','34','36']:['XS','S','M','L','XL']})).filter(product => product.id !== '67');
 // Product 67 retired from the concept: chest patches still resembled BAPE heads.
 // Filter after assigning codes to preserve every remaining product code. Originals and derivatives retained.
 

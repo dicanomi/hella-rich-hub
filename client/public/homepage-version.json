@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.1",
-  "tag": "homepage-v1.4.1",
+  "version": "1.4.2",
+  "tag": "homepage-v1.4.2",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "7cc02628b9162fa50dacd6e4da6ab8ab57a35487",
-  "scope": "Complete 1.4.0 shop release plus video hover/toggle previews in opened product images and bag thumbnails for all products."
+  "previousSourceCommit": "571adad52a7ab2c6985d2e75a07d105dc8772e90",
+  "scope": "Use US men's shoe sizes and inset native dropdown chevrons throughout the shop."
 }
