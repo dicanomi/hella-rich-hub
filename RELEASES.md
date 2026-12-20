@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.8, tagged `homepage-v1.4.8`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.9, tagged `homepage-v1.4.9`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.9, 2026-12-20
+
+Remove the 3.5% still-image hover zoom and its transform transition. Preserve matching 120ms fades in both directions. On pointer leave, let the decoded video continue through fade-out before pausing. A switch to a different card waits for that outgoing fade to finish before moving the single shared player. Returning to the same card reverses its fade using the retained frame, without reloading or resetting the poster. Opened product images use the same delayed pause. Source cleanup, first-frame gating, reduced motion, original media, shop policies and disabled purchasing remain unchanged.
+
+Isolated-browser real pointer QA covered all 41 products: no transform on the hovered still, intermediate outgoing opacity strictly between zero and one while video remained playing, final opacity zero and paused state after the fade. Quick re-entry preserved playback time, skipped the loading-poster state and returned to opacity one. Product detail and mobile controls passed. The user requested testing in the isolated browser while using their own Safari session, so this patch does not claim a fresh native Safari pass. Fourteen player tests include delayed pause, safe player transfer and reversing a fade; all 27 homepage/shop tests, frozen pnpm 10.34.10 install, typecheck and Cloudflare build passed. No new frame-rate or Core Web Vitals metric is claimed.
+
+Prior successful production deployment 922a1c89-dc2b-4059-b219-f911d9a1f5bf, source e2b6ec0f2c412ecf08863e59f711884d3b4cfd00, immutable homepage-v1.4.8. Prior metadata and source bundle retained in sibling hella-rich-release-backups/homepage-v1.4.9 before publication.
 
 ## 1.4.8, 2026-12-20
 

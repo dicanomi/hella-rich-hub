@@ -15,11 +15,11 @@
   function create(options={}){
     const doc=options.document||document,motion=options.motion||matchMedia('(prefers-reduced-motion: reduce)');
     const later=options.setTimeout||setTimeout,cancel=options.clearTimeout||clearTimeout;
-    const entries=new WeakMap();let video=null,intent=null,active=null,generation=0,startTimer=null,releaseTimer=null,cancelReveal=()=>{};
+    const entries=new WeakMap();let video=null,intent=null,active=null,generation=0,startTimer=null,releaseTimer=null,pauseTimer=null,displayed=null,cancelReveal=()=>{};
     const clearTimers=()=>{cancel(startTimer);cancel(releaseTimer);startTimer=releaseTimer=null;};
     const clearClasses=entry=>{if(entry)entry.box.classList.remove('is-loading','is-playing');};
     function release(){
-      cancelReveal();cancelReveal=()=>{};
+      cancelReveal();cancelReveal=()=>{};cancel(pauseTimer);pauseTimer=null;displayed=null;
       cancel(releaseTimer);releaseTimer=null;
       if(!video)return;
       video.pause();clearClasses(active);active=null;
@@ -29,7 +29,13 @@
     function stop(entry,immediate=false){
       if(entry!==intent&&entry!==active)return;
       generation++;cancelReveal();cancelReveal=()=>{};cancel(startTimer);startTimer=null;intent=null;
-      if(video)video.pause();clearClasses(active);active=null;
+      const leaving=active,visible=leaving?.box.classList.contains('is-playing');
+      clearClasses(leaving);active=null;
+      if(leaving){
+        cancel(pauseTimer);pauseTimer=null;
+        if(immediate||!visible)video?.pause();
+        else pauseTimer=later(()=>{pauseTimer=null;video?.pause();},120);
+      }
       cancel(releaseTimer);
       if(immediate)release();else releaseTimer=later(release,400);
     }
@@ -45,13 +51,18 @@
     function begin(entry,request){
       startTimer=null;
       if(request!==generation||intent!==entry||doc.hidden||motion.matches||!entry.card.isConnected)return;
-      const v=ensureVideo();clearClasses(active);active=entry;
-      v.poster=entry.box.querySelector('img')?.currentSrc||entry.box.querySelector('img')?.src||'';
+      // Finish the previous tile's fade before moving the single player.
+      if(pauseTimer!==null&&displayed!==entry){startTimer=later(()=>begin(entry,request),30);return;}
+      cancel(pauseTimer);pauseTimer=null;
+      const v=ensureVideo(),resume=displayed===entry&&v.getAttribute('src')===entry.src&&v.readyState>=2;
+      clearClasses(active);active=entry;
+      if(!resume)displayed=null;
+      if(!resume)v.poster=entry.box.querySelector('img')?.currentSrc||entry.box.querySelector('img')?.src||'';
       v.style.objectPosition=entry.footwear?'50% 100%':'50% 35%';
-      entry.box.append(v);
+      if(!resume)entry.box.append(v);
       // Keep Safari's media surface active but nearly transparent while loading.
       // The unmodified still remains visible until a new frame is presented.
-      entry.box.classList.add('is-loading');
+      if(!resume)entry.box.classList.add('is-loading');
       v.muted=true;
       if(v.getAttribute('src')!==entry.src){v.src=entry.src;v.load();}
       let play;
@@ -61,7 +72,7 @@
         if(doc.hidden||motion.matches||v.paused){stop(entry,true);return;}
         cancelReveal=afterFirstFrame(v,()=>{
           if(request!==generation||intent!==entry||active!==entry||v.paused)return;
-          entry.box.classList.remove('is-loading');entry.box.classList.add('is-playing');
+          displayed=entry;entry.box.classList.remove('is-loading');entry.box.classList.add('is-playing');
         });
       }).catch(()=>{if(request===generation&&intent===entry)stop(entry,true);});
     }
@@ -69,7 +80,7 @@
       if(motion.matches||doc.hidden||!entry.card.isConnected||intent===entry)return;
       if(intent||active)stop(intent||active);
       clearTimers();intent=entry;const request=++generation;
-      if(immediate)begin(entry,request);else startTimer=later(()=>begin(entry,request),90);
+      if(immediate||displayed===entry)begin(entry,request);else startTimer=later(()=>begin(entry,request),90);
     }
     const Observer=options.IntersectionObserver||IntersectionObserver;
     const observer=new Observer(changes=>{for(const change of changes){const e=entries.get(change.target);if(e&&!change.isIntersecting)stop(e,true);}});
