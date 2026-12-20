@@ -20,7 +20,7 @@ export function VideoHero() {
   const section = useRef<HTMLElement>(null);
   const staticCanvas = useRef<HTMLCanvasElement>(null);
   const queue = useRef<FilmQueue | null>(null);
-  const [films, setFilms] = useState<HeroFilm[]>([{ src: "film-1.mp4" }]);
+  const [films, setFilms] = useState<HeroFilm[]>([{ src: "film-1-balanced.mp4" }]);
   const [film, setFilm] = useState(0);
   const [muted, setMuted] = useState(mobileStart);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
@@ -321,7 +321,7 @@ export function VideoHero() {
     sizeVideo();
     const sizeObserver = new ResizeObserver(sizeVideo);
     sizeObserver.observe(section.current!);
-    if (!mobileStart && !v.getAttribute("src")) v.src = base + "film-1.mp4";
+    if (!mobileStart && !v.getAttribute("src")) v.src = base + "film-1-balanced.mp4";
     manualPause.current =
       mobileStart || matchMedia("(prefers-reduced-motion: reduce)").matches;
     setPaused(manualPause.current);

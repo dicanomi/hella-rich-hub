@@ -1,0 +1,141 @@
+{
+  "status": "local preview, pending listening QA",
+  "targetLUFS": -17,
+  "defaultVolume": 0.1,
+  "maxMeasuredTruePeakDBTP": -2.17,
+  "measuredLoudnessSpreadLU": 0.34,
+  "tracks": [
+    {
+      "source": "film-1.mp4",
+      "output": "film-1-balanced.mp4",
+      "beforeLUFS": -17.48,
+      "afterLUFS": -17.01,
+      "truePeakDBTP": -4.75,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 5873557
+    },
+    {
+      "source": "film-2.mp4",
+      "output": "film-2-balanced.mp4",
+      "beforeLUFS": -15.8,
+      "afterLUFS": -17.03,
+      "truePeakDBTP": -4.86,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 11948790
+    },
+    {
+      "source": "film-3.mp4",
+      "output": "film-3-balanced.mp4",
+      "beforeLUFS": -15.2,
+      "afterLUFS": -17.05,
+      "truePeakDBTP": -4.79,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 11276844
+    },
+    {
+      "source": "film-4.mp4",
+      "output": "film-4-balanced.mp4",
+      "beforeLUFS": -17.63,
+      "afterLUFS": -17.05,
+      "truePeakDBTP": -3.4,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 10597455
+    },
+    {
+      "source": "film-6.mp4",
+      "output": "film-6-balanced.mp4",
+      "beforeLUFS": -15.61,
+      "afterLUFS": -17.03,
+      "truePeakDBTP": -4.44,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 19185453
+    },
+    {
+      "source": "film-7.mp4",
+      "output": "film-7-balanced.mp4",
+      "beforeLUFS": -18.03,
+      "afterLUFS": -17.05,
+      "truePeakDBTP": -2.17,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 20914456
+    },
+    {
+      "source": "film-8.mp4",
+      "output": "film-8-balanced.mp4",
+      "beforeLUFS": -15.32,
+      "afterLUFS": -17.06,
+      "truePeakDBTP": -5.57,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 23258560
+    },
+    {
+      "source": "film-9.mp4",
+      "output": "film-9-balanced.mp4",
+      "beforeLUFS": -17.17,
+      "afterLUFS": -17.06,
+      "truePeakDBTP": -4.16,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 19473115
+    },
+    {
+      "source": "film-10.mp4",
+      "output": "film-10-balanced.mp4",
+      "beforeLUFS": -21.18,
+      "afterLUFS": -17.05,
+      "truePeakDBTP": -4.06,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 20424217
+    },
+    {
+      "source": "film-13.mp4",
+      "output": "film-13-balanced.mp4",
+      "beforeLUFS": -25.62,
+      "afterLUFS": -17.35,
+      "truePeakDBTP": -3.02,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 6322576
+    },
+    {
+      "source": "film-12.mp4",
+      "output": "film-12-balanced.mp4",
+      "beforeLUFS": -17.18,
+      "afterLUFS": -17.05,
+      "truePeakDBTP": -3.03,
+      "mode": "linear",
+      "videoPackets": "identical",
+      "decode": "pass",
+      "faststart": true,
+      "bytes": 6714036
+    }
+  ]
+}
