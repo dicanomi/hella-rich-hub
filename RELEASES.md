@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.10, tagged `homepage-v1.4.10`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.4.11, tagged `homepage-v1.4.11`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.4.11, 2026-12-20
+
+Restore collection-card hover videos to fill the full image field with object-fit cover and zero padding. Use upper-center framing for clothing/accessories and bottom-center framing for footwear, identified by a category data attribute on the card. Original product photographs keep their inset. Product-detail and other media contexts are unchanged. Preserve the immediate-loading bounded player pool, presented-frame reveal, matching 120ms fades, no still-image zoom, source cleanup and disabled purchasing.
+
+Isolated-browser real pointer QA passed all 41 collection cards: video bounds filled the image field, cover fit, zero padding, a sourced player immediately after entry, 0.12s transition, intermediate fade-out opacity while still playing, final zero opacity and pause. Mobile footwear verified cover, zero inset and bottom-center position; US 9 selection and disabled Add to bag/checkout controls passed with no captured console errors. No new player tests were added for this CSS correction; all 29 existing homepage/shop tests, frozen pnpm 10.34.10 install, typecheck, Cloudflare build and public-file preservation checks are release gates. Testing remains in the isolated browser as requested; no fresh native Safari or frame-rate claim is made.
+
+Prior successful production deployment f3d65077-41dc-4a26-9f0c-2ac57827f3e0, source e6b44f1dbe4d5f04501c975e1f6a2cbf4759f038, immutable homepage-v1.4.10. Prior source bundle and metadata retained in sibling hella-rich-release-backups/homepage-v1.4.11 before publication.
 
 ## 1.4.10, 2026-12-20
 

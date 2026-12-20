@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.4.10",
-  "tag": "homepage-v1.4.10",
+  "version": "1.4.11",
+  "tag": "homepage-v1.4.11",
   "releaseDate": "2026-12-20",
-  "previousSourceCommit": "35b55fa4bd702319d12e8340a5df9d521ac3f9e9",
-  "scope": "Retain product-only photos with matching still/video display frames and immediate hover loading, using bounded incoming/outgoing players for uninterrupted quick dissolves."
+  "previousSourceCommit": "e6b44f1dbe4d5f04501c975e1f6a2cbf4759f038",
+  "scope": "Restore edge-to-edge collection-card videos with cover fitting and no inset while retaining immediate hover loading and smooth 120ms fades."
 }

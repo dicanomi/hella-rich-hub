@@ -49,3 +49,7 @@
 .detail-image{--media-padding:11%}
 .detail-image>:is(img,.detail-turntable){padding:var(--media-padding);object-fit:contain;object-position:50% 50%;max-height:none}
 @media(max-width:600px){.product-image{--media-padding:6%}.detail-image{--media-padding:8%}}
+
+/* Collection videos fill the card; still photographs retain their product inset. */
+.product-card .product-image>.garment-turntable{padding:0;object-fit:cover;object-position:50% 35%}
+.product-card[data-category="Footwear"] .garment-turntable{object-position:50% 100%}

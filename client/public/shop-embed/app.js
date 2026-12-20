@@ -65,6 +65,7 @@
     const fragment=document.createDocumentFragment();
     list.forEach((p,i)=>{
       const card=button('',`${p.name}, ${p.color}, ${currency(p.price)}. View product.`,()=>openProduct(p),'product-card');
+      card.dataset.category=p.category;
       const imageBox=el('div','product-image');
       const img=el('img'); img.src=p.thumb;img.alt=`${p.color} ${p.name}`;img.width=640;img.height=800;img.loading=i<4?'eager':'lazy';img.decoding='async';if(i===0)img.fetchPriority='high';imageBox.append(img);
       if(window.GARMENT_HOVERS?.[p.id]?.src) attachTurntable(card,imageBox,window.GARMENT_HOVERS[p.id].src,p.category==='Footwear');
