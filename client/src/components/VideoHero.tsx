@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 const base = `${import.meta.env.BASE_URL}hero-2027/`;
+type HeroFilm = { src: string; objectPosition?: string };
 export function VideoHero() {
   const [mobileStart] = useState(
     () =>
@@ -19,7 +20,7 @@ export function VideoHero() {
   const section = useRef<HTMLElement>(null);
   const staticCanvas = useRef<HTMLCanvasElement>(null);
   const queue = useRef<FilmQueue | null>(null);
-  const [films, setFilms] = useState([{ src: "film-1.mp4" }]);
+  const [films, setFilms] = useState<HeroFilm[]>([{ src: "film-1.mp4" }]);
   const [film, setFilm] = useState(0);
   const [muted, setMuted] = useState(mobileStart);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
@@ -638,6 +639,7 @@ export function VideoHero() {
       <div className="hr-film-stage">
         <video
           ref={video}
+          style={{ objectPosition: films[film]?.objectPosition ?? "50% 50%" }}
           poster={hasPlayed ? undefined : base + "poster.jpg"}
           muted={muted}
           playsInline
