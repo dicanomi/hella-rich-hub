@@ -7,11 +7,12 @@
   const looks=window.LOOKS||[],discountPercent=window.LOOK_DISCOUNT_PERCENT||0;
   const lookMap=new Map(looks.map(look=>[look.id,look]));
   let activeLook=null;
-  const STORAGE = 'hella-rich-clothing-demo-bag-v1';
+  let bagStorage;
+  try{bagStorage=ShopBagStorage.create(localStorage);}catch{ /* Storage access can be blocked. */ }
   let category = 'All', activeProduct = null, columns = 4;
   let bag = [];
   try {
-    bag = ShopLogic.restoreBag(JSON.parse(localStorage.getItem(STORAGE) || '[]'),products,looks);
+    bag = ShopLogic.restoreBag(bagStorage?.load() || [],products,looks);
   } catch { /* Storage can be unavailable; the shopping session still works. */ }
   const el = (tag, cls, text) => { const node=document.createElement(tag); if(cls)node.className=cls; if(text!==undefined)node.textContent=text; return node; };
   const button = (text, label, action, cls) => {const b=el('button',cls,text); b.type='button'; if(label)b.setAttribute('aria-label',label); b.addEventListener('click',action); return b;};
@@ -124,7 +125,7 @@
   }
   // Purchasing is closed, including scripted/keyboard form submissions.
   $('add-form').addEventListener('submit',event=>event.preventDefault());
-  function saveBag(){try{localStorage.setItem(STORAGE,JSON.stringify(bag));}catch{} updateBagCount();}
+  function saveBag(){bagStorage?.save(bag); updateBagCount();}
   function updateBagCount(){const count=bag.reduce((n,i)=>n+i.qty,0);$('bag-count').textContent=`(${count})`;$('bag-heading-count').textContent=`(${count})`;}
   function renderBag(){
     const focused=$('bag-items').contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;

@@ -2,9 +2,17 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.5.0, tagged `homepage-v1.5.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.5.1, tagged `homepage-v1.5.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.5.1, 2026-12-21
+
+Shop-only update: correct Privacy and Cookies pages to describe complete-look bag selections and unavailable checkout. Saved bags expire 30 days after the last content or quantity change; reading the bag never extends retention. Expired or invalid records are deleted when the shop next opens. Undated legacy bags are cleared rather than assigned a new lifetime. Emptying the bag or the Cookies page clear action removes both formats. Blocked storage preserves the current browsing session without persistence. No popup, tracking, media, hover or instrument changes.
+
+Validation: clock-controlled expiry, renewal, legacy cleanup, malformed storage, clear and blocked-storage tests; existing shop and homepage queue checks, TypeScript, frozen pnpm 10.34.10 install and Cloudflare build. Independent browser checks cover saving/reloading a complete look, unchanged deadline, both policy pages and clearing saved selections. User requested independent browser use rather than interrupting their Safari; no new native Safari or physical-phone certification.
+
+Prior successful production: 5f6532fe-b2e5-489f-b348-7ba4fb914885, source cf7a1c885f118a7f835ba10d910f453c33597350, immutable homepage-v1.5.0. Source bundle and production receipt retained in sibling hella-rich-release-backups/homepage-v1.5.1. User authorized local, GitHub and Cloudflare deployment.
 
 ## 1.5.0, 2026-12-21
 
