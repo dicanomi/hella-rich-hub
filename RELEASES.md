@@ -2,9 +2,19 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.4.12, tagged `homepage-v1.4.12`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.5.0, tagged `homepage-v1.5.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.5.0, 2026-12-21
+
+Replace six Shop the Look clips with the approved new models and clothing, transferring each existing live clip's natural motion. Retain the live hover player unchanged. Posters are extracted from the final encoded video's first frame, with identical framing. Preserve original media under its original names; use versioned replacement URLs.
+
+Correct outfit-to-catalog mappings and include every visible hat and pair of glasses. Support four- and five-piece complete looks, validate all garment sizes atomically, default one-size accessories, show the actual piece count and save all selected look items to the browser bag. Checkout and individual sold-out purchasing remain unavailable; no order, payment, email intake or backend is introduced.
+
+Prior successful production: e6e74d4e-9467-4f61-8570-b3c30f03f861, source 2e01b17f5ef2e3a3e78e92515d1d5de594b38388, immutable homepage-v1.4.12. Deployment metadata and source bundle retained in sibling hella-rich-release-backups/homepage-v1.5.0. User explicitly authorized replacement on the live site.
+
+Validation: frozen pnpm 10.34.10 install, TypeScript, homepage queue and shop tests, Cloudflare production build, unchanged pre-existing public assets, full video decode and faststart checks. Browser verification covers the live hover player, matching posters, all six outfit item lists and complete-look bag behavior at desktop and mobile widths. No fresh native Safari certification or field performance claim.
 
 ## 1.4.12, 2026-12-20
 

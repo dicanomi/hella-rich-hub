@@ -10,8 +10,8 @@ test('shop preview has no email intake or notification submission workflow',()=>
  assert.doesNotMatch(app,/ShopNotify|fetch\(|notify-form/);
  assert.match(html,/Checkout unavailable/);
  assert.match(html,/disabled[^>]*>Add to bag<\/button>/);
- assert.match(html,/disabled[^>]*>Add the look to bag<\/button>/);
- assert.doesNotMatch(app,/bag\.push\(|ShopLogic\.addLook\(/);
+ assert.doesNotMatch(html,/disabled[^>]*>Add the look to bag<\/button>/);
+ assert.match(app,/ShopLogic\.addLook\(/);
  assert.doesNotMatch(html,/Preview only|Design preview/i);
  assert.match(html,/<button[^>]+disabled[^>]*>Checkout unavailable<\/button>/);
 });

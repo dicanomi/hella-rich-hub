@@ -3,16 +3,17 @@ window.LOOKS = [
   {
     "id": "night-shift",
     "name": "Night shift",
-    "description": "Black on black. Four pieces for staying out.",
+    "description": "Charcoal layers, a soft black brim and oxblood underfoot.",
     "itemIds": [
-      "60",
-      "56",
+      "92",
+      "61",
       "106",
-      "87"
+      "97",
+      "93"
     ],
     "code": "LOOK 01",
-    "video": "look-assets/night-shift.mp4",
-    "poster": "look-assets/night-shift.jpg"
+    "video": "look-assets/night-shift-v2.mp4",
+    "poster": "look-assets/night-shift-v2.jpg"
   },
   {
     "id": "rust-and-ecru",
@@ -25,8 +26,8 @@ window.LOOKS = [
       "63"
     ],
     "code": "LOOK 02",
-    "video": "look-assets/rust-and-ecru.mp4",
-    "poster": "look-assets/rust-and-ecru.jpg"
+    "video": "look-assets/rust-and-ecru-v2.mp4",
+    "poster": "look-assets/rust-and-ecru-v2.jpg"
   },
   {
     "id": "olive-layers",
@@ -36,11 +37,12 @@ window.LOOKS = [
       "33",
       "72",
       "68",
-      "98"
+      "98",
+      "94"
     ],
     "code": "LOOK 03",
-    "video": "look-assets/olive-layers.mp4",
-    "poster": "look-assets/olive-layers.jpg"
+    "video": "look-assets/olive-layers-v2.mp4",
+    "poster": "look-assets/olive-layers-v2.jpg"
   },
   {
     "id": "late-exit",
@@ -50,11 +52,12 @@ window.LOOKS = [
       "92",
       "86",
       "107",
-      "97"
+      "97",
+      "99"
     ],
     "code": "LOOK 04",
-    "video": "look-assets/late-exit.mp4",
-    "poster": "look-assets/late-exit.jpg"
+    "video": "look-assets/late-exit-v2.mp4",
+    "poster": "look-assets/late-exit-v2.jpg"
   },
   {
     "id": "quiet-signal",
@@ -67,8 +70,8 @@ window.LOOKS = [
       "100"
     ],
     "code": "LOOK 05",
-    "video": "look-assets/quiet-signal.mp4",
-    "poster": "look-assets/quiet-signal.jpg"
+    "video": "look-assets/quiet-signal-v2.mp4",
+    "poster": "look-assets/quiet-signal-v2.jpg"
   },
   {
     "id": "white-noise",
@@ -78,10 +81,11 @@ window.LOOKS = [
       "66",
       "104",
       "107",
-      "98"
+      "98",
+      "62"
     ],
     "code": "LOOK 06",
-    "video": "look-assets/white-noise.mp4",
-    "poster": "look-assets/white-noise.jpg"
+    "video": "look-assets/white-noise-v2.mp4",
+    "poster": "look-assets/white-noise-v2.jpg"
   }
 ];

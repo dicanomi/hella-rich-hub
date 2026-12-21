@@ -16,8 +16,8 @@
   }
   function addLook(bag,look,selections,products){
     const map=new Map(products.map(p=>[p.id,p]));
-    if(!look||look.itemIds.length!==4||new Set(look.itemIds).size!==4)throw new Error('This look is unavailable.');
-    for(const id of look.itemIds)if(!map.get(id)?.sizes.includes(selections[id]))throw new Error('Choose a size for all four pieces.');
+    if(!look||look.itemIds.length<4||new Set(look.itemIds).size!==look.itemIds.length)throw new Error('This look is unavailable.');
+    for(const id of look.itemIds)if(!map.get(id)?.sizes.includes(selections[id]))throw new Error('Choose a size for every piece.');
     const next=bag.map(row=>({...row}));
     for(const id of look.itemIds){
       const item={id,size:selections[id],qty:1,lookId:look.id},existing=next.find(row=>key(row)===key(item));
@@ -32,7 +32,7 @@
     const subtotalCents=bag.reduce((n,row)=>n+cents(row.id)*row.qty,0),bundles=[];
     const rate=Math.max(0,Math.min(100,Number(discountPercent)||0))/100;
     for(const look of looks){
-      if(look.itemIds.length!==4||new Set(look.itemIds).size!==4||look.itemIds.some(id=>!map.has(id)))continue;
+      if(look.itemIds.length<4||new Set(look.itemIds).size!==look.itemIds.length||look.itemIds.some(id=>!map.has(id)))continue;
       const sets=Math.min(...look.itemIds.map(id=>bag.filter(row=>row.lookId===look.id&&row.id===id).reduce((n,row)=>n+row.qty,0)));
       if(sets>0)bundles.push({lookId:look.id,sets,discountCents:Math.round(look.itemIds.reduce((n,id)=>n+cents(id),0)*sets*rate)});
     }

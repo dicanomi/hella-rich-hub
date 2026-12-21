@@ -165,7 +165,7 @@
       const card=el('article','look-card'),preview=button('',`View the ${look.name} complete look`,()=>openLook(look),'look-preview');
       const imageBox=el('div','product-image look-image'),poster=el('img');poster.src=look.poster;poster.alt=`${look.name}: ${look.itemIds.map(id=>productMap.get(id).name).join(', ')}`;poster.width=540;poster.height=720;poster.loading='lazy';poster.decoding='async';imageBox.append(poster);attachTurntable(preview,imageBox,look.video);
       preview.append(imageBox);const caption=el('div','look-caption'),title=el('h3',null,look.name),price=el('div','look-prices');fillLookPrice(price,look);caption.append(title,price);
-      card.append(preview,caption,el('p','look-description',look.description),el('p','look-piece-count','4 pieces / Unavailable'),button('Shop the look',`Choose sizes for ${look.name}`,()=>openLook(look),'look-shop'));host.append(card);
+      card.append(preview,caption,el('p','look-description',look.description),el('p','look-piece-count',`${look.itemIds.length} pieces`),button('Shop the look',`Choose sizes for ${look.name}`,()=>openLook(look),'look-shop'));host.append(card);
     }
   }
   function openLook(look){
@@ -176,6 +176,7 @@
       const img=el('img');img.src=p.thumb;img.alt='';img.width=60;img.height=76;imageBox.append(img);if(window.GARMENT_HOVERS?.[id]?.src)attachTurntable(imageBox,imageBox,window.GARMENT_HOVERS[id].src,p.category==='Footwear');
       const copy=el('div','look-piece-copy'),name=el('p',null,p.name),detail=el('p','look-piece-meta',`${p.color} / ${currency(p.price)}`),label=el('label','sr-only',`Size for ${p.name}`),select=el('select');select.id=`look-size-${id}`;select.name=id;select.required=true;label.htmlFor=select.id;const empty=el('option',null,'Choose size');empty.value='';select.append(empty);
       for(const size of p.sizes){const option=el('option',null,p.category==='Trousers'?`Waist ${size}`:size);option.value=size;select.append(option);}
+      if(p.sizes.length===1)select.value=p.sizes[0];
       select.addEventListener('change',()=>{$('look-error').textContent='';});copy.append(name,detail,label,select);row.append(imageBox,copy);host.append(row);
     }
     const player=$('look-player');player.pause();player.poster=look.poster;player.src=look.video;player.load();openDialog($('look-dialog'));if(!reduceMotion.matches)player.play().catch(()=>{});
@@ -183,7 +184,12 @@
   $('look-playback').addEventListener('click',()=>{const player=$('look-player');if(player.paused)player.play().catch(()=>{});else player.pause();});
   for(const event of ['play','pause'])$('look-player').addEventListener(event,()=>{const paused=$('look-player').paused;$('look-playback').textContent=paused?'Play':'Pause';$('look-playback').setAttribute('aria-label',`${paused?'Play':'Pause'} outfit video`);});
   $('look-dialog').addEventListener('close',()=>{$('look-player').pause();$('look-player').removeAttribute('src');$('look-player').load();hoverPlayer.stopAll();$('look-pieces').querySelectorAll('.garment-turntable').forEach(v=>{v.pause();v.parentElement.classList.remove('is-playing');});});
-  $('look-form').addEventListener('submit',event=>event.preventDefault());
+  $('look-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const selections=Object.fromEntries([...$('look-pieces').querySelectorAll('select')].map(select=>[select.name,select.value]));
+    try{bag=ShopLogic.addLook(bag,activeLook,selections,products);saveBag();$('look-dialog').close();openBag();}
+    catch(error){$('look-error').textContent=error.message;$('look-pieces').querySelector('select:invalid')?.focus();}
+  });
 
   function openBag(){renderBag();openDialog($('bag-dialog'));}
   $('bag-open').addEventListener('click',openBag);
