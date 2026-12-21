@@ -9,6 +9,7 @@ import '../components/video-hero.css';
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes } from 'react';
+import { FeaturedArtwork } from '../components/FeaturedArtwork';
 function AppLink({href, ...props}: AnchorHTMLAttributes<HTMLAnchorElement>) {
   const appURL = new URL(href || '/', window.location.href);
   return <a {...props} href={appURL.href} />;
@@ -1150,7 +1151,7 @@ function FeaturedHeroCard({ slug, title, desc, img, cta = 'Launch', mediaMode = 
         <Suspense fallback={null}>
           <HomepageSculpture slug={slug} active hovered={hovered} featured />
         </Suspense>
-      ) : <img
+      ) : slug === 'vox' ? <FeaturedArtwork image={img} hovered={hovered} /> : <img
         className="hr-grid-hero__image"
         src={img}
         alt=""
@@ -1308,13 +1309,7 @@ export default function Landing() {
     } catch (e) { /* ignore */ }
     return 'featured';
   });
-  const [mediaMode, setMediaMode] = useState<'image' | 'line'>(() => {
-    try {
-      const saved = localStorage.getItem('hella_card_media_v1');
-      if (saved === 'image' || saved === 'line') return saved;
-    } catch (e) { /* ignore */ }
-    return 'line';
-  });
+  const [mediaMode, setMediaMode] = useState<'image' | 'line'>('image');
   const [viewSwapping, setViewSwapping] = useState(false);
   const switchView = (next: 'gallery' | 'featured' | 'archive') => {
     if (next === view) return;
@@ -1327,7 +1322,6 @@ export default function Landing() {
   const switchMediaMode = () => {
     const next = mediaMode === 'line' ? 'image' : 'line';
     setMediaMode(next);
-    try { localStorage.setItem('hella_card_media_v1', next); } catch (e) {}
   };
 
 
@@ -1369,6 +1363,9 @@ export default function Landing() {
           font-family: 'TC Acrylic Hand';
           src: url('${import.meta.env.BASE_URL}fonts/TCAcrylicHandThick-Regular.otf') format('opentype');
           font-display: swap;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .labs-media-toggle, .labs-media-toggle span { transition: none !important; }
         }
         .modal-close-btn {
           transition: color 0.2s ease, transform 0.2s cubic-bezier(0.23,1,0.32,1), background 0.2s ease;
@@ -1452,6 +1449,7 @@ export default function Landing() {
         }}>
           <button
             type="button"
+            className="labs-media-toggle"
             onClick={switchMediaMode}
             aria-label={mediaMode === 'line' ? 'Show product images' : 'Show 3D line sculptures'}
             aria-pressed={mediaMode === 'line'}
@@ -1466,19 +1464,21 @@ export default function Landing() {
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              justifyContent: mediaMode === 'line' ? 'flex-start' : 'flex-end',
+              justifyContent: 'flex-start',
               transition: 'background 0.24s ease, border-color 0.24s ease',
             }}
           >
             <span
               aria-hidden="true"
               style={{
+                flexShrink: 0,
+                transform: `translateX(${mediaMode === 'line' ? 0 : 43}px)`,
                 width: 25,
                 height: 25,
                 borderRadius: '50%',
                 background: mediaMode === 'line' ? '#f4f0e8' : 'rgba(255,255,255,0.42)',
                 boxShadow: 'none',
-                transition: 'background 0.24s ease, box-shadow 0.24s ease',
+                transition: 'transform 0.32s cubic-bezier(0.22,1,0.36,1), background 0.24s ease',
               }}
             />
           </button>

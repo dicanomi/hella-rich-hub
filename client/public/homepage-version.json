@@ -1,8 +1,8 @@
 {
   "component": "homepage",
-  "version": "1.5.1",
-  "tag": "homepage-v1.5.1",
+  "version": "1.6.0",
+  "tag": "homepage-v1.6.0",
   "releaseDate": "2026-12-21",
-  "previousSourceCommit": "cf7a1c885f118a7f835ba10d910f453c33597350",
-  "scope": "Shop-only privacy and cookie policy corrections and 30-day saved-bag expiry; no consent popup or tracking added."
+  "previousSourceCommit": "8da5981fa98ad73010361eebeb402fa960e7fd8e",
+  "scope": "Labs-only artwork default, continuous featured VOX ambient motion, and smooth original-size toggle glide. Approved shop unchanged."
 }

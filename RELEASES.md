@@ -2,9 +2,19 @@
 
 ## Version convention
 
-The package started at 1.0.0. The latest homepage release is 1.5.1, tagged `homepage-v1.5.1`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
+The package started at 1.0.0. The latest homepage release is 1.6.0, tagged `homepage-v1.6.0`. Subsequent compatible homepage fixes increment PATCH; additive features increment MINOR; breaking changes increment MAJOR. Published tags are immutable. App versions remain independent, including HELLA.VOX 1.0.
 
 The public marker is `/homepage-version.json`. A marker in source does not prove deployment: verify it on the production domain and match the Cloudflare deployment commit to the tag. `AGENTS.md` records the workflow for future coding assistants.
+
+## 1.6.0, 2026-12-21
+
+Labs-only update. Start every visit in Artwork; retain the original subtle 74 × 37 manual toggle, with a 320ms eased 43px thumb glide. Remove automatic display cycling and random starting modes. Reduced motion disables the toggle transition.
+
+Animate only the featured VOX artwork with small local texture displacements and faint drifting particles sampled from the original WebP, on a continuous 18-second periodic phase. Keep the original artwork underneath as a loading, WebGL failure and reduced-motion fallback. Render at approximately 30fps only while the feature is visible and the document is active. Other artwork cards, all original media, product engines and the approved shop remain unchanged. No generated video is deployed.
+
+Validation: frozen pnpm 10.34.10 install, TypeScript, 32 shop tests and three homepage queue tests, Cloudflare build, diff checks and preservation of existing public files. Independent browser pointer and keyboard checks measured the original toggle size and intermediate transforms in both directions. Artwork default, active canvas and narrow mobile layout passed. The user requested their own Safari session be left alone; no fresh native Safari or physical-phone certification is claimed.
+
+Previous successful production: 37d00132-dba9-44c1-a6ad-a8b0a0006b3c, source 8da5981fa98ad73010361eebeb402fa960e7fd8e, immutable homepage-v1.5.1. The approved shop backup remains retained under sibling hella-rich-release-backups/homepage-v1.5.1; new deployment evidence is under homepage-v1.6.0. User explicitly authorized deployment after sanity and code tests.
 
 ## 1.5.1, 2026-12-21
 
