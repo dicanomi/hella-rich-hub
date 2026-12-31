@@ -24,6 +24,7 @@ repeating deployment instructions in each entry.
 - Then: a new voice and re-timed captions in the homepage film. Only this folder changed. Previous production: source 6e47464.
 - Then: a "Deploy your way" film and its play link in the deployment section, and both films start at 60% volume. Only this folder changed. Previous production: source 243a612.
 - Then: the letters of the header logo rise and settle on hover. Only this folder changed. Previous production: source 0f24a11.
+- The first try (45fba11) went live before two new `_next` files had reached every server. The `/*` fallback answered with the hub's homepage, which was cached in their place for a year, and the page lost its styles. Publish new `_next` files first, check them only with a `?x=` query, and change `index.html` in a second release. Keep the previous files next to the new ones.
 
 ---
 
