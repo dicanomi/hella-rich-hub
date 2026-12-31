@@ -1,0 +1,71 @@
+WEBVTT
+
+00:00.270 --> 00:05.630
+Reliable agent execution shouldn't cost you control of your environment.
+
+00:05.630 --> 00:10.110
+Most providers give you one way to run, their cloud, on their terms.
+
+00:10.110 --> 00:12.590
+Diagrid gives you a choice.
+
+00:12.590 --> 00:15.870
+Diagrid separates management from runtime.
+
+00:15.870 --> 00:20.030
+The control plane is where you define projects, agents, and policies,
+
+00:20.030 --> 00:22.885
+through the console, CLI, or API.
+
+00:23.230 --> 00:27.870
+The data plane executes workflows and holds application state,
+
+00:27.870 --> 00:30.750
+and your workloads connect straight to the data plane,
+
+00:30.750 --> 00:35.150
+so application traffic never touches the control plane.
+
+00:35.150 --> 00:37.310
+Cloud is the fastest start.
+
+00:37.310 --> 00:43.630
+Diagrid runs the control plane in a shared region, free with every organization.
+
+00:43.630 --> 00:48.750
+Cloud Dedicated gives you a single-tenant region on AWS or Azure,
+
+00:48.750 --> 00:51.350
+owned and operated by Diagrid.
+
+00:51.710 --> 00:57.070
+Bring Your Own Cloud moves that region into your AWS or Azure account.
+
+00:57.070 --> 01:02.190
+We can provision it for you, or you can self-provision and run it yourself.
+
+01:02.190 --> 01:06.270
+With Enterprise Server, the entire stack is in your environment,
+
+01:06.270 --> 01:09.150
+with no runtime connection to Diagrid.
+
+01:09.150 --> 01:12.345
+It can be fully air-gapped if needed.
+
+01:12.350 --> 01:15.150
+Every deployment model offers different choices
+
+01:15.150 --> 01:18.855
+for data residency, operations, and access.
+
+01:19.230 --> 01:22.430
+Why shouldn't you have the option to deploy how you want to?
+
+01:22.430 --> 01:24.270
+With Diagrid, you do.
+
+01:24.270 --> 01:27.040
+Talk to an expert at diagrid.io.
+
