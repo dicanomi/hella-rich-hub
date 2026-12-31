@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00.500 --> 00:03.900
+Every business runs on workflows.
+
+00:04.400 --> 00:09.500
+Workflows are a business process with steps to accomplish a business objective.
+
+00:10.300 --> 00:12.600
+Take a simple order processing workflow.
+
+00:12.600 --> 00:19.000
+Receive the order, charge the customer, reserve inventory, ship the order, and send a confirmation.
+
+00:20.800 --> 00:26.200
+But workflows can fail. A crash mid-flight and the work starts over.
+
+00:26.400 --> 00:31.000
+The customer gets charged twice. Inventory is never updated.
+
+00:31.100 --> 00:35.000
+The order never ships, and the confirmation is never sent.
+
+00:36.000 --> 00:39.700
+Durable execution makes the business logic failure-proof.
+
+00:39.700 --> 00:42.200
+Every completed step saves a checkpoint.
+
+00:42.300 --> 00:47.700
+When a failure is detected, the workflow resumes from the last checkpoint instead of starting over,
+
+00:47.800 --> 00:49.900
+and it does it automatically.
+
+00:50.900 --> 00:53.900
+Durable execution makes your workflow reliable.
+
+00:54.000 --> 00:56.500
+Talk to an expert at diagrid.io.
