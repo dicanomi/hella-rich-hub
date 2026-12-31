@@ -11,6 +11,16 @@ repeating deployment instructions in each entry.
 
 ---
 
+## 2026-12-31 — Claude — Diagrid homepage prototype at /diagrid/web-v1
+
+- User asked for this deployment and chose "anyone with the link", hidden from search. Static build only; the source is not in this repo.
+- Adds `client/public/diagrid/web-v1/`, one redirect and two header rules limited to that folder. Homepage, products and version markers unchanged.
+- Checked before publishing: hella.rich typecheck, 179 tests and Cloudflare build; the page at desktop and phone widths under `wrangler pages dev`, with no console errors. No Safari or physical-phone claim.
+- Previous production: source 359158f (homepage-v1.6.0), Cloudflare deployment 24dbbede-caaa-4d45-b93d-0920ab583ac9.
+- Do not edit the built files by hand. Replace the folder with a new build.
+
+---
+
 ## 2026-12-20 — US footwear sizes and dropdown spacing
 - Isolated checkout from 571adad preserves the unrelated unfinished shop draft in hella-rich-film-shop-release.
 - Footwear now offers explicitly labelled US men's sizes 6–13 in product details, outfits and bag data. These are concept options, not a verified manufacturer size conversion.
