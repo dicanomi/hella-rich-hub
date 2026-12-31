@@ -18,6 +18,7 @@ repeating deployment instructions in each entry.
 - Checked before publishing: hella.rich typecheck, 179 tests and Cloudflare build; the page at desktop and phone widths under `wrangler pages dev`, with no console errors. No Safari or physical-phone claim.
 - Previous production: source 359158f (homepage-v1.6.0), Cloudflare deployment 24dbbede-caaa-4d45-b93d-0920ab583ac9.
 - Do not edit the built files by hand. Replace the folder with a new build.
+- Later the same day: added `link-card.png` and Open Graph tags, so shared links show a picture. Only this folder changed. Previous production: source f0c7bab.
 
 ---
 
