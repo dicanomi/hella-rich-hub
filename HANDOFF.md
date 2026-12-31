@@ -20,6 +20,7 @@ repeating deployment instructions in each entry.
 - Do not edit the built files by hand. Replace the folder with a new build.
 - Later the same day: added `link-card.png` and Open Graph tags, so shared links show a picture. Only this folder changed. Previous production: source f0c7bab.
 - Then: more room around the numbers in the customer quotes, and the ZEISS logo is clickable at small laptop widths. Only this folder changed. Previous production: source 276366c.
+- Then: homepage 4.9 (new hero line, the demo leads with the run and plays every language, tighter dark sections). Only this folder changed. Previous production: source a7a6aaf.
 
 ---
 
