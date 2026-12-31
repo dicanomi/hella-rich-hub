@@ -19,6 +19,7 @@ repeating deployment instructions in each entry.
 - Previous production: source 359158f (homepage-v1.6.0), Cloudflare deployment 24dbbede-caaa-4d45-b93d-0920ab583ac9.
 - Do not edit the built files by hand. Replace the folder with a new build.
 - Later the same day: added `link-card.png` and Open Graph tags, so shared links show a picture. Only this folder changed. Previous production: source f0c7bab.
+- Then: more room around the numbers in the customer quotes, and the ZEISS logo is clickable at small laptop widths. Only this folder changed. Previous production: source 276366c.
 
 ---
 
