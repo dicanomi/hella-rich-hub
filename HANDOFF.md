@@ -23,6 +23,7 @@ repeating deployment instructions in each entry.
 - Then: homepage 4.9 (new hero line, the demo leads with the run and plays every language, tighter dark sections). Only this folder changed. Previous production: source a7a6aaf.
 - Then: a new voice and re-timed captions in the homepage film. Only this folder changed. Previous production: source 6e47464.
 - Then: a "Deploy your way" film and its play link in the deployment section, and both films start at 60% volume. Only this folder changed. Previous production: source 243a612.
+- Then: the letters of the header logo rise and settle on hover. Only this folder changed. Previous production: source 0f24a11.
 
 ---
 
