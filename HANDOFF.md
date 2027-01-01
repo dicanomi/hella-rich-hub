@@ -28,6 +28,7 @@ repeating deployment instructions in each entry.
 - Then: the platform page at /diagrid/web-v1/platform/, and three AI icons in the footer of both pages. The source is `dicanomi/diagrid`, folder `web-v1`. Published in two releases (#22 the files, then the pages). One redirect added; only this folder changed otherwise. Previous production: source 9ed0657.
 - Then: the Diagrid logo in the footer of both pages, leading to the top of the homepage. Published in two releases (#24 the files, then the pages). Only this folder changed. Previous production: source 6486e28.
 - Then: a login link and a 5 second case study strip on the platform page. Published in two releases (#26 the files, then the pages). Only this folder changed. Previous production: source 75c360f.
+- Then: the login link on the platform page opens a pop-up that asks for the framework. Published in two releases (#28 the files, then the pages). Only this folder changed. Previous production: source b1ada3e.
 
 ---
 
