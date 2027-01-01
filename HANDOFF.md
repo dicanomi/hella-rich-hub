@@ -30,6 +30,7 @@ repeating deployment instructions in each entry.
 - Then: a login link and a 5 second case study strip on the platform page. Published in two releases (#26 the files, then the pages). Only this folder changed. Previous production: source 75c360f.
 - Then: the login link on the platform page opens a pop-up that asks for the framework. Published in two releases (#28 the files, then the pages). Only this folder changed. Previous production: source b1ada3e.
 - Then: softer colors and 50% logos in the framework pop-up on the platform page. Published in two releases (#30 the files, then the pages). Only this folder changed. Previous production: source 760be81.
+- Then: a site search on both pages (Command K, the top nav, the phone menu). Published in two releases (#32 the files, then the pages). Only this folder changed. Previous production: source 0eb10f7.
 
 ---
 
