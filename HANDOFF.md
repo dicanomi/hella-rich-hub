@@ -27,6 +27,7 @@ repeating deployment instructions in each entry.
 - The first try (45fba11) went live before two new `_next` files had reached every server. The `/*` fallback answered with the hub's homepage, which was cached in their place for a year, and the page lost its styles. Publish new `_next` files first, check them only with a `?x=` query, and change `index.html` in a second release. Keep the previous files next to the new ones.
 - Then: the platform page at /diagrid/web-v1/platform/, and three AI icons in the footer of both pages. The source is `dicanomi/diagrid`, folder `web-v1`. Published in two releases (#22 the files, then the pages). One redirect added; only this folder changed otherwise. Previous production: source 9ed0657.
 - Then: the Diagrid logo in the footer of both pages, leading to the top of the homepage. Published in two releases (#24 the files, then the pages). Only this folder changed. Previous production: source 6486e28.
+- Then: a login link and a 5 second case study strip on the platform page. Published in two releases (#26 the files, then the pages). Only this folder changed. Previous production: source 75c360f.
 
 ---
 
