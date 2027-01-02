@@ -33,6 +33,7 @@ repeating deployment instructions in each entry.
 - Then: a site search on both pages (Command K, the top nav, the phone menu). Published in two releases (#32 the files, then the pages). Only this folder changed. Previous production: source 0eb10f7.
 - Then: the pricing page at /diagrid/web-v1/pricing/, linked from the other two pages. The approved prototype at /diagrid/pricing/ is unchanged. Published in two releases (#34 the files, then the pages). One redirect added; only this folder changed otherwise. Previous production: source 5a1a5c0.
 - Then: the rounded Diagrid logo (header, menu, footer, tab icon, price drawing) and customer logos that swap in sets of six on the homepage. Published in two releases (#36 the files, then the pages). Only this folder changed. Previous production: source 325e0e6.
+- Then: rounder corners on the Diagrid logo mark. Published in two releases (#38 the files, then the pages). Only this folder changed. Previous production: source efe2880.
 
 ---
 
